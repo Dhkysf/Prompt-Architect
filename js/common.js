@@ -333,6 +333,8 @@
         if (banner) banner.classList.add('hidden');
     }
 
+    let copyLabelTimer = null;
+
     async function copyText(text, successMsg, themePrefix = 'claude') {
         let copied = false;
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -340,7 +342,7 @@
                 await navigator.clipboard.writeText(text);
                 copied = true;
             } catch (_) {
-                // Fall back to textarea copy when clipboard API is blocked (e.g. file://)
+                // Fall back to textarea copy when clipboard API is unavailable, denied, or unfocused
             }
         }
 
@@ -350,12 +352,14 @@
                 const prevFocus = document.activeElement;
                 fallback.value = text;
                 fallback.select();
-                fallback.setSelectionRange(0, 99999);
+                // Needed for iOS Safari; select() alone covers desktop browsers.
+                fallback.setSelectionRange(0, text.length);
                 try {
                     copied = document.execCommand('copy');
                 } catch (_) {
                     copied = false;
                 } finally {
+                    fallback.value = "";
                     if (prevFocus && typeof prevFocus.focus === 'function' && prevFocus !== fallback) {
                         prevFocus.focus({ preventScroll: true });
                     }
@@ -366,10 +370,14 @@
         if (copied) {
             const copyBtnText = document.getElementById('copyBtnText');
             if (copyBtnText) {
-                const originalText = copyBtnText.textContent;
+                copyBtnText.dataset.originalText ??= copyBtnText.textContent;
                 copyBtnText.textContent = "Copied!";
-                setTimeout(() => {
-                    copyBtnText.textContent = originalText;
+                if (copyLabelTimer !== null) {
+                    clearTimeout(copyLabelTimer);
+                }
+                copyLabelTimer = setTimeout(() => {
+                    copyLabelTimer = null;
+                    copyBtnText.textContent = copyBtnText.dataset.originalText;
                 }, 2000);
             }
             showStatus(successMsg, "success", themePrefix);
