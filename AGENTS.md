@@ -38,6 +38,7 @@ Owner: a beginner on Windows who uses the app personally. The repo is **public**
 ├─ config.js           git-ignored, holds the owner's real key. Never read it, print it or commit it
 ├─ .gitattributes
 ├─ .gitignore
+├─ AUDIT.md
 ├─ README.md
 └─ AGENTS.md
 ```
