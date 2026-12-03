@@ -9,3 +9,4 @@ desktop.ini
 *.rar
 *.zip
 AUDIT.md
+.codegraph/
