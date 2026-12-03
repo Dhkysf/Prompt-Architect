@@ -27,9 +27,12 @@ Owner: a beginner on Windows who uses the app personally. The repo is **public**
 │  ├─ claude.js    Claude page: fields, example, compile, system prompt
 │  └─ gemini.js    Gemini page: fields, example, compile, system prompt
 ├─ tests/
-│  ├─ copy_test.js   Node unit test for copy label timer and clipboard fallback
-│  ├─ fetch_test.js  Node unit test for rate limits, non-JSON, Base URL & provider casing
-│  └─ parse_test.js  Node unit test for shared response parsing & validation
+│  ├─ copy_test.js      Node unit test for copy label timer and clipboard fallback
+│  ├─ fetch_test.js     Node unit test for rate limits, non-JSON, Base URL & provider casing
+│  ├─ harness.js        Shared VM harness and DOM/localStorage/fetch/clock stubs
+│  ├─ parse_test.js     Node unit test for shared response parsing & validation
+│  ├─ run_all.js        Test runner executing all tests/*_test.js files
+│  └─ settings_test.js  Node unit test for settings priority, Remember/Forget & localhost errors
 ├─ vendor/
 │  ├─ tailwindcss-play-3.4.17.js
 │  ├─ lucide-1.79.0.min.js
@@ -91,7 +94,7 @@ If codegraph is not available, fall back to reading the files. This repo is smal
 Run these and report the results in your reply:
 
 1. `node --check js/common.js js/claude.js js/gemini.js`. If Node is not installed, skip it and say so.
-2. `node tests/parse_test.js`, `node tests/fetch_test.js`, and `node tests/copy_test.js` (all cases must pass).
+2. `node tests/run_all.js` (all cases must pass). New logic in `js/common.js` gets a case in the matching `tests/*_test.js` file in the same commit.
 3. Secret scan on tracked files and staged changes. Both must print nothing:
    ```powershell
    git grep -nE "AIza[0-9A-Za-z_-]{35}|sk-or-v1-[0-9a-f]{20,}"
