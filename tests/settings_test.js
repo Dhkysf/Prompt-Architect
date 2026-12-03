@@ -1,0 +1,289 @@
+const assert = require("assert");
+const { createHarness, geminiOk, openAiOk } = require("./harness");
+
+const STORAGE_KEY = "pa_api_settings_v1";
+const observedMessages = [];
+const usedKeys = [
+    "cfg-k", "saved-k", "ui-k",
+    "gk-default-model", "gk-prio", "ok-prio",
+    "gk-isolated-cfg", "gk-isolated-saved",
+    "rem-key", "cfg-kept-key", "saved-forgotten-key",
+    "or-net-err-key"
+];
+
+function recordBanner(h) {
+    if (h.elements.statusMessage.textContent) {
+        observedMessages.push(h.elements.statusMessage.textContent);
+    }
+}
+
+async function runAndRecordError(h) {
+    try {
+        await h.runGenerate();
+        assert.fail("Expected generateStructuredPrompt to reject");
+    } catch (err) {
+        observedMessages.push(err.message);
+        return err;
+    }
+}
+
+const cases = [
+    ["missing config.js + empty storage -> gemini selected, add-key banner, 0 calls", async () => {
+        const h = createHarness({ config: undefined });
+        h.window.PA.initApiSettings("claude");
+        assert.strictEqual(h.elements["pa-provider"].value, "gemini");
+        const res = await h.runGenerate();
+        recordBanner(h);
+        assert.strictEqual(res, null);
+        assert.strictEqual(h.fetchRequests.length, 0);
+        assert.match(h.elements.statusMessage.textContent, /Add your API key/);
+    }],
+    ["old config.js with only provider and customModel -> default localhost base URL", async () => {
+        const h = createHarness({ config: { provider: "custom", customModel: "m" } });
+        h.window.PA.initApiSettings("claude");
+        h.setResponder(async () => openAiOk());
+        const res = await h.runGenerate();
+        assert.deepEqual(res, { role: "R", task: "T" });
+        assert.strictEqual(h.fetchRequests.length, 1);
+        assert.strictEqual(h.fetchRequests[0].url, "http://localhost:20128/v1/chat/completions");
+        assert.strictEqual(JSON.parse(h.fetchRequests[0].options.body).model, "m");
+    }],
+    ["key priority on Gemini (UI > saved > config, whitespace counts as empty)", async () => {
+        const hSaved = createHarness({
+            config: { provider: "gemini", geminiApiKey: "cfg-k" },
+            saved: { geminiApiKey: "saved-k" }
+        });
+        hSaved.window.PA.initApiSettings("claude");
+        hSaved.setResponder(async () => geminiOk());
+        await hSaved.runGenerate();
+        assert.strictEqual(hSaved.fetchRequests[0].options.headers["x-goog-api-key"], "saved-k");
+
+        const h = createHarness({ config: { provider: "gemini", geminiApiKey: "cfg-k" } });
+        h.window.PA.initApiSettings("claude");
+        h.storage[STORAGE_KEY] = JSON.stringify({ geminiApiKey: "saved-k" });
+        h.setResponder(async () => geminiOk());
+
+        h.elements["pa-api-key"].value = "ui-k";
+        h.elements["pa-api-key"].dispatch("input");
+        await h.runGenerate();
+        assert.strictEqual(h.fetchRequests[0].options.headers["x-goog-api-key"], "ui-k");
+
+        h.elements["pa-api-key"].value = "";
+        h.elements["pa-api-key"].dispatch("input");
+        await h.runGenerate();
+        assert.strictEqual(h.fetchRequests[1].options.headers["x-goog-api-key"], "saved-k");
+
+        h.elements["pa-api-key"].value = "   ";
+        h.elements["pa-api-key"].dispatch("input");
+        await h.runGenerate();
+        assert.strictEqual(h.fetchRequests[2].options.headers["x-goog-api-key"], "saved-k");
+
+        delete h.storage[STORAGE_KEY];
+        h.elements["pa-api-key"].value = "";
+        h.elements["pa-api-key"].dispatch("input");
+        await h.runGenerate();
+        assert.strictEqual(h.fetchRequests[3].options.headers["x-goog-api-key"], "cfg-k");
+
+        h.elements["pa-api-key"].value = "   ";
+        h.elements["pa-api-key"].dispatch("input");
+        await h.runGenerate();
+        assert.strictEqual(h.fetchRequests[4].options.headers["x-goog-api-key"], "cfg-k");
+    }],
+    ["model priority on OpenRouter (UI > saved > config) and Gemini default model", async () => {
+        const h = createHarness({
+            config: { provider: "openrouter", openrouterApiKey: "ok-prio", openrouterModel: "cfg-m" }
+        });
+        h.window.PA.initApiSettings("claude");
+        h.storage[STORAGE_KEY] = JSON.stringify({ openrouterModel: "saved-m" });
+        h.setResponder(async () => openAiOk());
+
+        h.elements["pa-model"].value = "ui-m";
+        h.elements["pa-model"].dispatch("input");
+        await h.runGenerate();
+        assert.strictEqual(JSON.parse(h.fetchRequests[0].options.body).model, "ui-m");
+
+        h.elements["pa-model"].value = "";
+        h.elements["pa-model"].dispatch("input");
+        await h.runGenerate();
+        assert.strictEqual(JSON.parse(h.fetchRequests[1].options.body).model, "saved-m");
+
+        h.elements["pa-model"].value = "   ";
+        h.elements["pa-model"].dispatch("input");
+        await h.runGenerate();
+        assert.strictEqual(JSON.parse(h.fetchRequests[2].options.body).model, "saved-m");
+
+        delete h.storage[STORAGE_KEY];
+        await h.runGenerate();
+        assert.strictEqual(JSON.parse(h.fetchRequests[3].options.body).model, "cfg-m");
+
+        const hDef = createHarness({
+            config: { provider: "gemini", geminiApiKey: "gk-default-model", geminiModel: "" }
+        });
+        hDef.window.PA.initApiSettings("claude");
+        hDef.setResponder(async () => geminiOk());
+        await hDef.runGenerate();
+        assert.ok(hDef.fetchRequests[0].url.includes("gemini-3-flash-preview"));
+    }],
+    ["base URL priority + trailing slashes stripped", async () => {
+        const h = createHarness({
+            config: { provider: "custom", customBaseUrl: "http://localhost:1111/v1", customModel: "m" }
+        });
+        h.window.PA.initApiSettings("claude");
+        h.storage[STORAGE_KEY] = JSON.stringify({ customBaseUrl: "http://localhost:2222/v1" });
+        h.setResponder(async () => openAiOk());
+
+        await h.runGenerate();
+        assert.strictEqual(h.fetchRequests[0].url, "http://localhost:2222/v1/chat/completions");
+
+        h.elements["pa-base-url"].value = "http://127.0.0.1:20128/v1///";
+        h.elements["pa-base-url"].dispatch("input");
+        await h.runGenerate();
+        assert.strictEqual(h.fetchRequests[1].url, "http://127.0.0.1:20128/v1/chat/completions");
+
+        h.elements["pa-base-url"].value = "";
+        h.elements["pa-base-url"].dispatch("input");
+        await h.runGenerate();
+        assert.strictEqual(h.fetchRequests[2].url, "http://localhost:2222/v1/chat/completions");
+
+        delete h.storage[STORAGE_KEY];
+        await h.runGenerate();
+        assert.strictEqual(h.fetchRequests[3].url, "http://localhost:1111/v1/chat/completions");
+    }],
+    ["provider priority (UI > saved > config)", async () => {
+        const h = createHarness({
+            config: {
+                provider: "openrouter",
+                geminiApiKey: "gk-prio",
+                openrouterApiKey: "ok-prio",
+                openrouterModel: "om",
+                customModel: "cm"
+            },
+            saved: { provider: "custom" }
+        });
+        h.window.PA.initApiSettings("claude");
+        assert.strictEqual(h.elements["pa-provider"].value, "custom");
+
+        h.setResponder(async (url) => (url.includes("generativelanguage.googleapis.com") ? geminiOk() : openAiOk()));
+        await h.runGenerate();
+        assert.strictEqual(h.fetchRequests[0].url, "http://localhost:20128/v1/chat/completions");
+
+        h.elements["pa-provider"].value = "gemini";
+        h.elements["pa-provider"].dispatch("change");
+        await h.runGenerate();
+        assert.match(h.fetchRequests[1].url, /^https:\/\/generativelanguage\.googleapis\.com\//);
+        assert.strictEqual(h.fetchRequests[1].options.headers["x-goog-api-key"], "gk-prio");
+    }],
+    ["key isolation: OpenRouter never uses geminiApiKey", async () => {
+        const h = createHarness({
+            config: { provider: "openrouter", geminiApiKey: "gk-isolated-cfg", openrouterModel: "om" },
+            saved: { geminiApiKey: "gk-isolated-saved" }
+        });
+        h.window.PA.initApiSettings("claude");
+        const res = await h.runGenerate();
+        recordBanner(h);
+        assert.strictEqual(res, null);
+        assert.strictEqual(h.fetchRequests.length, 0);
+        assert.match(h.elements.statusMessage.textContent, /Add your API key/);
+    }],
+    ["custom provider with empty key sends no Authorization header", async () => {
+        const h = createHarness({
+            config: { provider: "custom", customModel: "m", customApiKey: "" }
+        });
+        h.window.PA.initApiSettings("claude");
+        h.setResponder(async () => openAiOk());
+        await h.runGenerate();
+        const headerKeys = Object.keys(h.fetchRequests[0].options.headers).map(k => k.toLowerCase());
+        assert.strictEqual(headerKeys.includes("authorization"), false);
+    }],
+    ["Remember toggle controls pa_api_settings_v1 persistence", async () => {
+        const h = createHarness({ config: { provider: "gemini" } });
+        h.window.PA.initApiSettings("claude");
+        assert.strictEqual(h.elements["pa-remember"].checked, false);
+
+        h.elements["pa-api-key"].value = "rem-key";
+        h.elements["pa-api-key"].dispatch("input");
+        assert.strictEqual(h.storage[STORAGE_KEY], undefined);
+
+        h.elements["pa-remember"].checked = true;
+        h.elements["pa-remember"].dispatch("change");
+        h.elements["pa-model"].value = "rem-model";
+        h.elements["pa-model"].dispatch("input");
+        h.elements["pa-provider"].value = "openrouter";
+        h.elements["pa-provider"].dispatch("change");
+
+        const saved = JSON.parse(h.storage[STORAGE_KEY]);
+        assert.strictEqual(saved.geminiApiKey, "rem-key");
+        assert.strictEqual(saved.geminiModel, "rem-model");
+        assert.strictEqual(saved.provider, "openrouter");
+
+        h.elements["pa-remember"].checked = false;
+        h.elements["pa-remember"].dispatch("change");
+        assert.strictEqual(h.storage[STORAGE_KEY], undefined);
+    }],
+    ["Forget key keeps config.js key (by design)", async () => {
+        const h = createHarness({
+            config: { provider: "gemini", geminiApiKey: "cfg-kept-key" },
+            saved: { geminiApiKey: "saved-forgotten-key" }
+        });
+        h.window.PA.initApiSettings("claude");
+        h.elements["pa-forget-btn"].dispatch("click");
+        recordBanner(h);
+
+        assert.strictEqual(h.storage[STORAGE_KEY], undefined);
+        assert.strictEqual(h.elements["pa-api-key"].value, "");
+        assert.strictEqual(h.elements["pa-remember"].checked, false);
+        assert.strictEqual(h.elements.statusBanner.classList.contains("hidden"), false);
+        assert.strictEqual(h.elements.statusMessage.textContent, "Saved API key removed from this browser.");
+
+        h.setResponder(async () => geminiOk());
+        await h.runGenerate();
+        assert.strictEqual(h.fetchRequests[0].options.headers["x-goog-api-key"], "cfg-kept-key");
+    }],
+    ["localhost TypeError -> 1 call + Cannot reach; OpenRouter TypeError -> retried with backoff", async () => {
+        for (const baseUrl of ["http://localhost:20128/v1", "http://127.0.0.1:20128/v1", "http://[::1]:20128/v1"]) {
+            const h = createHarness({
+                config: { provider: "custom", customBaseUrl: baseUrl, customModel: "m" }
+            });
+            h.window.PA.initApiSettings("claude");
+            h.setResponder(async () => { throw new TypeError("Failed to fetch"); });
+            const err = await runAndRecordError(h);
+            assert.match(err.message, /Cannot reach .*Is 9router running\?/);
+            assert.strictEqual(h.fetchRequests.length, 1);
+            assert.deepEqual(h.recordedDelays, []);
+        }
+
+        const hOr = createHarness({
+            config: { provider: "openrouter", openrouterApiKey: "or-net-err-key", openrouterModel: "m" }
+        });
+        hOr.window.PA.initApiSettings("claude");
+        hOr.setResponder(async () => { throw new TypeError("Failed to fetch"); });
+        const errOr = await runAndRecordError(hOr);
+        assert.strictEqual(errOr.message.includes("Cannot reach"), false);
+        assert.strictEqual(hOr.fetchRequests.length, 4);
+        assert.deepEqual(hOr.recordedDelays, [1000, 2000, 4000]);
+    }],
+    ["API key never appears in any banner or error message", async () => {
+        assert.ok(observedMessages.length > 0);
+        for (const msg of observedMessages) {
+            for (const key of usedKeys) {
+                assert.strictEqual(msg.includes(key), false, `Key leaked in message: ${msg}`);
+            }
+        }
+    }]
+];
+
+(async () => {
+    let failed = 0;
+    for (const [name, fn] of cases) {
+        try {
+            await fn();
+            console.log(`PASS ${name}`);
+        } catch (err) {
+            failed += 1;
+            console.error(`FAIL ${name}: ${err.message}`);
+        }
+    }
+    if (failed > 0) {
+        process.exit(1);
+    }
+})();
