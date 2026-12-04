@@ -12,7 +12,7 @@
         if (!headers) return secrets;
         for (const [k, v] of Object.entries(headers)) {
             const lk = k.toLowerCase();
-            if ((lk === 'authorization' || lk === 'x-goog-api-key') && typeof v === 'string' && v.trim()) {
+            if ((lk === 'authorization' || lk === 'x-goog-api-key' || lk === 'x-api-key') && typeof v === 'string' && v.trim()) {
                 const val = v.trim();
                 secrets.push(val);
                 if (/^bearer\s+/i.test(val)) {

@@ -14,11 +14,15 @@
         }, PA._.PROVIDER_META.gemini.hint, maxRetries);
     }
 
-    async function postOpenAICompat({ baseUrl, apiKey, payload, providerLabel, maxRetries }) {
+    async function postOpenAICompat({ baseUrl, apiKey, keyHeader, payload, providerLabel, maxRetries }) {
         const cleanBaseUrl = baseUrl.replace(/\/+$/, "");
         const headers = { 'Content-Type': 'application/json' };
         if (apiKey) {
-            headers['Authorization'] = `Bearer ${apiKey}`;
+            if (keyHeader === 'x-api-key') {
+                headers['x-api-key'] = apiKey;
+            } else {
+                headers['Authorization'] = `Bearer ${apiKey}`;
+            }
         }
 
         try {
@@ -29,7 +33,7 @@
             }, providerLabel || PA._.PROVIDER_META.custom.hint, maxRetries);
         } catch (err) {
             if (err instanceof TypeError && PA._.isLocalhostUrl(cleanBaseUrl)) {
-                throw new Error(`Cannot reach ${cleanBaseUrl}. Is 9router running? Check the dashboard at http://localhost:20128/dashboard`);
+                throw new Error(`Cannot reach ${cleanBaseUrl}. Is 9router running? If it is, the browser blocked the request (CORS or local network permission): press F12 → Console for the exact reason.`);
             }
             throw err;
         }
@@ -85,7 +89,7 @@
         return rawText;
     }
 
-    async function callOpenAICompat({ baseUrl, apiKey, model, systemPrompt, userPrompt, fieldNames, schemaName, providerLabel }) {
+    async function callOpenAICompat({ baseUrl, apiKey, keyHeader, model, systemPrompt, userPrompt, fieldNames, schemaName, providerLabel }) {
         const properties = {};
         fieldNames.forEach((name) => {
             properties[name] = { type: "string" };
@@ -113,7 +117,7 @@
             }
         };
 
-        const result = await postOpenAICompat({ baseUrl, apiKey, payload, providerLabel });
+        const result = await postOpenAICompat({ baseUrl, apiKey, keyHeader, payload, providerLabel });
 
         const content = result?.choices?.[0]?.message?.content;
         if (typeof content !== "string" || !content.trim()) {
@@ -123,7 +127,7 @@
     }
 
     function resolveRequestSettings(themePrefix) {
-        const { provider, apiKey, model, baseUrl } = PA._.getActiveSettings();
+        const { provider, apiKey, model, baseUrl, customKeyHeader } = PA._.getActiveSettings();
 
         if (provider === "custom") {
             const validBaseUrl = PA._.validateCustomBaseUrl(baseUrl);
@@ -135,7 +139,7 @@
                 PA.showStatus("Please enter a model name in API settings or config.js.", "error", themePrefix);
                 return null;
             }
-            return { provider: "custom", apiKey, model, baseUrl: validBaseUrl, providerLabel: PA._.PROVIDER_META.custom.hint };
+            return { provider: "custom", apiKey, keyHeader: customKeyHeader, model, baseUrl: validBaseUrl, providerLabel: PA._.PROVIDER_META.custom.hint };
         }
 
         if (!apiKey) {
@@ -148,7 +152,7 @@
                 PA.showStatus("Please enter an OpenRouter model name in API settings or config.js.", "error", themePrefix);
                 return null;
             }
-            return { provider: "openrouter", apiKey, model, baseUrl: "https://openrouter.ai/api/v1", providerLabel: PA._.PROVIDER_META.openrouter.hint };
+            return { provider: "openrouter", apiKey, keyHeader: "authorization", model, baseUrl: "https://openrouter.ai/api/v1", providerLabel: PA._.PROVIDER_META.openrouter.hint };
         }
 
         return {
@@ -179,6 +183,7 @@
                 await postOpenAICompat({
                     baseUrl: req.baseUrl,
                     apiKey: req.apiKey,
+                    keyHeader: req.keyHeader,
                     payload: {
                         model: req.model,
                         stream: false,
@@ -203,7 +208,7 @@
 
         const rawText = req.provider === "gemini"
             ? await callGemini({ apiKey: req.apiKey, model: req.model, systemPrompt, userPrompt, fieldNames })
-            : await callOpenAICompat({ baseUrl: req.baseUrl, apiKey: req.apiKey, model: req.model, systemPrompt, userPrompt, fieldNames, schemaName, providerLabel: req.providerLabel });
+            : await callOpenAICompat({ baseUrl: req.baseUrl, apiKey: req.apiKey, keyHeader: req.keyHeader, model: req.model, systemPrompt, userPrompt, fieldNames, schemaName, providerLabel: req.providerLabel });
 
         return PA._.validateStructuredResponse(rawText, fieldNames);
     }

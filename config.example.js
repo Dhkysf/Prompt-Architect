@@ -8,5 +8,6 @@ window.PA_CONFIG = {
     openrouterModel: "",
     customBaseUrl: "http://localhost:20128/v1",
     customApiKey: "",
-    customModel: ""
+    customModel: "",
+    customKeyHeader: "x-api-key" // x-api-key works with 9router from a browser; use authorization for gateways that only accept Bearer
 };

@@ -12,7 +12,8 @@
         openrouterModel: "",
         customBaseUrl: "http://localhost:20128/v1",
         customApiKey: "",
-        customModel: ""
+        customModel: "",
+        customKeyHeader: "x-api-key"
     };
 
     const PROVIDER_META = {
@@ -29,7 +30,8 @@
         openrouterModel: "",
         customBaseUrl: "",
         customApiKey: "",
-        customModel: ""
+        customModel: "",
+        customKeyHeader: ""
     };
 
     function validateCustomBaseUrl(rawUrl) {
@@ -63,6 +65,11 @@
         } catch (_) {
             return "The server";
         }
+    }
+
+    function normalizeKeyHeader(value) {
+        const normalized = String(value || "").trim().toLowerCase();
+        return normalized === "authorization" ? "authorization" : (normalized === "x-api-key" ? "x-api-key" : null);
     }
 
     function normalizeProvider(value) {
@@ -152,8 +159,12 @@
             || (saved.customBaseUrl || "").trim()
             || (cfg.customBaseUrl || "").trim()
             || DEFAULT_CONFIG.customBaseUrl;
+        const customKeyHeader = normalizeKeyHeader(uiState.customKeyHeader)
+            || normalizeKeyHeader(saved.customKeyHeader)
+            || normalizeKeyHeader(cfg.customKeyHeader)
+            || DEFAULT_CONFIG.customKeyHeader;
 
-        return { provider, apiKey, model, baseUrl };
+        return { provider, apiKey, model, baseUrl, customKeyHeader };
     }
 
     function initApiSettings(themePrefix = 'claude') {
@@ -162,6 +173,7 @@
         const modelEl = document.getElementById('pa-model');
         const baseUrlWrap = document.getElementById('pa-base-url-wrap');
         const baseUrlEl = document.getElementById('pa-base-url');
+        const keyHeaderEl = document.getElementById('pa-key-header');
         const rememberEl = document.getElementById('pa-remember');
         const forgetBtn = document.getElementById('pa-forget-btn');
         const hintEl = document.getElementById('pa-settings-hint');
@@ -181,6 +193,7 @@
         uiState.customBaseUrl = saved.customBaseUrl || "";
         uiState.customApiKey = saved.customApiKey || "";
         uiState.customModel = saved.customModel || "";
+        uiState.customKeyHeader = saved.customKeyHeader || "";
 
         rememberEl.checked = Object.keys(saved).length > 0;
         providerEl.value = uiState.provider;
@@ -204,6 +217,11 @@
                 baseUrlWrap.classList.toggle('hidden', p !== "custom");
                 baseUrlEl.value = uiState.customBaseUrl || cfg.customBaseUrl || DEFAULT_CONFIG.customBaseUrl;
             }
+            if (keyHeaderEl) {
+                keyHeaderEl.value = normalizeKeyHeader(uiState.customKeyHeader)
+                    || normalizeKeyHeader(cfg.customKeyHeader)
+                    || DEFAULT_CONFIG.customKeyHeader;
+            }
 
             if (hintEl) {
                 hintEl.textContent = meta.hint;
@@ -219,7 +237,8 @@
                 openrouterModel: uiState.openrouterModel,
                 customBaseUrl: uiState.customBaseUrl,
                 customApiKey: uiState.customApiKey,
-                customModel: uiState.customModel
+                customModel: uiState.customModel,
+                customKeyHeader: uiState.customKeyHeader
             })) {
                 rememberEl.checked = false;
                 clearSavedSettings();
@@ -285,6 +304,13 @@
         if (baseUrlEl) {
             baseUrlEl.addEventListener('input', () => {
                 uiState.customBaseUrl = baseUrlEl.value;
+                persistIfRemembered();
+            });
+        }
+
+        if (keyHeaderEl) {
+            keyHeaderEl.addEventListener('change', () => {
+                uiState.customKeyHeader = normalizeKeyHeader(keyHeaderEl.value) || DEFAULT_CONFIG.customKeyHeader;
                 persistIfRemembered();
             });
         }
