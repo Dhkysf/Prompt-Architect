@@ -31,7 +31,9 @@ Owner: a beginner on Windows who uses the app personally. The repo is **public**
 │  ├─ fetch_test.js     Node unit test for rate limits, non-JSON, Base URL & provider casing
 │  ├─ harness.js        Shared VM harness and DOM/localStorage/fetch/clock stubs
 │  ├─ parse_test.js     Node unit test for shared response parsing & validation
+│  ├─ repo_check_test.js  Git-free repo checks: no API keys, no CDN URLs, local script/link files exist, .gitignore rules
 │  ├─ run_all.js        Test runner executing all tests/*_test.js files
+│  ├─ serve.js          Dev-only static server on 127.0.0.1:8765 for browser tests (never serves config.js)
 │  └─ settings_test.js  Node unit test for settings priority, Remember/Forget & localhost errors
 ├─ vendor/
 │  ├─ tailwindcss-play-3.4.17.js
@@ -94,16 +96,13 @@ If codegraph is not available, fall back to reading the files. This repo is smal
 Run these and report the results in your reply:
 
 1. `node --check js/common.js js/claude.js js/gemini.js`. If Node is not installed, skip it and say so.
-2. `node tests/run_all.js` (all cases must pass). New logic in `js/common.js` gets a case in the matching `tests/*_test.js` file in the same commit.
-3. Secret scan on tracked files and staged changes. Both must print nothing:
-   ```powershell
-   git grep -nE "AIza[0-9A-Za-z_-]{35}|sk-or-v1-[0-9a-f]{20,}"
-   git diff --cached | Select-String -Pattern "AIza[0-9A-Za-z_-]{35}|sk-or-v1-[0-9a-f]{20,}"
-   ```
-4. `git check-ignore -v config.js` must show the `.gitignore` rule. `git ls-files` must not list `config.js`.
-5. Every local `<script src>` in both HTML files points to an existing file (`config.js` is allowed to be missing).
-6. `git grep -nE "cdn\.tailwindcss\.com|unpkg\.com|jsdelivr\.net" -- "*.html"` must print nothing.
-7. If you have a browser tool: open both pages via `file://`. Check for no console errors, that the example loads, that editing a field updates the compiled prompt, that the format toggle and Copy work, and that clicking Architect with no key shows the "add your API key" banner instead of sending a request.
+2. `node tests/run_all.js` (all cases must pass). New logic in `js/common.js` gets a case in the matching `tests/*_test.js` file in the same commit. It also runs `tests/repo_check_test.js`, which replaces the old `git grep` secret/CDN scans and the `<script src>` existence check, so no git is needed.
+3. Run when git works, from the repo root with `git -C "<repo root>" ...`:
+   - `git -C "<repo root>" diff --cached | Select-String -Pattern "AIza[0-9A-Za-z_-]{35}|sk-or-v1-[0-9a-f]{20,}"` must print nothing.
+   - `git -C "<repo root>" check-ignore -v config.js` must show the `.gitignore` rule.
+   - `git -C "<repo root>" ls-files config.js` must print nothing.
+   - If git reports "must be run in a work tree", skip these and say so in the reply. Do not fail silently.
+4. Browser check: first try `file://`. If it is refused (`ERR_DISALLOWED_URL`), start `node tests/serve.js` in the background and open `http://127.0.0.1:8765/claude_master_prompt_architect.html` and `http://127.0.0.1:8765/gemini_master_prompt_architect.html`, run the same checks, then stop the server. Check for no console errors (only the expected 404 for `config.js` is allowed), that the example loads, that editing a field updates the compiled prompt, that the format toggle and Copy work, and that clicking Architect with no key shows the "add your API key" banner instead of sending a request. Never open or print the real `config.js`, and never add another way to serve it.
 
 Do not create throwaway test scripts inside the repo. Use a temp folder or delete them before committing.
 
