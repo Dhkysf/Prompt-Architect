@@ -88,7 +88,7 @@ The app must work when the owner double-clicks the HTML file (`file://`):
 ## 3. Secrets (public repo)
 
 - Never ask the owner for an API key. Never print, log or echo one. Never put one in the URL, DOM text, error messages, commit messages or test files.
-- Gemini sends the key in the `x-goog-api-key` header. OpenRouter and the custom provider use `Authorization: Bearer`, and the custom provider sends no `Authorization` header when the key is empty. Never use `?key=` in a URL.
+- Gemini sends the key in the `x-goog-api-key` header. OpenRouter uses `Authorization: Bearer`. The custom provider sends `x-api-key` by default (or `Authorization: Bearer` when `customKeyHeader` is `"authorization"`), and sends no auth header when the key is empty. Never use `?key=` in a URL.
 - Never open, edit or `git add` `config.js`. Never use `git add -f`.
 - Committed files contain placeholders only (for example `AIza...your-key...`). No local paths (`C:\`, `E:\`), emails or personal data.
 - If you find a real key in tracked files or in git history: **stop**, do not commit or push, and tell the owner to revoke the key in Google AI Studio / OpenRouter. Deleting the commit is not enough.

@@ -31,6 +31,7 @@ A static, zero-build web app that turns a rough prompt idea into a structured Ma
 | `customBaseUrl` | `"http://localhost:20128/v1"` | OpenAI-compatible base URL ending in `/v1` |
 | `customApiKey` | `""` | API key for the custom gateway (optional for local gateways) |
 | `customModel` | `""` | Model name for the custom gateway |
+| `customKeyHeader` | `"x-api-key"` | Header for custom gateway key: `"x-api-key"` (9router) or `"authorization"` (`Bearer`) |
 
 ## Getting an API key
 
@@ -50,7 +51,7 @@ You can skip `config.js` and enter your key directly in the collapsible **API se
 
 1. Start 9router on your PC.
 2. Open its dashboard (`http://localhost:20128/dashboard`) and copy the API key (if configured) and a model name.
-3. In **API settings**, choose **OpenAI-compatible (custom)**, keep the default Base URL (`http://localhost:20128/v1`), and enter your key and model name.
+3. In **API settings**, choose **OpenAI-compatible (custom)**, keep the default Base URL (`http://localhost:20128/v1`), and enter your key and model name. The key is sent as `x-api-key` by default because browsers block `Authorization` against 9router's CORS settings; switch **Send key as** to **Authorization: Bearer** only for gateways that need it.
 
 Note: This works when the HTML file is opened from your own PC. A hosted page (such as GitHub Pages) may trigger the browser's local-network permission prompt, and other devices (such as a phone) cannot reach `localhost`.
 
@@ -58,6 +59,7 @@ Note: This works when the HTML file is opened from your own PC. A hosted page (s
 
 - **"Rate limited"**: You hit the provider's request or daily quota limit—wait the suggested seconds (or until the next day on a free tier) before clicking Architect again.
 - **"did not return JSON"**: The server returned a web page or error page instead of API JSON—check **Base URL** in **API settings** (OpenAI-compatible gateways usually end with `/v1`).
+- **"Cannot reach"**: Check `http://localhost:20128/v1/models` in your browser, verify the port in **Base URL**, and press `F12` → **Console** for the exact browser error.
 
 ## Security
 
