@@ -143,3 +143,7 @@ node tests/run_all.js
 Expected result: `8 files, 0 failed`.
 
 For browser testing over http (when `file://` is blocked), run `node tools/serve.js` and open `http://127.0.0.1:8765/claude.html`. It never serves `config.js`. In Antigravity, allow `127.0.0.1:8765` under Settings → Browser → Browser Actuation Rules → Execute URLs.
+
+## License
+
+MIT, see [LICENSE](LICENSE). Vendored files in `vendor/` keep their own licenses (Tailwind CSS: MIT, Lucide: ISC).
