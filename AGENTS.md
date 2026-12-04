@@ -23,10 +23,17 @@ Owner: a beginner on Windows who uses the app personally. The repo is **public**
 ├─ claude_master_prompt_architect.html   markup + inline Tailwind config + <script src> tags
 ├─ gemini_master_prompt_architect.html   markup + inline Tailwind config + <script src> tags
 ├─ js/
-│  ├─ common.js    shared: config/key loading, API settings panel, provider calls,
-│  │               retry, JSON parsing, copy, status banner, PA.initPage controller. Exposes window.PA
-│  ├─ claude.js    Claude page: data-only PA.initPage({...}) config
-│  └─ gemini.js    Gemini page: data-only PA.initPage({...}) config
+│  ├─ core/
+│  │  ├─ settings.js   storage key, DEFAULT_CONFIG, PROVIDER_META, settings & API settings panel
+│  │  ├─ ui.js         initIcons, showStatus, hideStatus, copyText
+│  │  ├─ net.js        secret extraction/sanitizing, rate-limit wait, non-JSON errors, fetchWithRetry
+│  │  ├─ parse.js      parseJsonResponse, coerceFieldValue, validateStructuredResponse
+│  │  ├─ providers.js  Gemini & OpenAI-compatible calls, resolveRequestSettings, testConnection, generateStructuredPrompt
+│  │  ├─ history.js    per-page prompt history storage, snapshot & render factory
+│  │  └─ page.js       PA.initPage controller and window.* globals
+│  └─ pages/
+│     ├─ claude.js     Claude page: data-only PA.initPage({...}) config
+│     └─ gemini.js     Gemini page: data-only PA.initPage({...}) config
 ├─ tests/
 │  ├─ helpers/
 │  │  └─ harness.js        Shared VM harness, HTML script loader, and DOM/localStorage/fetch/clock stubs
@@ -55,7 +62,7 @@ Owner: a beginner on Windows who uses the app personally. The repo is **public**
 └─ AGENTS.md
 ```
 
-Script load order in both HTML files: `config.js` → `js/common.js` → page script. Keep it.
+Script load order in both HTML files: `config.js` → `js/core/settings.js` → `js/core/ui.js` → `js/core/net.js` → `js/core/parse.js` → `js/core/providers.js` → `js/core/history.js` → `js/core/page.js` → `js/pages/<page>.js`. Keep it.
 
 ## 2. Hard technical constraints
 
@@ -64,8 +71,8 @@ The app must work when the owner double-clicks the HTML file (`file://`):
 - Use classic `<script src="...">` tags only. **No** `type="module"`, `import` or `export`. ES modules are blocked on `file://`.
 - **No** `fetch()` of local files and no `.json` config, for the same reason. Config stays a `.js` file that sets `window.PA_CONFIG`.
 - No build step, no npm, no bundler, no framework, no new CDN dependency unless the owner asks.
-- A missing `config.js` must never crash the page (fresh clones and GitHub Pages do not have it). `common.js` falls back to defaults.
-- Shared logic goes in `js/common.js` under `window.PA`. Page-specific logic goes in the page script. If you change shared UI (for example the API settings panel), update **both** pages so they stay in sync.
+- A missing `config.js` must never crash the page (fresh clones and GitHub Pages do not have it). `js/core/settings.js` falls back to defaults.
+- Shared logic goes in `js/core/` (one file per job, each an IIFE): public API stays on `window.PA`, private cross-file internals go on `window.PA._` (never bare globals), and cross-file calls resolve at call time. Page-specific logic goes in `js/pages/`. If you change shared UI (for example the API settings panel), update **both** pages so they stay in sync.
 - Keep the UI language English. Keep each page's colors and layout.
 - No third-party scripts from CDNs. Vendored scripts live in `vendor/`, are never edited, and are upgraded only via the steps in `vendor/README.md`.
 
@@ -92,7 +99,7 @@ The owner starts prompts with `/ponytail` (skill from `DietrichGebert/ponytail`)
 If codegraph tools (`codegraph_*` MCP tools) are available:
 
 - Use them first to find symbols, callers and impact (for example everything that calls `PA.generateStructuredPrompt` or `getActiveSettings`) before reading whole files or grepping.
-- Before renaming or changing a function in `js/common.js`, query its callers. Both page scripts depend on it.
+- Before renaming or changing a function in `js/core/`, query its callers. Both page scripts and other core modules may depend on it.
 - Re-index after you add, move or rename files.
 - If codegraph creates an index folder inside the repo, make sure it is in `.gitignore`. Never commit it.
 
@@ -102,8 +109,8 @@ If codegraph is not available, fall back to reading the files. This repo is smal
 
 Run these and report the results in your reply:
 
-1. `node --check js/common.js js/claude.js js/gemini.js`. If Node is not installed, skip it and say so.
-2. `node tests/run_all.js` (all cases must pass). New logic in `js/common.js` gets a case in the matching `tests/unit/*_test.js` file in the same commit. It also runs `tests/unit/repo_check_test.js`, which replaces the old `git grep` secret/CDN scans and the `<script src>` existence check, so no git is needed.
+1. `node --check` on every file in `js/core/*.js` and `js/pages/*.js`. If Node is not installed, skip it and say so.
+2. `node tests/run_all.js` (all cases must pass). New logic in `js/core/` gets a case in the matching `tests/unit/*_test.js` file in the same commit. It also runs `tests/unit/repo_check_test.js`, which replaces the old `git grep` secret/CDN scans and the `<script src>` existence check, so no git is needed.
 3. Run when git works, from the repo root with `git -C "<repo root>" ...`:
    - `git -C "<repo root>" diff --cached | Select-String -Pattern "AIza[0-9A-Za-z_-]{35}|sk-or-v1-[0-9a-f]{20,}"` must print nothing.
    - `git -C "<repo root>" check-ignore -v config.js` must show the `.gitignore` rule.
@@ -118,7 +125,7 @@ Do not create throwaway test scripts inside the repo. Use a temp folder or delet
 Commit automatically when a task is finished **and** section 6 passes. Do not ask first. Do not commit half-done or failing work.
 
 - **One logical change per commit.** Split unrelated changes into separate commits.
-- Stage files explicitly by path (`git add js/common.js README.md`). Avoid `git add .` / `-A` so stray files never slip in. Check `git status` and `git diff --cached` before committing.
+- Stage files explicitly by path (`git add js/core/settings.js README.md`). Avoid `git add .` / `-A` so stray files never slip in. Check `git status` and `git diff --cached` before committing.
 - **Never** `git push`, `git push --force`, `git commit --amend` on pushed commits, `git rebase` on pushed history, or `git reset --hard`. The owner pushes manually.
 - Do not change git config (user.name, user.email, remotes).
 - Run each Git command as a separate command. Do not combine them with `;`, `&&`, `Write-Host`, or `$LASTEXITCODE` on a single line.
@@ -159,7 +166,7 @@ docs(agents): document codegraph usage
 
 ## 8. Docs
 
-- Every new config field goes in `config.example.js` (placeholder/default), in `README.md`, and gets a safe fallback in `common.js`. All in the same commit.
+- Every new config field goes in `config.example.js` (placeholder/default), in `README.md`, and gets a safe fallback in `js/core/settings.js`. All in the same commit.
 - Keep `README.md` beginner-friendly for Windows: one PowerShell block per step, with the expected result.
 - Update the layout tree in this file when files are added, moved or removed.
 - Do not add a LICENSE. The owner will choose one.
