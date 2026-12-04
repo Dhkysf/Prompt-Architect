@@ -347,6 +347,78 @@ const cases = [
         const hAfterForget = createHarness({ config: { provider: "custom", customModel: "m" } });
         hAfterForget.window.PA.initApiSettings("claude");
         assert.strictEqual(hAfterForget.elements["pa-key-header"].value, "x-api-key");
+    }],
+    ["all providers: UI > saved > config priority, placeholder, key link, and base-url visibility", () => {
+        const hMeta = createHarness();
+        const metas = Object.values(hMeta.window.PA._.PROVIDER_META);
+        assert.strictEqual(metas.length, 10);
+
+        for (const meta of metas) {
+            const kf = `${meta.id}ApiKey`;
+            const mf = `${meta.id}Model`;
+            const cfg = { provider: meta.id, [kf]: `cfg-${meta.id}`, [mf]: `cfg-m-${meta.id}` };
+            const saved = { [kf]: `sav-${meta.id}`, [mf]: `sav-m-${meta.id}` };
+            const h = createHarness({ config: cfg, saved });
+            h.window.PA.initApiSettings("claude");
+
+            assert.strictEqual(h.elements["pa-provider"].value, meta.id);
+            assert.strictEqual(h.elements["pa-model"].placeholder, meta.modelPlaceholder);
+            assert.strictEqual(h.elements["pa-base-url-wrap"].classList.contains("hidden"), meta.id !== "custom");
+            assert.strictEqual(h.elements["pa-key-link"].classList.contains("hidden"), !meta.keyUrl);
+            if (meta.keyUrl) {
+                assert.strictEqual(h.elements["pa-key-link"].getAttribute("href"), meta.keyUrl);
+            }
+
+            assert.strictEqual(h.window.PA._.getActiveSettings().apiKey, `sav-${meta.id}`);
+            assert.strictEqual(h.window.PA._.getActiveSettings().model, `sav-m-${meta.id}`);
+
+            h.elements["pa-api-key"].value = `ui-${meta.id}`;
+            h.elements["pa-api-key"].dispatch("input");
+            h.elements["pa-model"].value = `ui-m-${meta.id}`;
+            h.elements["pa-model"].dispatch("input");
+            assert.strictEqual(h.window.PA._.getActiveSettings().apiKey, `ui-${meta.id}`);
+            assert.strictEqual(h.window.PA._.getActiveSettings().model, `ui-m-${meta.id}`);
+
+            delete h.storage[STORAGE_KEY];
+            h.elements["pa-api-key"].value = "";
+            h.elements["pa-api-key"].dispatch("input");
+            h.elements["pa-model"].value = "";
+            h.elements["pa-model"].dispatch("input");
+            assert.strictEqual(h.window.PA._.getActiveSettings().apiKey, `cfg-${meta.id}`);
+            assert.strictEqual(h.window.PA._.getActiveSettings().model, `cfg-m-${meta.id}`);
+        }
+    }],
+    ["Remember and Forget cover all providers; old Gemini-only config.js still works", async () => {
+        const h = createHarness({ config: { provider: "gemini", geminiApiKey: "old-gem-only" } });
+        h.window.PA.initApiSettings("claude");
+        h.elements["pa-remember"].checked = true;
+        h.elements["pa-remember"].dispatch("change");
+
+        const metas = Object.values(h.window.PA._.PROVIDER_META);
+        for (const meta of metas) {
+            h.elements["pa-provider"].value = meta.id;
+            h.elements["pa-provider"].dispatch("change");
+            h.elements["pa-api-key"].value = `rem-k-${meta.id}`;
+            h.elements["pa-api-key"].dispatch("input");
+            h.elements["pa-model"].value = `rem-m-${meta.id}`;
+            h.elements["pa-model"].dispatch("input");
+        }
+
+        const saved = JSON.parse(h.storage[STORAGE_KEY]);
+        for (const meta of metas) {
+            assert.strictEqual(saved[`${meta.id}ApiKey`], `rem-k-${meta.id}`);
+            assert.strictEqual(saved[`${meta.id}Model`], `rem-m-${meta.id}`);
+        }
+
+        h.elements["pa-forget-btn"].dispatch("click");
+        assert.strictEqual(h.storage[STORAGE_KEY], undefined);
+        assert.strictEqual(h.elements["pa-remember"].checked, false);
+
+        h.elements["pa-provider"].value = "gemini";
+        h.elements["pa-provider"].dispatch("change");
+        h.setResponder(async () => geminiOk());
+        await h.runGenerate();
+        assert.strictEqual(h.fetchRequests[0].options.headers["x-goog-api-key"], "old-gem-only");
     }]
 ];
 

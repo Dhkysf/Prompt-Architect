@@ -109,6 +109,7 @@ function createHarness({ config, saved = null } = {}) {
         "pa-remember": makeElement(""),
         "pa-test-btn": Object.assign(makeElement(""), { textContent: "Test connection" }),
         "pa-forget-btn": makeElement(""),
+        "pa-key-link": makeElement(""),
         "pa-settings-hint": makeElement(""),
         "statusBanner": makeElement(""),
         "statusMessage": makeElement(""),
@@ -234,4 +235,12 @@ function openAiOk() {
     });
 }
 
-module.exports = { ROOT, PAGES, sharedScripts, pageScripts, loadScripts, makeElement, createHarness, makeResponse, geminiOk, openAiOk };
+function anthropicOk() {
+    return makeResponse({
+        ok: true,
+        status: 200,
+        jsonBody: { content: [{ type: "tool_use", name: "test_schema", input: { role: "R", task: "T" } }] }
+    });
+}
+
+module.exports = { ROOT, PAGES, sharedScripts, pageScripts, loadScripts, makeElement, createHarness, makeResponse, geminiOk, openAiOk, anthropicOk };

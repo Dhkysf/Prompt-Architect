@@ -1,5 +1,5 @@
 const assert = require("assert");
-const { createHarness: createBaseHarness, makeResponse, geminiOk } = require("../helpers/harness");
+const { createHarness: createBaseHarness, makeResponse, geminiOk, openAiOk, anthropicOk } = require("../helpers/harness");
 
 function createHarness(configOverrides = {}, saved = null) {
     return createBaseHarness({
@@ -495,6 +495,193 @@ const cases = [
         }
         assert.ok(caught, "Expected 401 to throw");
         assert.strictEqual(caught.message.includes(secretKey), false);
+    }],
+    ["Anthropic: exact headers, tool_choice, tool_use input validated, testConnection max_tokens 1", async () => {
+        const secretKey = "test-anthropic-key";
+        const h = createHarness({
+            provider: "anthropic",
+            anthropicApiKey: secretKey,
+            anthropicModel: "claude-sonnet-5-5"
+        });
+        h.window.PA.initApiSettings("claude");
+        h.setResponder(async () => anthropicOk());
+        const res = await h.runGenerate();
+        assert.deepEqual(res, { role: "R", task: "T" });
+        assert.strictEqual(h.fetchRequests.length, 1);
+        assert.strictEqual(h.fetchRequests[0].url, "https://api.anthropic.com/v1/messages");
+
+        const headers = h.fetchRequests[0].options.headers;
+        assert.strictEqual(headers["Content-Type"], "application/json");
+        assert.strictEqual(headers["x-api-key"], secretKey);
+        assert.strictEqual(headers["anthropic-version"], "2023-06-01");
+        assert.strictEqual(headers["anthropic-dangerous-direct-browser-access"], "true");
+        assert.strictEqual(Object.keys(headers).some(k => k.toLowerCase() === "authorization"), false);
+
+        const body = JSON.parse(h.fetchRequests[0].options.body);
+        assert.strictEqual(body.model, "claude-sonnet-5-5");
+        assert.strictEqual(body.max_tokens, 4096);
+        assert.strictEqual(body.system, "s");
+        assert.deepEqual(body.messages, [{ role: "user", content: "u" }]);
+        assert.strictEqual(body.tools.length, 1);
+        assert.strictEqual(body.tools[0].name, "test_schema");
+        assert.deepEqual(body.tools[0].input_schema.required, ["role", "task"]);
+        assert.strictEqual(body.tools[0].input_schema.additionalProperties, false);
+        assert.deepEqual(body.tool_choice, { type: "tool", name: "test_schema" });
+
+        h.setResponder(async () => makeResponse({ ok: true, status: 200, jsonBody: { content: [{ type: "text", text: "ok" }] } }));
+        const ok = await h.window.PA.testConnection("claude");
+        assert.strictEqual(ok, true);
+        const testBody = JSON.parse(h.fetchRequests[1].options.body);
+        assert.strictEqual(testBody.max_tokens, 1);
+        assert.strictEqual(testBody.tools, undefined);
+        assert.strictEqual(h.elements.statusMessage.textContent, "Connected to Anthropic (Claude) (claude-sonnet-5-5)");
+    }],
+    ["Anthropic: incomplete tool_use input fails shared validator; 401 redacts key; 529 retries", async () => {
+        const secretKey = "sk-ant-" + "a".repeat(24);
+        const h = createHarness({
+            provider: "anthropic",
+            anthropicApiKey: secretKey,
+            anthropicModel: "claude-sonnet-5-5"
+        });
+        h.window.PA.initApiSettings("claude");
+
+        h.setResponder(async () => makeResponse({
+            ok: true,
+            status: 200,
+            jsonBody: { content: [{ type: "tool_use", name: "test_schema", input: { role: "R" } }] }
+        }));
+        await assert.rejects(
+            () => h.runGenerate(),
+            /The model reply is missing: task\. Your fields were not changed\./
+        );
+
+        h.setResponder(async () => makeResponse({
+            ok: false,
+            status: 401,
+            jsonBody: { type: "error", error: { message: `Invalid x-api-key ${secretKey}` } }
+        }));
+        let err401 = null;
+        try {
+            await h.runGenerate();
+        } catch (err) {
+            err401 = err;
+        }
+        assert.ok(err401);
+        assert.strictEqual(err401.message.includes(secretKey), false);
+
+        h.fetchRequests.length = 0;
+        h.recordedDelays.length = 0;
+        h.setResponder(async (_url, _opts, callNum) => {
+            if (callNum === 1) {
+                return makeResponse({ ok: false, status: 529, jsonBody: { type: "error", error: { message: "Overloaded" } } });
+            }
+            return anthropicOk();
+        });
+        const res = await h.runGenerate();
+        assert.deepEqual(res, { role: "R", task: "T" });
+        assert.strictEqual(h.fetchRequests.length, 2);
+        assert.deepEqual(h.recordedDelays, [1000]);
+
+        h.fetchRequests.length = 0;
+        h.recordedDelays.length = 0;
+        h.setResponder(async () => makeResponse({ ok: false, status: 529, jsonBody: { type: "error", error: { message: "Overloaded" } } }));
+        await assert.rejects(() => h.runGenerate(), /Overloaded/);
+        assert.strictEqual(h.fetchRequests.length, 4);
+        assert.deepEqual(h.recordedDelays, [1000, 2000, 4000]);
+    }],
+    ["OpenAI -> /v1/chat/completions + Bearer + json_schema; DeepSeek -> json_object + key list in system prompt", async () => {
+        const hOpenAi = createHarness({
+            provider: "openai",
+            openaiApiKey: "test-openai-key",
+            openaiModel: "gpt-4o-mini"
+        });
+        hOpenAi.window.PA.initApiSettings("claude");
+        hOpenAi.setResponder(async () => openAiOk());
+        const resOpenAi = await hOpenAi.runGenerate();
+        assert.deepEqual(resOpenAi, { role: "R", task: "T" });
+        assert.strictEqual(hOpenAi.fetchRequests[0].url, "https://api.openai.com/v1/chat/completions");
+        assert.strictEqual(hOpenAi.fetchRequests[0].options.headers.Authorization, "Bearer test-openai-key");
+        assert.strictEqual(Object.keys(hOpenAi.fetchRequests[0].options.headers).some(k => k.toLowerCase() === "x-api-key"), false);
+        const openAiBody = JSON.parse(hOpenAi.fetchRequests[0].options.body);
+        assert.strictEqual(openAiBody.response_format.type, "json_schema");
+        assert.strictEqual(openAiBody.response_format.json_schema.strict, true);
+        assert.strictEqual(openAiBody.response_format.json_schema.schema.additionalProperties, false);
+
+        const hDeepSeek = createHarness({
+            provider: "deepseek",
+            deepseekApiKey: "test-deepseek-key",
+            deepseekModel: "deepseek-chat"
+        });
+        hDeepSeek.window.PA.initApiSettings("claude");
+        hDeepSeek.setResponder(async () => openAiOk());
+        const resDeepSeek = await hDeepSeek.runGenerate();
+        assert.deepEqual(resDeepSeek, { role: "R", task: "T" });
+        assert.strictEqual(hDeepSeek.fetchRequests[0].url, "https://api.deepseek.com/chat/completions");
+        assert.strictEqual(hDeepSeek.fetchRequests[0].options.headers.Authorization, "Bearer test-deepseek-key");
+        const deepSeekBody = JSON.parse(hDeepSeek.fetchRequests[0].options.body);
+        assert.deepEqual(deepSeekBody.response_format, { type: "json_object" });
+        assert.ok(deepSeekBody.messages[0].content.includes("Reply with JSON only"));
+        assert.ok(deepSeekBody.messages[0].content.includes("role, task"));
+    }],
+    ["Groq, Mistral, Together, Cerebras: preset URLs, Bearer, json_schema, and missing model banner", async () => {
+        const presets = [
+            ["groq", "https://api.groq.com/openai/v1/chat/completions", "openai/gpt-oss-120b"],
+            ["mistral", "https://api.mistral.ai/v1/chat/completions", "mistral-small-latest"],
+            ["together", "https://api.together.xyz/v1/chat/completions", "meta-llama/Llama-3.3-70B-Instruct-Turbo"],
+            ["cerebras", "https://api.cerebras.ai/v1/chat/completions", "gpt-oss-120b"]
+        ];
+        for (const [id, expectedUrl, model] of presets) {
+            const hNoModel = createHarness({ provider: id, [`${id}ApiKey`]: `k-${id}`, [`${id}Model`]: "" });
+            hNoModel.window.PA.initApiSettings("claude");
+            const resEmpty = await hNoModel.runGenerate();
+            assert.strictEqual(resEmpty, null);
+            assert.strictEqual(hNoModel.fetchRequests.length, 0);
+            assert.match(hNoModel.elements.statusMessage.textContent, /Please enter a model name/);
+
+            const h = createHarness({ provider: id, [`${id}ApiKey`]: `k-${id}`, [`${id}Model`]: model });
+            h.window.PA.initApiSettings("claude");
+            h.setResponder(async () => openAiOk());
+            const res = await h.runGenerate();
+            assert.deepEqual(res, { role: "R", task: "T" });
+            assert.strictEqual(h.fetchRequests[0].url, expectedUrl);
+            assert.strictEqual(h.fetchRequests[0].options.headers.Authorization, `Bearer k-${id}`);
+            assert.strictEqual(JSON.parse(h.fetchRequests[0].options.body).response_format.type, "json_schema");
+        }
+    }],
+    ["cross-provider key isolation: each provider sends only its own key", async () => {
+        const cfg = { provider: "gemini" };
+        const hInit = createHarness();
+        const metas = Object.values(hInit.window.PA._.PROVIDER_META);
+        for (const meta of metas) {
+            cfg[`${meta.id}ApiKey`] = `unique-key-${meta.id}`;
+            cfg[`${meta.id}Model`] = `unique-model-${meta.id}`;
+        }
+        const h = createHarness(cfg);
+        h.window.PA.initApiSettings("claude");
+        h.setResponder(async (url) => {
+            if (url.includes("generativelanguage.googleapis.com")) return geminiOk();
+            if (url.includes("api.anthropic.com")) return anthropicOk();
+            return openAiOk();
+        });
+
+        for (const meta of metas) {
+            h.elements["pa-provider"].value = meta.id;
+            h.elements["pa-provider"].dispatch("change");
+            const beforeCount = h.fetchRequests.length;
+            await h.runGenerate();
+            const req = h.fetchRequests[beforeCount];
+            const serialized = JSON.stringify({ url: req.url, headers: req.options.headers });
+            assert.ok(serialized.includes(`unique-key-${meta.id}`), `Expected key for ${meta.id}`);
+            for (const other of metas) {
+                if (other.id !== meta.id) {
+                    assert.strictEqual(
+                        serialized.includes(`unique-key-${other.id}`),
+                        false,
+                        `${meta.id} leaked key from ${other.id}`
+                    );
+                }
+            }
+        }
     }]
 ];
 
