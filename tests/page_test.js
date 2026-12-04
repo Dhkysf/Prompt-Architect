@@ -1,0 +1,223 @@
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+const assert = require("assert");
+
+const root = path.resolve(__dirname, "..");
+const commonCode = fs.readFileSync(path.join(root, "js", "common.js"), "utf8");
+const claudeCode = fs.readFileSync(path.join(root, "js", "claude.js"), "utf8");
+const geminiCode = fs.readFileSync(path.join(root, "js", "gemini.js"), "utf8");
+
+function makePageElement(initialValue = "", initialClasses = "") {
+    const listeners = {};
+    const attributes = {};
+    const classSet = new Set(initialClasses.split(/\s+/).filter(Boolean));
+    return {
+        value: initialValue,
+        textContent: "",
+        placeholder: "",
+        checked: false,
+        disabled: false,
+        dataset: {},
+        focused: false,
+        classList: {
+            _set: classSet,
+            add(...cls) { cls.forEach(c => classSet.add(c)); },
+            remove(...cls) { cls.forEach(c => classSet.delete(c)); },
+            toggle(c, force) {
+                if (force === undefined) {
+                    if (classSet.has(c)) classSet.delete(c);
+                    else classSet.add(c);
+                } else if (force) {
+                    classSet.add(c);
+                } else {
+                    classSet.delete(c);
+                }
+            },
+            contains(c) { return classSet.has(c); }
+        },
+        get className() {
+            return Array.from(classSet).join(" ");
+        },
+        set className(val) {
+            classSet.clear();
+            String(val || "").split(/\s+/).filter(Boolean).forEach(c => classSet.add(c));
+        },
+        setAttribute(k, v) { attributes[k] = String(v); },
+        getAttribute(k) { return Object.prototype.hasOwnProperty.call(attributes, k) ? attributes[k] : null; },
+        focus() { this.focused = true; },
+        addEventListener(evt, fn) {
+            listeners[evt] = listeners[evt] || [];
+            listeners[evt].push(fn);
+        },
+        dispatch(evt, eventObj = {}) {
+            for (const fn of listeners[evt] || []) fn(eventObj);
+        }
+    };
+}
+
+function createPageHarness(pageName) {
+    const isClaude = pageName === "claude";
+    const elements = {
+        "pa-provider": makePageElement("gemini"),
+        "pa-api-key": makePageElement(""),
+        "pa-model": makePageElement(""),
+        "pa-base-url-wrap": makePageElement(""),
+        "pa-base-url": makePageElement(""),
+        "pa-remember": makePageElement(""),
+        "pa-forget-btn": makePageElement(""),
+        "pa-settings-hint": makePageElement(""),
+        "statusBanner": makePageElement(""),
+        "statusMessage": makePageElement(""),
+        "statusIcon": makePageElement(""),
+        "compiledOutput": makePageElement(""),
+        "charCountLabel": makePageElement("0 chars"),
+        "simplePromptInput": makePageElement(""),
+        "generateBtn": makePageElement(""),
+        "generateBtnText": makePageElement(isClaude ? "Architect Master Prompt" : "Architect Gemini Prompt"),
+        "copyBtn": makePageElement(""),
+        "copyBtnText": makePageElement("Copy Master Prompt"),
+        "clipboardFallback": makePageElement("")
+    };
+
+    if (isClaude) {
+        Object.assign(elements, {
+            "field-role": makePageElement(""),
+            "field-task": makePageElement(""),
+            "field-context": makePageElement(""),
+            "field-reasoning": makePageElement(""),
+            "field-stop": makePageElement(""),
+            "field-output": makePageElement(""),
+            "formatCleanBtn": makePageElement("", "text-xs px-2.5 py-1 rounded-md bg-claude-surfaceHover text-claude-text font-medium transition"),
+            "formatXmlBtn": makePageElement("", "text-xs px-2.5 py-1 rounded-md text-claude-muted hover:text-claude-text transition")
+        });
+    } else {
+        Object.assign(elements, {
+            "field-role": makePageElement(""),
+            "field-constraints": makePageElement(""),
+            "field-output": makePageElement(""),
+            "field-context": makePageElement(""),
+            "field-task": makePageElement(""),
+            "field-final": makePageElement(""),
+            "formatXmlBtn": makePageElement("", "text-xs px-2.5 py-1 rounded-md bg-gemini-surfaceHover text-gemini-text font-medium transition cursor-pointer"),
+            "formatMdBtn": makePageElement("", "text-xs px-2.5 py-1 rounded-md text-gemini-muted hover:text-gemini-text transition cursor-pointer")
+        });
+    }
+
+    const domListeners = [];
+    const copiedTexts = [];
+    const storage = {};
+    const context = {
+        document: {
+            getElementById: (id) => elements[id] || null,
+            activeElement: null,
+            execCommand: () => false
+        },
+        localStorage: {
+            getItem: (k) => (Object.prototype.hasOwnProperty.call(storage, k) ? storage[k] : null),
+            setItem: (k, v) => { storage[k] = String(v); },
+            removeItem: (k) => { delete storage[k]; }
+        },
+        navigator: {
+            clipboard: {
+                writeText: async (text) => { copiedTexts.push(text); }
+            }
+        },
+        URL,
+        AbortController,
+        TypeError,
+        console: { error: () => {}, log: () => {} },
+        requestAnimationFrame: (fn) => { fn(); return 1; },
+        cancelAnimationFrame: () => {},
+        setTimeout: (fn) => { fn(); return 1; },
+        clearTimeout: () => {},
+        addEventListener(evt, fn) {
+            if (evt === "DOMContentLoaded") domListeners.push(fn);
+        }
+    };
+    context.window = context;
+    vm.createContext(context);
+
+    vm.runInContext(commonCode, context, { filename: "js/common.js" });
+    vm.runInContext(isClaude ? claudeCode : geminiCode, context, { filename: `js/${pageName}.js` });
+
+    return {
+        window: context,
+        elements,
+        copiedTexts,
+        triggerDomReady() {
+            for (const fn of domListeners) fn();
+        }
+    };
+}
+
+const GOLDEN_CLAUDE_CLEAN = [
+    "Act as a senior go-to-market strategist with deep expertise launching early-stage SaaS tools. Prioritize traction speed over brand perfection.",
+    "Build a 90-day launch plan for a new AI productivity tool for founders. Validate the core messaging, end with a launch-ready brief.",
+    "Here’s what I know:\n-Product: AI task manager for founders (25-40).\n-Team: 2-person (Founder + Growth marketer).\n-Resources: Lean budget, 15-20 beta users.\n-Key Risks: Adoption, Retention, Positioning.",
+    "The goal is a crisp, launch-ready strategy. By locking in ICP clarity upfront and asking you to defend each step, the output will be truly actionable and founder-grade.",
+    "Only stop when:\n-A 12-week roadmap with 3-4 actions/week.\n-Every action links to the risk it addresses.\n-Plan ends with a final Launch Decision Gate.",
+    "Present as a weekly sprint plan. For each action:\n-Action: The specific task to complete.\n-Owner: Founder, Growth lead, or Designer.\n-Risk: Adoption, Retention, or Positioning.\n-Rationale + Output: reasoning, deliverable."
+].join("\n\n");
+
+const GOLDEN_CLAUDE_XML = [
+    "<role>\nAct as a senior go-to-market strategist with deep expertise launching early-stage SaaS tools. Prioritize traction speed over brand perfection.\n</role>",
+    "<task>\nBuild a 90-day launch plan for a new AI productivity tool for founders. Validate the core messaging, end with a launch-ready brief.\n</task>",
+    "<context>\nHere’s what I know:\n-Product: AI task manager for founders (25-40).\n-Team: 2-person (Founder + Growth marketer).\n-Resources: Lean budget, 15-20 beta users.\n-Key Risks: Adoption, Retention, Positioning.\n</context>",
+    "<reasoning>\nThe goal is a crisp, launch-ready strategy. By locking in ICP clarity upfront and asking you to defend each step, the output will be truly actionable and founder-grade.\n</reasoning>",
+    "<stop_conditions>\nOnly stop when:\n-A 12-week roadmap with 3-4 actions/week.\n-Every action links to the risk it addresses.\n-Plan ends with a final Launch Decision Gate.\n</stop_conditions>",
+    "<output_format>\nPresent as a weekly sprint plan. For each action:\n-Action: The specific task to complete.\n-Owner: Founder, Growth lead, or Designer.\n-Risk: Adoption, Retention, or Positioning.\n-Rationale + Output: reasoning, deliverable.\n</output_format>"
+].join("\n\n");
+
+const GOLDEN_GEMINI_XML = [
+    "<role>\nYou are a senior go-to-market strategist for early-stage SaaS tools. You are precise, analytical, and prioritize traction speed over brand perfection.\n</role>",
+    "<constraints>\n- Verbosity: medium. Tone: direct, founder-friendly.\n- Lean budget only: no paid ads above $500/month.\n- If critical info is missing, ask once. Otherwise state your assumptions.\n</constraints>",
+    "<output_format>\nWeekly sprint plan. For each action:\nAction · Owner (Founder / Growth) · Risk addressed · Deliverable.\nEnd with a Launch Decision Gate (go / no-go criteria).\n</output_format>",
+    "<context>\nProduct: AI task manager for founders (25-40).\nTeam: 2 people (Founder + Growth marketer). 15-20 beta users.\nKey risks: Adoption, Retention, Positioning.\n[paste beta feedback, docs, or code here]\n</context>",
+    "<task>\nBuild a 90-day launch plan for this product. Validate the core messaging first, then get it launch-ready.\n</task>",
+    "<final_instruction>\nBased on the context above: plan first, check every action against the constraints, then answer. Done when: 12 weeks, 3-4 actions per week, each linked to a risk.\n</final_instruction>"
+].join("\n\n");
+
+const GOLDEN_GEMINI_MARKDOWN = [
+    "## Role\nYou are a senior go-to-market strategist for early-stage SaaS tools. You are precise, analytical, and prioritize traction speed over brand perfection.",
+    "## Constraints\n- Verbosity: medium. Tone: direct, founder-friendly.\n- Lean budget only: no paid ads above $500/month.\n- If critical info is missing, ask once. Otherwise state your assumptions.",
+    "## Output Format\nWeekly sprint plan. For each action:\nAction · Owner (Founder / Growth) · Risk addressed · Deliverable.\nEnd with a Launch Decision Gate (go / no-go criteria).",
+    "## Context\nProduct: AI task manager for founders (25-40).\nTeam: 2 people (Founder + Growth marketer). 15-20 beta users.\nKey risks: Adoption, Retention, Positioning.\n[paste beta feedback, docs, or code here]",
+    "## Task\nBuild a 90-day launch plan for this product. Validate the core messaging first, then get it launch-ready.",
+    "## Final Instruction\nBased on the context above: plan first, check every action against the constraints, then answer. Done when: 12 weeks, 3-4 actions per week, each linked to a risk."
+].join("\n\n");
+
+const cases = [
+    ["claude clean and xml golden snapshots match", () => {
+        const h = createPageHarness("claude");
+        h.triggerDomReady();
+        assert.strictEqual(h.elements.compiledOutput.textContent, GOLDEN_CLAUDE_CLEAN);
+        assert.strictEqual(h.elements.charCountLabel.textContent, `${GOLDEN_CLAUDE_CLEAN.length.toLocaleString()} chars`);
+
+        h.window.setFormatMode("xml");
+        assert.strictEqual(h.elements.compiledOutput.textContent, GOLDEN_CLAUDE_XML);
+        assert.strictEqual(h.elements.charCountLabel.textContent, `${GOLDEN_CLAUDE_XML.length.toLocaleString()} chars`);
+    }],
+    ["gemini xml and markdown golden snapshots match", () => {
+        const h = createPageHarness("gemini");
+        h.triggerDomReady();
+        assert.strictEqual(h.elements.compiledOutput.textContent, GOLDEN_GEMINI_XML);
+        assert.strictEqual(h.elements.charCountLabel.textContent, `${GOLDEN_GEMINI_XML.length.toLocaleString()} chars`);
+
+        h.window.setFormatMode("markdown");
+        assert.strictEqual(h.elements.compiledOutput.textContent, GOLDEN_GEMINI_MARKDOWN);
+        assert.strictEqual(h.elements.charCountLabel.textContent, `${GOLDEN_GEMINI_MARKDOWN.length.toLocaleString()} chars`);
+    }]
+];
+
+let failed = 0;
+for (const [name, fn] of cases) {
+    try {
+        fn();
+        console.log(`PASS ${name}`);
+    } catch (err) {
+        failed += 1;
+        console.error(`FAIL ${name}: ${err.stack}`);
+    }
+}
+process.exit(failed ? 1 : 0);
