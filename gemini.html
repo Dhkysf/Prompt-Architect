@@ -6,103 +6,15 @@
     <title>Gemini Prompt Architect — Structured Master Prompt Builder</title>
     <!-- Tailwind CSS -->
     <script src="vendor/tailwindcss-play-3.4.17.js"></script>
+    <script src="js/themes/gemini.js"></script>
     <!-- Google Fonts: Inter, Plus Jakarta Sans & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="vendor/lucide-1.79.0.min.js"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        display: ['Plus Jakarta Sans', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        gemini: {
-                            bg: '#131314',
-                            surface: '#1e1f20',
-                            surfaceHover: '#28292a',
-                            border: '#333537',
-                            text: '#e3e3e3',
-                            muted: '#9aa0a6',
-                            blue: '#4285f4',
-                            blueText: '#669df6',
-                            purple: '#9b72cb',
-                            purpleText: '#a982d6',
-                            pink: '#d96570',
-                            green: '#34a853',
-                            yellow: '#fbbc04',
-                            cyan: '#4fd1c5',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            background-color: #131314;
-            color: #e3e3e3;
-        }
-        /* Custom subtle scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #131314;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #333537;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #484a4d;
-        }
-        .gemini-gradient-text {
-            background: linear-gradient(74deg, #4285f4 0%, #9b72cb 45%, #d96570 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        .gemini-gradient-btn {
-            background: linear-gradient(135deg, #2a68dc 0%, #694df2 50%, #b84652 100%);
-        }
-        .gemini-gradient-btn:hover {
-            filter: brightness(1.08);
-        }
-        .section-card {
-            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .section-card:focus-within {
-            background-color: #242527;
-            border-color: #4c4f52;
-        }
-        a:focus-visible,
-        button:focus-visible,
-        summary:focus-visible,
-        input[type="checkbox"]:focus-visible {
-            outline: 2px solid #4285f4;
-            outline-offset: 2px;
-        }
-        summary:focus-visible {
-            outline-offset: -2px;
-        }
-        .section-card:has(textarea:focus-visible) {
-            border-color: #4285f4;
-            box-shadow: inset 0 0 0 1px #4285f4;
-        }
-        @keyframes pulse-subtle {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.45; }
-        }
-        .animate-pulse-subtle {
-            animation: pulse-subtle 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-        }
-    </style>
+    <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="css/gemini.css">
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-[#4285f4]/30 selection:text-[#e3e3e3]">
 
@@ -130,7 +42,7 @@
             <div class="flex items-center gap-2">
                 <nav aria-label="Page navigation" class="flex items-center gap-2">
                     <a href="index.html" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-gemini-surface hover:bg-gemini-surfaceHover border border-gemini-border text-gemini-muted hover:text-gemini-text transition whitespace-nowrap">Home</a>
-                    <a href="claude_master_prompt_architect.html" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-gemini-surface hover:bg-gemini-surfaceHover border border-gemini-border text-gemini-muted hover:text-gemini-text transition whitespace-nowrap">Switch to Claude</a>
+                    <a href="claude.html" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-gemini-surface hover:bg-gemini-surfaceHover border border-gemini-border text-gemini-muted hover:text-gemini-text transition whitespace-nowrap">Switch to Claude</a>
                 </nav>
                 <button onclick="loadExampleData()" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-gemini-surface hover:bg-gemini-surfaceHover border border-gemini-border text-gemini-muted hover:text-gemini-text transition flex items-center gap-1.5 cursor-pointer" title="Load the exact SaaS Go-To-Market blueprint from the image">
                     <i data-lucide="sparkles" class="w-3.5 h-3.5 text-gemini-blue"></i>
