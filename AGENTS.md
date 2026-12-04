@@ -34,6 +34,7 @@ Owner: a beginner on Windows who uses the app personally. The repo is **public**
 │  ├─ repo_check_test.js  Git-free repo checks: no API keys, no CDN URLs, local script/link files exist, .gitignore rules
 │  ├─ run_all.js        Test runner executing all tests/*_test.js files
 │  ├─ serve.js          Dev-only static server on 127.0.0.1:8765 for browser tests (never serves config.js)
+│  ├─ serve_test.js     Node test: dev server never serves config.js or its Windows name aliases
 │  └─ settings_test.js  Node unit test for settings priority, Remember/Forget & localhost errors
 ├─ vendor/
 │  ├─ tailwindcss-play-3.4.17.js
@@ -102,7 +103,7 @@ Run these and report the results in your reply:
    - `git -C "<repo root>" check-ignore -v config.js` must show the `.gitignore` rule.
    - `git -C "<repo root>" ls-files config.js` must print nothing.
    - If git reports "must be run in a work tree", skip these and say so in the reply. Do not fail silently.
-4. Browser check: first try `file://`. If it is refused (`ERR_DISALLOWED_URL`), start `node tests/serve.js` in the background and open `http://127.0.0.1:8765/claude_master_prompt_architect.html` and `http://127.0.0.1:8765/gemini_master_prompt_architect.html`, run the same checks, then stop the server. Check for no console errors (only the expected 404 for `config.js` is allowed), that the example loads, that editing a field updates the compiled prompt, that the format toggle and Copy work, and that clicking Architect with no key shows the "add your API key" banner instead of sending a request. Never open or print the real `config.js`, and never add another way to serve it.
+4. Browser check: first try `file://`. If it is refused (`ERR_DISALLOWED_URL`), start `node tests/serve.js` in the background (on Windows it needs `fs.realpath.native`, which some sandboxes block with EPERM; run it outside the sandbox then) and open `http://127.0.0.1:8765/claude_master_prompt_architect.html` and `http://127.0.0.1:8765/gemini_master_prompt_architect.html`, run the same checks, then stop the server. Check for no console errors (only the expected 404 for `config.js` is allowed), that the example loads, that editing a field updates the compiled prompt, that the format toggle and Copy work, and that clicking Architect with no key shows the "add your API key" banner instead of sending a request. Never open or print the real `config.js`, and never add another way to serve it.
 
 Do not create throwaway test scripts inside the repo. Use a temp folder or delete them before committing.
 

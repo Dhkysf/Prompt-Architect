@@ -5,6 +5,7 @@ const fs = require("fs");
 const path = require("path");
 
 const root = path.resolve(__dirname, "..");
+const realRoot = fs.realpathSync.native(root);
 const port = Number(process.env.PORT) || 8765;
 const types = {
     ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
@@ -25,11 +26,16 @@ http.createServer((req, res) => {
     const file = path.join(root, rel);
     if (!file.startsWith(root + path.sep)) return send(res, 403, "Forbidden");
     const parts = path.relative(root, file).split(path.sep);
-    if (parts.some(p => p.startsWith(".")) || path.basename(file).toLowerCase() === "config.js") return send(res, 404, "Not found");
+    // Dotfiles, plus names Windows maps onto another file (":" streams, "~" 8.3 names, trailing dot/space).
+    if (parts.some(p => /^\.|[:~]|[. ]$/.test(p)) || path.basename(file).toLowerCase() === "config.js") return send(res, 404, "Not found");
     fs.stat(file, (err, st) => {
         if (err || !st.isFile()) return send(res, 404, "Not found");
-        res.writeHead(200, { "Content-Type": types[path.extname(file).toLowerCase()] || "application/octet-stream", "Cache-Control": "no-store" });
-        fs.createReadStream(file).pipe(res);
+        // shortcut: typed names can still alias config.js on Windows (e.g. ::$DATA), so check the file the OS opens; switch to a file allowlist if more aliases turn up.
+        fs.realpath.native(file, (err2, real) => {
+            if (err2 || path.basename(real).toLowerCase() === "config.js" || !real.startsWith(realRoot + path.sep)) return send(res, 404, "Not found");
+            res.writeHead(200, { "Content-Type": types[path.extname(file).toLowerCase()] || "application/octet-stream", "Cache-Control": "no-store" });
+            fs.createReadStream(real).pipe(res);
+        });
     });
 }).listen(port, "127.0.0.1", () => console.log(`Serving http://127.0.0.1:${port}/ (config.js disabled)`));
 
