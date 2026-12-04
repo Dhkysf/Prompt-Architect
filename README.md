@@ -53,7 +53,28 @@ You can skip `config.js` and enter your key directly in the collapsible **API se
 2. Open its dashboard (`http://localhost:20128/dashboard`) and copy the API key (if configured) and a model name.
 3. In **API settings**, choose **OpenAI-compatible (custom)**, keep the default Base URL (`http://localhost:20128/v1`), and enter your key and model name. The key is sent as `x-api-key` by default because browsers block `Authorization` against 9router's CORS settings; switch **Send key as** to **Authorization: Bearer** only for gateways that need it.
 
-Note: This works when the HTML file is opened from your own PC. A hosted page (such as GitHub Pages) may trigger the browser's local-network permission prompt, and other devices (such as a phone) cannot reach `localhost`.
+Note: A hosted page (such as GitHub Pages) may trigger the browser's local-network permission prompt, and other devices (such as a phone) cannot reach `localhost`.
+
+### Open the app over http
+
+9router blocks pages opened by double-clicking (`file://` sends `Origin: null`). Open the app over `http://localhost:8765/index.html` instead:
+
+```powershell
+node tools/serve.js
+```
+
+Expected output:
+
+```text
+Serving http://127.0.0.1:8765/ (config.js disabled)
+Open http://localhost:8765/index.html
+```
+
+Then open `http://localhost:8765/index.html` in your browser.
+
+- `config.js` is intentionally not served over `http` (any website open in the same browser could load `http://localhost:8765/config.js` as a script and read the key).
+- Type your keys in **API settings** and tick **Remember on this browser**. Keys are saved per address, so always use the same one (`localhost:8765`, not sometimes `127.0.0.1:8765`).
+- Gemini and OpenRouter still work when opened directly as `file://`.
 
 ## Troubleshooting
 
