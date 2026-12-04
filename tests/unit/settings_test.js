@@ -322,6 +322,31 @@ const cases = [
                 assert.strictEqual(msg.includes(key), false, `Key leaked in message: ${msg}`);
             }
         }
+    }],
+    ["customKeyHeader: default x-api-key, old config without field, Remember saves, Forget clears", async () => {
+        const hDef = createHarness({ config: { provider: "custom", customModel: "m" } });
+        hDef.window.PA.initApiSettings("claude");
+        assert.strictEqual(hDef.elements["pa-key-header"].value, "x-api-key");
+        assert.strictEqual(hDef.window.PA._.getActiveSettings().customKeyHeader, "x-api-key");
+
+        const hOld = createHarness({ config: { provider: "custom", customBaseUrl: "http://localhost:20128/v1", customModel: "m" } });
+        hOld.window.PA.initApiSettings("claude");
+        assert.strictEqual(hOld.elements["pa-key-header"].value, "x-api-key");
+        assert.strictEqual(hOld.window.PA._.getActiveSettings().customKeyHeader, "x-api-key");
+
+        hOld.elements["pa-remember"].checked = true;
+        hOld.elements["pa-remember"].dispatch("change");
+        hOld.elements["pa-key-header"].value = "authorization";
+        hOld.elements["pa-key-header"].dispatch("change");
+        const saved = JSON.parse(hOld.storage[STORAGE_KEY]);
+        assert.strictEqual(saved.customKeyHeader, "authorization");
+        assert.strictEqual(hOld.window.PA._.getActiveSettings().customKeyHeader, "authorization");
+
+        hOld.elements["pa-forget-btn"].dispatch("click");
+        assert.strictEqual(hOld.storage[STORAGE_KEY], undefined);
+        const hAfterForget = createHarness({ config: { provider: "custom", customModel: "m" } });
+        hAfterForget.window.PA.initApiSettings("claude");
+        assert.strictEqual(hAfterForget.elements["pa-key-header"].value, "x-api-key");
     }]
 ];
 

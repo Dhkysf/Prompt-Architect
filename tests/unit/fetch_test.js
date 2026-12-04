@@ -323,6 +323,130 @@ const cases = [
         assert.strictEqual(h.fetchRequests.length, 1);
         assert.deepEqual(h.recordedDelays, []);
         assert.match(h.elements.statusMessage.textContent, /Rate limited by Gemini/);
+    }],
+    ["custom + key + default -> x-api-key set and NO Authorization (generate + testConnection)", async () => {
+        const secretKey = "sk-custom-xapi-1234";
+        const h = createHarness({ provider: "custom", customApiKey: secretKey, customModel: "m" });
+        h.window.PA.initApiSettings("claude");
+        h.setResponder(async () => makeResponse({
+            ok: true,
+            status: 200,
+            jsonBody: { choices: [{ message: { content: '{"role":"R","task":"T"}' } }] }
+        }));
+        await h.runGenerate();
+        const genHeaders = h.fetchRequests[0].options.headers;
+        const genHeaderKeys = Object.keys(genHeaders).map(k => k.toLowerCase());
+        assert.strictEqual(genHeaders["x-api-key"], secretKey);
+        assert.strictEqual(genHeaderKeys.includes("authorization"), false);
+
+        await h.window.PA.testConnection("claude");
+        const testHeaders = h.fetchRequests[1].options.headers;
+        const testHeaderKeys = Object.keys(testHeaders).map(k => k.toLowerCase());
+        assert.strictEqual(testHeaders["x-api-key"], secretKey);
+        assert.strictEqual(testHeaderKeys.includes("authorization"), false);
+    }],
+    ["custom + key + customKeyHeader 'authorization' -> Authorization: Bearer and NO x-api-key", async () => {
+        const secretKey = "sk-custom-bearer-5678";
+        const h = createHarness({
+            provider: "custom",
+            customApiKey: secretKey,
+            customModel: "m",
+            customKeyHeader: "authorization"
+        });
+        h.window.PA.initApiSettings("claude");
+        h.setResponder(async () => makeResponse({
+            ok: true,
+            status: 200,
+            jsonBody: { choices: [{ message: { content: '{"role":"R","task":"T"}' } }] }
+        }));
+        await h.runGenerate();
+        const headers = h.fetchRequests[0].options.headers;
+        const headerKeys = Object.keys(headers).map(k => k.toLowerCase());
+        assert.strictEqual(headers.Authorization, `Bearer ${secretKey}`);
+        assert.strictEqual(headerKeys.includes("x-api-key"), false);
+    }],
+    ["custom + empty key -> neither x-api-key nor Authorization", async () => {
+        const h = createHarness({
+            provider: "custom",
+            customApiKey: "",
+            customModel: "m",
+            customKeyHeader: "x-api-key"
+        });
+        h.window.PA.initApiSettings("claude");
+        h.setResponder(async () => makeResponse({
+            ok: true,
+            status: 200,
+            jsonBody: { choices: [{ message: { content: '{"role":"R","task":"T"}' } }] }
+        }));
+        await h.runGenerate();
+        const headerKeys = Object.keys(h.fetchRequests[0].options.headers).map(k => k.toLowerCase());
+        assert.strictEqual(headerKeys.includes("x-api-key"), false);
+        assert.strictEqual(headerKeys.includes("authorization"), false);
+    }],
+    ["OpenRouter + key (even with customKeyHeader 'x-api-key') -> still Authorization: Bearer", async () => {
+        const secretKey = "sk-or-still-bearer-9999";
+        const h = createHarness({
+            provider: "openrouter",
+            openrouterApiKey: secretKey,
+            openrouterModel: "test/model",
+            customKeyHeader: "x-api-key"
+        });
+        h.window.PA.initApiSettings("claude");
+        h.setResponder(async () => makeResponse({
+            ok: true,
+            status: 200,
+            jsonBody: { choices: [{ message: { content: '{"role":"R","task":"T"}' } }] }
+        }));
+        await h.runGenerate();
+        const headers = h.fetchRequests[0].options.headers;
+        const headerKeys = Object.keys(headers).map(k => k.toLowerCase());
+        assert.strictEqual(headers.Authorization, `Bearer ${secretKey}`);
+        assert.strictEqual(headerKeys.includes("x-api-key"), false);
+    }],
+    ["custom localhost TypeError with key -> new CORS/F12 message without key", async () => {
+        const secretKey = "sk-custom-typeerr-secret";
+        const h = createHarness({
+            provider: "custom",
+            customBaseUrl: "http://localhost:20128/v1",
+            customApiKey: secretKey,
+            customModel: "m"
+        });
+        h.window.PA.initApiSettings("claude");
+        h.setResponder(async () => { throw new TypeError("Failed to fetch"); });
+        let caught = null;
+        try {
+            await h.runGenerate();
+        } catch (err) {
+            caught = err;
+        }
+        assert.ok(caught, "Expected TypeError to reject");
+        assert.strictEqual(
+            caught.message,
+            "Cannot reach http://localhost:20128/v1. Is 9router running? If it is, the browser blocked the request (CORS or local network permission): press F12 → Console for the exact reason."
+        );
+        assert.strictEqual(caught.message.includes(secretKey), false);
+    }],
+    ["custom 401 echoing raw x-api-key -> redacts key", async () => {
+        const secretKey = "raw-xapi-secret-4321";
+        const h = createHarness({
+            provider: "custom",
+            customApiKey: secretKey,
+            customModel: "m"
+        });
+        h.window.PA.initApiSettings("claude");
+        h.setResponder(async () => makeResponse({
+            ok: false,
+            status: 401,
+            jsonBody: { error: { message: `Invalid x-api-key ${secretKey}` } }
+        }));
+        let caught = null;
+        try {
+            await h.runGenerate();
+        } catch (err) {
+            caught = err;
+        }
+        assert.ok(caught, "Expected 401 to throw");
+        assert.strictEqual(caught.message.includes(secretKey), false);
     }]
 ];
 
