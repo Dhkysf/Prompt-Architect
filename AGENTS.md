@@ -23,13 +23,14 @@ Owner: a beginner on Windows who uses the app personally. The repo is **public**
 ├─ gemini_master_prompt_architect.html   markup + inline Tailwind config + <script src> tags
 ├─ js/
 │  ├─ common.js    shared: config/key loading, API settings panel, provider calls,
-│  │               retry, JSON parsing, copy, status banner. Exposes window.PA
-│  ├─ claude.js    Claude page: fields, example, compile, system prompt
-│  └─ gemini.js    Gemini page: fields, example, compile, system prompt
+│  │               retry, JSON parsing, copy, status banner, PA.initPage controller. Exposes window.PA
+│  ├─ claude.js    Claude page: data-only PA.initPage({...}) config
+│  └─ gemini.js    Gemini page: data-only PA.initPage({...}) config
 ├─ tests/
 │  ├─ copy_test.js      Node unit test for copy label timer and clipboard fallback
 │  ├─ fetch_test.js     Node unit test for rate limits, non-JSON, Base URL & provider casing
 │  ├─ harness.js        Shared VM harness and DOM/localStorage/fetch/clock stubs
+│  ├─ page_test.js      Node unit test for page controller, golden compiled output, and toggles
 │  ├─ parse_test.js     Node unit test for shared response parsing & validation
 │  ├─ repo_check_test.js  Git-free repo checks: no API keys, no CDN URLs, local script/link files exist, .gitignore rules
 │  ├─ run_all.js        Test runner executing all tests/*_test.js files
