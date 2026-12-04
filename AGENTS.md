@@ -28,17 +28,20 @@ Owner: a beginner on Windows who uses the app personally. The repo is **public**
 │  ├─ claude.js    Claude page: data-only PA.initPage({...}) config
 │  └─ gemini.js    Gemini page: data-only PA.initPage({...}) config
 ├─ tests/
-│  ├─ copy_test.js      Node unit test for copy label timer and clipboard fallback
-│  ├─ fetch_test.js     Node unit test for rate limits, non-JSON, Base URL & provider casing
-│  ├─ harness.js        Shared VM harness and DOM/localStorage/fetch/clock stubs
-│  ├─ history_test.js   Node unit test for per-page prompt history, XSS safety, and storage errors
-│  ├─ page_test.js      Node unit test for page controller, golden compiled output, and toggles
-│  ├─ parse_test.js     Node unit test for shared response parsing & validation
-│  ├─ repo_check_test.js  Git-free repo checks: no API keys, no CDN URLs, no innerHTML in js/, local script/link files exist, .gitignore rules
-│  ├─ run_all.js        Test runner executing all tests/*_test.js files
-│  ├─ serve.js          Dev-only static server on 127.0.0.1:8765 for browser tests (never serves config.js)
-│  ├─ serve_test.js     Node test: dev server never serves config.js or its Windows name aliases
-│  └─ settings_test.js  Node unit test for settings priority, Remember/Forget & localhost errors
+│  ├─ helpers/
+│  │  └─ harness.js        Shared VM harness, HTML script loader, and DOM/localStorage/fetch/clock stubs
+│  ├─ unit/
+│  │  ├─ copy_test.js      Node unit test for copy label timer and clipboard fallback
+│  │  ├─ fetch_test.js     Node unit test for rate limits, non-JSON, Base URL & provider casing
+│  │  ├─ history_test.js   Node unit test for per-page prompt history, XSS safety, and storage errors
+│  │  ├─ page_test.js      Node unit test for page controller, golden compiled output, and toggles
+│  │  ├─ parse_test.js     Node unit test for shared response parsing & validation
+│  │  ├─ repo_check_test.js  Git-free repo checks: no API keys, no CDN URLs, no innerHTML in js/, local script/link files exist, .gitignore rules
+│  │  ├─ serve_test.js     Node test: dev server never serves config.js or its Windows name aliases
+│  │  └─ settings_test.js  Node unit test for settings priority, Remember/Forget & localhost errors
+│  └─ run_all.js           Test runner executing all tests/unit/*_test.js files
+├─ tools/
+│  └─ serve.js             Dev-only static server on 127.0.0.1:8765 for browser tests (never serves config.js)
 ├─ vendor/
 │  ├─ tailwindcss-play-3.4.17.js
 │  ├─ lucide-1.79.0.min.js
@@ -100,13 +103,13 @@ If codegraph is not available, fall back to reading the files. This repo is smal
 Run these and report the results in your reply:
 
 1. `node --check js/common.js js/claude.js js/gemini.js`. If Node is not installed, skip it and say so.
-2. `node tests/run_all.js` (all cases must pass). New logic in `js/common.js` gets a case in the matching `tests/*_test.js` file in the same commit. It also runs `tests/repo_check_test.js`, which replaces the old `git grep` secret/CDN scans and the `<script src>` existence check, so no git is needed.
+2. `node tests/run_all.js` (all cases must pass). New logic in `js/common.js` gets a case in the matching `tests/unit/*_test.js` file in the same commit. It also runs `tests/unit/repo_check_test.js`, which replaces the old `git grep` secret/CDN scans and the `<script src>` existence check, so no git is needed.
 3. Run when git works, from the repo root with `git -C "<repo root>" ...`:
    - `git -C "<repo root>" diff --cached | Select-String -Pattern "AIza[0-9A-Za-z_-]{35}|sk-or-v1-[0-9a-f]{20,}"` must print nothing.
    - `git -C "<repo root>" check-ignore -v config.js` must show the `.gitignore` rule.
    - `git -C "<repo root>" ls-files config.js` must print nothing.
    - If git reports "must be run in a work tree", skip these and say so in the reply. Do not fail silently.
-4. Browser check: first try `file://`. If it is refused (`ERR_DISALLOWED_URL`), start `node tests/serve.js` in the background (on Windows it needs `fs.realpath.native`, which some sandboxes block with EPERM; run it outside the sandbox then) and open `http://127.0.0.1:8765/claude_master_prompt_architect.html` and `http://127.0.0.1:8765/gemini_master_prompt_architect.html`, run the same checks, then stop the server. Check for no console errors (only the expected 404 for `config.js` is allowed), that the example loads, that editing a field updates the compiled prompt, that the format toggle and Copy work, and that clicking Architect with no key shows the "add your API key" banner instead of sending a request. Never open or print the real `config.js`, and never add another way to serve it.
+4. Browser check: first try `file://`. If it is refused (`ERR_DISALLOWED_URL`), start `node tools/serve.js` in the background (on Windows it needs `fs.realpath.native`, which some sandboxes block with EPERM; run it outside the sandbox then) and open `http://127.0.0.1:8765/claude_master_prompt_architect.html` and `http://127.0.0.1:8765/gemini_master_prompt_architect.html`, run the same checks, then stop the server. Check for no console errors (only the expected 404 for `config.js` is allowed), that the example loads, that editing a field updates the compiled prompt, that the format toggle and Copy work, and that clicking Architect with no key shows the "add your API key" banner instead of sending a request. Never open or print the real `config.js`, and never add another way to serve it.
 
 Do not create throwaway test scripts inside the repo. Use a temp folder or delete them before committing.
 
