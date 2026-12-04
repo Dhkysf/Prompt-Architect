@@ -869,6 +869,7 @@
         const historyKey = `pa_history_v1_${cfg.theme}`;
         let historyStorageBlocked = false;
         let historyIdSeq = 0;
+        let fieldsIdea = "";
         const historyListEl = document.getElementById('pa-history-list');
         const historyCountEl = document.getElementById('pa-history-count');
         const historyEmptyEl = document.getElementById('pa-history-empty');
@@ -921,7 +922,7 @@
         }
 
         function captureCurrentState() {
-            const idea = simplePromptInput ? simplePromptInput.value : "";
+            const idea = fieldsIdea.trim() ? fieldsIdea : (simplePromptInput ? simplePromptInput.value : "");
             const fields = {};
             let hasField = false;
             for (const f of fieldEntries) {
@@ -1059,7 +1060,9 @@
             if (!entry) return;
 
             const warned = saveHistorySnapshot();
-            simplePromptInput.value = typeof entry.idea === "string" ? entry.idea : "";
+            const restoredIdea = typeof entry.idea === "string" ? entry.idea : "";
+            simplePromptInput.value = restoredIdea;
+            fieldsIdea = restoredIdea;
             const restoredFields = (entry.fields && typeof entry.fields === "object" && !Array.isArray(entry.fields))
                 ? entry.fields
                 : {};
@@ -1131,6 +1134,7 @@
         function loadExampleData(showNotification = true) {
             const warned = saveHistorySnapshot();
             simplePromptInput.value = cfg.example.idea;
+            fieldsIdea = cfg.example.idea;
             for (const f of fieldEntries) {
                 if (f.el) f.el.value = cfg.example[f.key];
             }
@@ -1148,6 +1152,7 @@
         function clearAllFields() {
             const warned = saveHistorySnapshot();
             simplePromptInput.value = '';
+            fieldsIdea = '';
             for (const f of fieldEntries) {
                 if (f.el) f.el.value = '';
             }
@@ -1243,6 +1248,7 @@
                 for (const f of fieldEntries) {
                     if (f.el) f.el.value = structured[f.apiKey || f.key];
                 }
+                fieldsIdea = userIdea;
 
                 updateCombinedPrompt();
                 if (!warned) {

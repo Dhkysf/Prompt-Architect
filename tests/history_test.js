@@ -335,6 +335,8 @@ const cases = [
     ["restore round-trip restores idea, fields, format, and snapshots current state first", () => {
         const h = createHistoryHarness("gemini");
         h.triggerDomReady();
+        h.window.clearAllFields();
+        delete h.storage[h.historyKey];
 
         // Entry 1 (oldest): markdown format
         h.window.setFormatMode("markdown");
@@ -431,6 +433,40 @@ const cases = [
             assert.strictEqual(btn.getAttribute("type"), "button");
             assert.strictEqual(btn.classList.contains("cursor-pointer"), true);
         }
+    }],
+    ["snapshots pair fields with the idea that produced them, not newly typed input", async () => {
+        const h = createHistoryHarness("claude");
+        h.triggerDomReady();
+
+        const exampleIdea = h.elements.simplePromptInput.value;
+        const exampleRole = h.elements["field-role"].value;
+        assert.ok(exampleIdea);
+        assert.ok(exampleRole);
+
+        h.elements.simplePromptInput.value = "B";
+        h.window.PA.generateStructuredPrompt = async () => makeClaudeResult("B");
+        await h.window.architectPrompt();
+
+        const afterArchitect = JSON.parse(h.storage[h.historyKey]);
+        assert.strictEqual(afterArchitect.length, 1);
+        assert.strictEqual(afterArchitect[0].idea, exampleIdea);
+        assert.strictEqual(afterArchitect[0].fields.role, exampleRole);
+        assert.strictEqual(h.elements["field-role"].value, "Role B");
+
+        const restoreBtn = walkNodes(h.elements["pa-history-list"].children[0])
+            .find(n => n.tagName === "BUTTON" && n.textContent === "Restore");
+        restoreBtn.dispatch("click");
+        assert.strictEqual(h.elements.simplePromptInput.value, exampleIdea);
+        assert.strictEqual(h.elements["field-role"].value, exampleRole);
+
+        h.window.clearAllFields();
+        h.elements.simplePromptInput.value = "C";
+        h.elements["field-role"].value = "Manual role C";
+        h.window.loadExampleData();
+
+        const afterLoadExample = JSON.parse(h.storage[h.historyKey]);
+        assert.strictEqual(afterLoadExample[0].idea, "C");
+        assert.strictEqual(afterLoadExample[0].fields.role, "Manual role C");
     }]
 ];
 
