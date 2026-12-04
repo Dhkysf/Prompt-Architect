@@ -755,11 +755,172 @@
         return validateStructuredResponse(rawText, fieldNames);
     }
 
+    function initPage(cfg) {
+        initIcons();
+
+        let formatMode = cfg.defaultFormat;
+
+        const fieldEntries = cfg.fields.map(f => Object.assign({}, f, {
+            el: document.getElementById(f.id)
+        }));
+        const compiledOutputEl = document.getElementById('compiledOutput');
+        const charCountLabel = document.getElementById('charCountLabel');
+        const simplePromptInput = document.getElementById('simplePromptInput');
+        const generateBtn = document.getElementById('generateBtn');
+        const generateBtnText = document.getElementById('generateBtnText');
+
+        function pageShowStatus(message, type = 'info') {
+            showStatus(message, type, cfg.theme);
+        }
+
+        function updateCombinedPrompt() {
+            const values = fieldEntries.map(f => ({
+                field: f,
+                val: f.el ? f.el.value.trim() : ""
+            }));
+
+            if (values.every(v => !v.val)) {
+                compiledOutputEl.textContent = cfg.emptyText;
+                compiledOutputEl.classList.add(`text-${cfg.theme}-muted`);
+                compiledOutputEl.classList.remove(`text-${cfg.theme}-text`);
+                charCountLabel.textContent = "0 chars";
+                return;
+            }
+
+            compiledOutputEl.classList.remove(`text-${cfg.theme}-muted`);
+            compiledOutputEl.classList.add(`text-${cfg.theme}-text`);
+
+            const format = cfg.formats[formatMode];
+            const blocks = [];
+            for (const { field, val } of values) {
+                if (val) {
+                    blocks.push(format.formatBlock(field, val));
+                }
+            }
+            const compiled = blocks.join("\n\n");
+            compiledOutputEl.textContent = compiled;
+            charCountLabel.textContent = `${compiled.length.toLocaleString()} chars`;
+        }
+
+        function loadExampleData(showNotification = true) {
+            simplePromptInput.value = cfg.example.idea;
+            for (const f of fieldEntries) {
+                if (f.el) f.el.value = cfg.example[f.key];
+            }
+            updateCombinedPrompt();
+            if (showNotification) {
+                pageShowStatus(cfg.exampleMessage, "info");
+            }
+        }
+
+        function setQuickIdea(ideaText) {
+            simplePromptInput.value = ideaText;
+            simplePromptInput.focus();
+        }
+
+        function clearAllFields() {
+            simplePromptInput.value = '';
+            for (const f of fieldEntries) {
+                if (f.el) f.el.value = '';
+            }
+            updateCombinedPrompt();
+            pageShowStatus("Cleared all prompt sections.", "info");
+        }
+
+        function setFormatMode(mode) {
+            formatMode = mode;
+            for (const [key, fmt] of Object.entries(cfg.formats)) {
+                const btn = document.getElementById(fmt.btnId);
+                if (!btn) continue;
+                const isActive = key === mode;
+                btn.className = isActive ? fmt.activeClass : fmt.inactiveClass;
+                btn.setAttribute('aria-pressed', String(isActive));
+            }
+            updateCombinedPrompt();
+        }
+
+        function copyMasterPrompt() {
+            const textToCopy = compiledOutputEl.textContent;
+            if (!textToCopy || textToCopy.startsWith(cfg.emptyPrefix)) {
+                pageShowStatus("Nothing to copy yet. Generate or enter a prompt first.", "info");
+                return;
+            }
+            copyText(textToCopy, cfg.copySuccessMessage, cfg.theme);
+        }
+
+        async function architectPrompt() {
+            if (generateBtn.disabled) return;
+            const userIdea = simplePromptInput.value.trim();
+            if (!userIdea) {
+                pageShowStatus("Please enter a short description or prompt idea first.", "error");
+                simplePromptInput.focus();
+                return;
+            }
+
+            hideStatus();
+            generateBtn.disabled = true;
+            generateBtnText.textContent = "Architecting...";
+            for (const f of fieldEntries) {
+                if (f.el) f.el.classList.add('animate-pulse-subtle');
+            }
+
+            try {
+                const structured = await window.PA.generateStructuredPrompt({
+                    systemPrompt: cfg.systemPrompt,
+                    userPrompt: cfg.userPrompt(userIdea),
+                    fieldNames: cfg.fields.map(f => f.apiKey || f.key),
+                    schemaName: cfg.schemaName,
+                    themePrefix: cfg.theme
+                });
+                if (!structured) return;
+
+                for (const f of fieldEntries) {
+                    if (f.el) f.el.value = structured[f.apiKey || f.key];
+                }
+
+                updateCombinedPrompt();
+                pageShowStatus(cfg.architectSuccessMessage, "success");
+            } catch (error) {
+                console.error("Prompt generation error:", error.message);
+                pageShowStatus(`Could not generate prompt: ${error.message}. Please try again.`, "error");
+            } finally {
+                generateBtn.disabled = false;
+                generateBtnText.textContent = cfg.generateBtnLabel;
+                for (const f of fieldEntries) {
+                    if (f.el) f.el.classList.remove('animate-pulse-subtle');
+                }
+            }
+        }
+
+        simplePromptInput.addEventListener('keydown', (e) => {
+            if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+                e.preventDefault();
+                architectPrompt();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initApiSettings(cfg.theme);
+            loadExampleData(false);
+        });
+
+        window.showStatus = pageShowStatus;
+        window.hideStatus = hideStatus;
+        window.loadExampleData = loadExampleData;
+        window.setQuickIdea = setQuickIdea;
+        window.clearAllFields = clearAllFields;
+        window.setFormatMode = setFormatMode;
+        window.updateCombinedPrompt = updateCombinedPrompt;
+        window.copyMasterPrompt = copyMasterPrompt;
+        window.architectPrompt = architectPrompt;
+    }
+
     window.PA = {
         DEFAULT_CONFIG,
         getConfig,
         initApiSettings,
         initIcons,
+        initPage,
         showStatus,
         hideStatus,
         copyText,
