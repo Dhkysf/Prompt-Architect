@@ -121,8 +121,9 @@
     function writeSavedSettings(data) {
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            return true;
         } catch (_) {
-            // Ignore storage errors in restricted environments
+            return false;
         }
     }
 
@@ -207,17 +208,19 @@
         }
 
         function persistIfRemembered() {
-            if (rememberEl.checked) {
-                writeSavedSettings({
-                    provider: uiState.provider,
-                    geminiApiKey: uiState.geminiApiKey,
-                    geminiModel: uiState.geminiModel,
-                    openrouterApiKey: uiState.openrouterApiKey,
-                    openrouterModel: uiState.openrouterModel,
-                    customBaseUrl: uiState.customBaseUrl,
-                    customApiKey: uiState.customApiKey,
-                    customModel: uiState.customModel
-                });
+            if (rememberEl.checked && !writeSavedSettings({
+                provider: uiState.provider,
+                geminiApiKey: uiState.geminiApiKey,
+                geminiModel: uiState.geminiModel,
+                openrouterApiKey: uiState.openrouterApiKey,
+                openrouterModel: uiState.openrouterModel,
+                customBaseUrl: uiState.customBaseUrl,
+                customApiKey: uiState.customApiKey,
+                customModel: uiState.customModel
+            })) {
+                rememberEl.checked = false;
+                clearSavedSettings();
+                showStatus("This browser blocked saving. Your key is kept for this tab only.", "warning", themePrefix);
             }
         }
 

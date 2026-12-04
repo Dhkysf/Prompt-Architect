@@ -73,16 +73,18 @@ function createHarness({ config, saved = null } = {}) {
     }
     windowStub.window = windowStub;
 
+    const localStorageStub = {
+        getItem: (k) => (Object.prototype.hasOwnProperty.call(storage, k) ? storage[k] : null),
+        setItem: (k, v) => { storage[k] = String(v); },
+        removeItem: (k) => { delete storage[k]; }
+    };
+
     const context = vm.createContext({
         window: windowStub,
         document: {
             getElementById: (id) => elements[id] || null
         },
-        localStorage: {
-            getItem: (k) => (Object.prototype.hasOwnProperty.call(storage, k) ? storage[k] : null),
-            setItem: (k, v) => { storage[k] = String(v); },
-            removeItem: (k) => { delete storage[k]; }
-        },
+        localStorage: localStorageStub,
         URL,
         AbortController,
         TypeError,
@@ -118,6 +120,7 @@ function createHarness({ config, saved = null } = {}) {
         window: windowStub,
         elements,
         storage,
+        localStorage: localStorageStub,
         recordedDelays,
         fetchRequests,
         setResponder(fn) { nextResponder = fn; },

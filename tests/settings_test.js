@@ -8,7 +8,7 @@ const usedKeys = [
     "gk-default-model", "gk-prio", "ok-prio",
     "gk-isolated-cfg", "gk-isolated-saved",
     "rem-key", "cfg-kept-key", "saved-forgotten-key",
-    "or-net-err-key"
+    "or-net-err-key", "blocked-k1", "blocked-k2", "blocked-k3"
 ];
 
 function recordBanner(h) {
@@ -215,10 +215,41 @@ const cases = [
         assert.strictEqual(saved.geminiApiKey, "rem-key");
         assert.strictEqual(saved.geminiModel, "rem-model");
         assert.strictEqual(saved.provider, "openrouter");
+        assert.strictEqual(h.elements.statusMessage.textContent, "");
 
         h.elements["pa-remember"].checked = false;
         h.elements["pa-remember"].dispatch("change");
         assert.strictEqual(h.storage[STORAGE_KEY], undefined);
+    }],
+    ["Remember with blocked storage -> unticked, warned once, typed key still used", async () => {
+        const h = createHarness({ config: { provider: "gemini" } });
+        h.window.PA.initApiSettings("claude");
+        h.localStorage.setItem = () => { throw new Error("QuotaExceededError"); };
+
+        h.elements["pa-remember"].checked = true;
+        h.elements["pa-remember"].dispatch("change");
+        assert.strictEqual(h.elements["pa-remember"].checked, false);
+        assert.strictEqual(h.elements.statusMessage.textContent, "This browser blocked saving. Your key is kept for this tab only.");
+        recordBanner(h);
+
+        h.window.PA.hideStatus();
+        for (const k of ["blocked-k1", "blocked-k2", "blocked-k3"]) {
+            h.elements["pa-api-key"].value = k;
+            h.elements["pa-api-key"].dispatch("input");
+        }
+        assert.strictEqual(h.elements.statusBanner.classList.contains("hidden"), true);
+        assert.strictEqual(h.elements.statusMessage.textContent, "This browser blocked saving. Your key is kept for this tab only.");
+        assert.strictEqual(h.elements["pa-remember"].checked, false);
+        assert.strictEqual(h.storage[STORAGE_KEY], undefined);
+
+        h.setResponder(async () => geminiOk());
+        await h.runGenerate();
+        assert.strictEqual(h.fetchRequests[0].options.headers["x-goog-api-key"], "blocked-k3");
+
+        h.elements["pa-remember"].checked = true;
+        h.elements["pa-remember"].dispatch("change");
+        assert.strictEqual(h.elements["pa-remember"].checked, false);
+        assert.strictEqual(h.elements.statusBanner.classList.contains("hidden"), false);
     }],
     ["Forget key keeps config.js key (by design)", async () => {
         const h = createHarness({
