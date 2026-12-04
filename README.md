@@ -1,6 +1,6 @@
 # Prompt Architect
 
-A static, zero-build web app that turns a rough prompt idea into a structured Master Prompt using Gemini, OpenRouter, or any OpenAI-compatible gateway (such as 9router). It works directly from your disk (`file://`) with no Node.js, npm, or local server required:
+A static, zero-build web app that turns a rough prompt idea into a structured Master Prompt using any AI API key you bring: OpenAI, Anthropic (Claude), Google Gemini, Groq, DeepSeek, Mistral, Together AI, Cerebras, OpenRouter, or any OpenAI-compatible endpoint (such as 9router). It works directly from your disk (`file://`) with no Node.js, npm, or local server required:
 
 - **`claude.html`** — 6-part Claude prompt anatomy (`Role`, `Task`, `Context`, `Reasoning`, `Stop Conditions`, `Output`), compiled as Clean Text or XML Tags.
 - **`gemini.html`** — 3-zone / 6-part Gemini prompt anatomy (`Role`, `Constraints`, `Output Format`, `Context`, `Task`, `Final Instruction`), compiled as XML Tags or Markdown.
@@ -19,30 +19,38 @@ A static, zero-build web app that turns a rough prompt idea into a structured Ma
 3. Open `config.js` in a text editor and paste your API key (for example, `geminiApiKey: "AIza...your-key..."`), then save.
 4. Double-click `index.html` to open it in your browser, then choose Claude or Gemini.
 
+## Supported providers
+
+| Provider | Where to get a key | JSON mode | Notes |
+| --- | --- | --- | --- |
+| **Google Gemini** | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) | Native `responseSchema` | Default model `gemini-3-flash-preview` (free tier available with rate limits) |
+| **OpenAI** | [platform.openai.com/api-keys](https://platform.openai.com/api-keys) | `json_schema` | Strict structured outputs (e.g. `gpt-4o-mini`) |
+| **Anthropic (Claude)** | [console.anthropic.com/settings/keys](https://console.anthropic.com/settings/keys) | Tool use (`tool_choice`) | Sends `anthropic-dangerous-direct-browser-access: true` for browser calls |
+| **OpenRouter** | [openrouter.ai/keys](https://openrouter.ai/keys) | `json_schema` | Choose a model that supports structured JSON outputs |
+| **Groq** | [console.groq.com/keys](https://console.groq.com/keys) | `json_schema` | Fast inference (e.g. `openai/gpt-oss-120b`) |
+| **DeepSeek** | [platform.deepseek.com/api_keys](https://platform.deepseek.com/api_keys) | `json_object` | Appends required keys to system prompt (e.g. `deepseek-chat`) |
+| **Mistral** | [console.mistral.ai/api-keys](https://console.mistral.ai/api-keys) | `json_schema` | Strict structured outputs (e.g. `mistral-small-latest`) |
+| **Together AI** | [api.together.ai/settings/api-keys](https://api.together.ai/settings/api-keys) | `json_schema` | Strict structured outputs (e.g. `meta-llama/Llama-3.3-70B-Instruct-Turbo`) |
+| **Cerebras** | [cloud.cerebras.ai](https://cloud.cerebras.ai) | `json_schema` | Strict structured outputs (e.g. `gpt-oss-120b`) |
+| **OpenAI-compatible (custom)** | Your gateway | `json_schema` | Any `/v1` endpoint such as 9router (`http://localhost:20128/v1`) |
+
+Providers without browser CORS support (for example xAI or Fireworks) are not listed as presets, but you can still try them via **OpenAI-compatible (custom)**.
+
 ## `config.js` fields
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| `provider` | `"gemini"` | Provider to use: `"gemini"`, `"openrouter"`, or `"custom"` |
-| `geminiApiKey` | `""` | Your Gemini API key (e.g. `AIza...your-key...`) |
-| `geminiModel` | `"gemini-3-flash-preview"` | Gemini model name |
-| `openrouterApiKey` | `""` | Your OpenRouter API key (e.g. `sk-or-v1-...your-key...`) |
-| `openrouterModel` | `""` | OpenRouter model that supports structured JSON output |
+| `provider` | `"gemini"` | Provider id: `"gemini"`, `"openai"`, `"anthropic"`, `"openrouter"`, `"groq"`, `"deepseek"`, `"mistral"`, `"together"`, `"cerebras"`, or `"custom"` |
+| `<id>ApiKey` | `""` | API key for that provider (e.g. `geminiApiKey`, `openaiApiKey`, `anthropicApiKey`, ...) |
+| `<id>Model` | `""` (`"gemini-3-flash-preview"` for Gemini) | Model ID for that provider (e.g. `openaiModel`, `anthropicModel`, `deepseekModel`, ...) |
 | `customBaseUrl` | `"http://localhost:20128/v1"` | OpenAI-compatible base URL ending in `/v1` |
-| `customApiKey` | `""` | API key for the custom gateway (optional for local gateways) |
-| `customModel` | `""` | Model name for the custom gateway |
 | `customKeyHeader` | `"x-api-key"` | Header for custom gateway key: `"x-api-key"` (9router) or `"authorization"` (`Bearer`) |
-
-## Getting an API key
-
-- **Google AI Studio (Gemini)**: A free tier is available for `gemini-3-flash-preview` with rate limits. Note that on the free tier, prompts may be used by Google to improve its products.
-- **OpenRouter**: Set `provider: "openrouter"` in `config.js` (or select OpenRouter in **API settings**), add your `openrouterApiKey`, and set `openrouterModel` to a model that supports structured JSON outputs.
 
 ## Alternative: API settings panel
 
 You can skip `config.js` and enter your key directly in the collapsible **API settings** panel at the top of either page:
 
-- Choose **Gemini**, **OpenRouter**, or **OpenAI-compatible (custom)**, paste your API key (optional for local gateways), and set the model name.
+- Choose any supported provider (or **OpenAI-compatible (custom)**), paste your API key (use the **Get a key** link under the input), and set the model name.
 - Check **Remember on this browser** to save settings in `localStorage` (when unchecked, the key stays in memory only for the current tab).
 - Click **Forget key** to clear all saved settings from this browser (provider, models, base URL, keys), clear the keys typed in this tab, and untick **Remember on this browser**. A key in `config.js` still works after that.
 - Priority order: **UI input > `localStorage` > `config.js`**.
@@ -74,7 +82,7 @@ Then open `http://localhost:8765/index.html` in your browser.
 
 - `config.js` is intentionally not served over `http` (any website open in the same browser could load `http://localhost:8765/config.js` as a script and read the key).
 - Type your keys in **API settings** and tick **Remember on this browser**. Keys are saved per address, so always use the same one (`localhost:8765`, not sometimes `127.0.0.1:8765`).
-- Gemini and OpenRouter still work when opened directly as `file://`.
+- All preset cloud providers work when opened directly as `file://`.
 
 ## Troubleshooting
 
