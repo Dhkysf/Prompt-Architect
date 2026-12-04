@@ -293,6 +293,28 @@ const cases = [
         assert.strictEqual(hOr.fetchRequests.length, 4);
         assert.deepEqual(hOr.recordedDelays, [1000, 2000, 4000]);
     }],
+    ["eye toggle flips input type and aria attributes, resets on provider change", async () => {
+        const h = createHarness({ config: { provider: "gemini" } });
+        h.window.PA.initApiSettings("claude");
+
+        const keyEl = h.elements["pa-api-key"];
+        const toggleBtn = h.elements["pa-key-toggle"];
+
+        assert.strictEqual(keyEl.type, "password");
+        assert.strictEqual(toggleBtn.getAttribute("aria-pressed"), "false");
+        assert.strictEqual(toggleBtn.getAttribute("aria-label"), "Show API key");
+
+        toggleBtn.dispatch("click");
+        assert.strictEqual(keyEl.type, "text");
+        assert.strictEqual(toggleBtn.getAttribute("aria-pressed"), "true");
+        assert.strictEqual(toggleBtn.getAttribute("aria-label"), "Hide API key");
+
+        h.elements["pa-provider"].value = "openrouter";
+        h.elements["pa-provider"].dispatch("change");
+        assert.strictEqual(keyEl.type, "password");
+        assert.strictEqual(toggleBtn.getAttribute("aria-pressed"), "false");
+        assert.strictEqual(toggleBtn.getAttribute("aria-label"), "Show API key");
+    }],
     ["API key never appears in any banner or error message", async () => {
         assert.ok(observedMessages.length > 0);
         for (const msg of observedMessages) {

@@ -7,8 +7,11 @@ const commonCode = fs.readFileSync(path.join(__dirname, "..", "js", "common.js")
 
 function makeElement(initialValue = "") {
     const listeners = {};
+    const attributes = {};
     return {
         value: initialValue,
+        type: "",
+        disabled: false,
         textContent: "",
         placeholder: "",
         checked: false,
@@ -28,7 +31,8 @@ function makeElement(initialValue = "") {
             },
             contains(c) { return this._set.has(c); }
         },
-        setAttribute() {},
+        setAttribute(k, v) { attributes[k] = String(v); },
+        getAttribute(k) { return Object.prototype.hasOwnProperty.call(attributes, k) ? attributes[k] : null; },
         addEventListener(evt, fn) {
             listeners[evt] = listeners[evt] || [];
             listeners[evt].push(fn);
@@ -42,11 +46,14 @@ function makeElement(initialValue = "") {
 function createHarness({ config, saved = null } = {}) {
     const elements = {
         "pa-provider": makeElement("gemini"),
-        "pa-api-key": makeElement(""),
+        "pa-api-key": Object.assign(makeElement(""), { type: "password" }),
+        "pa-key-toggle": makeElement(""),
+        "pa-key-toggle-icon": makeElement(""),
         "pa-model": makeElement(""),
         "pa-base-url-wrap": makeElement(""),
         "pa-base-url": makeElement(""),
         "pa-remember": makeElement(""),
+        "pa-test-btn": Object.assign(makeElement(""), { textContent: "Test connection" }),
         "pa-forget-btn": makeElement(""),
         "pa-settings-hint": makeElement(""),
         "statusBanner": makeElement(""),

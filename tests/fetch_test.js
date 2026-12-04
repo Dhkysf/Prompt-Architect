@@ -260,6 +260,69 @@ const cases = [
         assert.deepEqual(res, { role: "R", task: "T" });
         assert.match(h.fetchRequests[0].url, /^https:\/\/generativelanguage\.googleapis\.com\//);
         assert.strictEqual(h.fetchRequests[0].options.headers["x-goog-api-key"], "test-gemini-only");
+    }],
+    ["testConnection: missing key -> 0 calls, error banner", async () => {
+        const h = createHarness({ provider: "gemini", geminiApiKey: "" });
+        h.window.PA.initApiSettings("claude");
+        const ok = await h.window.PA.testConnection("claude");
+        assert.strictEqual(ok, false);
+        assert.strictEqual(h.fetchRequests.length, 0);
+        assert.match(h.elements.statusMessage.textContent, /Add your API key/);
+    }],
+    ["testConnection: Gemini success -> maxOutputTokens 1, key in header, success banner", async () => {
+        const h = createHarness({ provider: "gemini", geminiApiKey: "test-gemini-conn" });
+        h.window.PA.initApiSettings("claude");
+        h.setResponder(async () => geminiOk());
+        const ok = await h.window.PA.testConnection("claude");
+        assert.strictEqual(ok, true);
+        assert.strictEqual(h.fetchRequests.length, 1);
+        assert.strictEqual(h.fetchRequests[0].options.headers["x-goog-api-key"], "test-gemini-conn");
+        const body = JSON.parse(h.fetchRequests[0].options.body);
+        assert.strictEqual(body.generationConfig.maxOutputTokens, 1);
+        assert.strictEqual(body.contents[0].parts[0].text, "ping");
+        assert.strictEqual(h.elements.statusMessage.textContent, "Connected to Gemini (gemini-3-flash-preview)");
+    }],
+    ["testConnection: custom 401 -> 1 call, error banner without key", async () => {
+        const secretKey = "sk-custom-secret-9876";
+        const h = createHarness({ provider: "custom", customApiKey: secretKey, customModel: "m" });
+        h.window.PA.initApiSettings("claude");
+        h.setResponder(async () => makeResponse({
+            ok: false,
+            status: 401,
+            jsonBody: { error: { message: `Unauthorized Bearer ${secretKey}` } }
+        }));
+        const ok = await h.window.PA.testConnection("claude");
+        assert.strictEqual(ok, false);
+        assert.strictEqual(h.fetchRequests.length, 1);
+        assert.strictEqual(h.elements.statusMessage.textContent.includes(secretKey), false);
+        assert.match(h.elements.statusMessage.textContent, /Unauthorized/);
+    }],
+    ["testConnection: Gemini 200 MAX_TOKENS with no text -> success banner", async () => {
+        const h = createHarness({ provider: "gemini", geminiApiKey: "test-gemini-thinking" });
+        h.window.PA.initApiSettings("claude");
+        h.setResponder(async () => makeResponse({
+            ok: true,
+            status: 200,
+            jsonBody: { candidates: [{ finishReason: "MAX_TOKENS" }] }
+        }));
+        const ok = await h.window.PA.testConnection("claude");
+        assert.strictEqual(ok, true);
+        assert.strictEqual(h.fetchRequests.length, 1);
+        assert.strictEqual(h.elements.statusMessage.textContent, "Connected to Gemini (gemini-3-flash-preview)");
+    }],
+    ["testConnection: 429 -> 1 call, no retry", async () => {
+        const h = createHarness({ provider: "gemini", geminiApiKey: "test-gemini-429" });
+        h.window.PA.initApiSettings("claude");
+        h.setResponder(async () => makeResponse({
+            ok: false,
+            status: 429,
+            jsonBody: { error: { message: "Resource exhausted" } }
+        }));
+        const ok = await h.window.PA.testConnection("claude");
+        assert.strictEqual(ok, false);
+        assert.strictEqual(h.fetchRequests.length, 1);
+        assert.deepEqual(h.recordedDelays, []);
+        assert.match(h.elements.statusMessage.textContent, /Rate limited by Gemini/);
     }]
 ];
 
