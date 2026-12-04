@@ -2,7 +2,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const root = path.resolve(__dirname, "..");
+const { ROOT: root, PAGES } = require("../helpers/harness");
 const skipDirs = new Set([".git", ".codegraph", "node_modules"]);
 let failed = 0;
 
@@ -37,7 +37,7 @@ function report(name, problems) {
 const files = walk(root);
 const htmlFiles = files.filter(f => f.endsWith(".html"));
 
-const expectedHtml = ["claude_master_prompt_architect.html", "gemini_master_prompt_architect.html", "index.html"];
+const expectedHtml = [...Object.values(PAGES), "index.html"];
 const actualHtml = htmlFiles.map(rel).sort();
 const htmlProblems = expectedHtml.filter(f => !actualHtml.includes(f)).map(f => `missing ${f}`);
 report(`HTML files found (${actualHtml.length})`, htmlProblems);

@@ -2,13 +2,14 @@ const fs = require("fs");
 const path = require("path");
 const { spawnSync } = require("child_process");
 
-const files = fs.readdirSync(__dirname)
+const unitDir = path.join(__dirname, "unit");
+const files = fs.readdirSync(unitDir)
     .filter(f => f.endsWith("_test.js"))
     .sort();
 
 let failed = 0;
 for (const file of files) {
-    const res = spawnSync(process.execPath, [path.join(__dirname, file)], { stdio: "inherit" });
+    const res = spawnSync(process.execPath, [path.join(unitDir, file)], { stdio: "inherit" });
     if (res.error || res.status !== 0) {
         failed += 1;
     }

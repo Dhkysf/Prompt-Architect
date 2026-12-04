@@ -1,5 +1,5 @@
 const assert = require("assert");
-const { createHarness, geminiOk, openAiOk } = require("./harness");
+const { createHarness, geminiOk, openAiOk } = require("../helpers/harness");
 
 const STORAGE_KEY = "pa_api_settings_v1";
 const observedMessages = [];

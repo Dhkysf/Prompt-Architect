@@ -3,7 +3,60 @@ const path = require("path");
 const vm = require("vm");
 const assert = require("assert");
 
-const commonCode = fs.readFileSync(path.join(__dirname, "..", "js", "common.js"), "utf8");
+const ROOT = path.resolve(__dirname, "..", "..");
+const PAGES = {
+    claude: "claude_master_prompt_architect.html",
+    gemini: "gemini_master_prompt_architect.html"
+};
+
+const scriptCache = new Map();
+
+function readPageScriptList(theme) {
+    const file = PAGES[theme];
+    assert.ok(file, `Unknown page theme: ${theme}`);
+    const html = fs.readFileSync(path.join(ROOT, file), "utf8");
+    const out = [];
+    for (const m of html.matchAll(/<script\b[^>]*?\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi)) {
+        const raw = m[1];
+        if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(raw)) continue;
+        const clean = raw.split(/[?#]/)[0];
+        if (clean.startsWith("vendor/") || path.basename(clean).toLowerCase() === "config.js") continue;
+        out.push(clean);
+    }
+    return out;
+}
+
+const scriptsByPage = {
+    claude: readPageScriptList("claude"),
+    gemini: readPageScriptList("gemini")
+};
+
+function sharedScripts() {
+    const geminiSet = new Set(scriptsByPage.gemini);
+    const inClaude = scriptsByPage.claude.filter(s => geminiSet.has(s));
+    const claudeSet = new Set(scriptsByPage.claude);
+    const inGemini = scriptsByPage.gemini.filter(s => claudeSet.has(s));
+    assert.deepStrictEqual(inClaude, inGemini, "Shared scripts must appear in the same order on both pages");
+    assert.ok(inClaude.length > 0, "Expected at least one shared script");
+    return inClaude;
+}
+
+function pageScripts(theme) {
+    assert.ok(Object.prototype.hasOwnProperty.call(scriptsByPage, theme), `Unknown page theme: ${theme}`);
+    const shared = new Set(sharedScripts());
+    return scriptsByPage[theme].filter(s => !shared.has(s));
+}
+
+function loadScripts(context, relPaths) {
+    for (const rel of relPaths) {
+        let code = scriptCache.get(rel);
+        if (code === undefined) {
+            code = fs.readFileSync(path.join(ROOT, rel), "utf8");
+            scriptCache.set(rel, code);
+        }
+        vm.runInContext(code, context, { filename: rel });
+    }
+}
 
 function makeElement(initialValue = "") {
     const listeners = {};
@@ -121,7 +174,7 @@ function createHarness({ config, saved = null } = {}) {
         }
     });
 
-    vm.runInContext(commonCode, context, { filename: "js/common.js" });
+    loadScripts(context, sharedScripts());
 
     return {
         window: windowStub,
@@ -180,4 +233,4 @@ function openAiOk() {
     });
 }
 
-module.exports = { makeElement, createHarness, makeResponse, geminiOk, openAiOk };
+module.exports = { ROOT, PAGES, sharedScripts, pageScripts, loadScripts, makeElement, createHarness, makeResponse, geminiOk, openAiOk };

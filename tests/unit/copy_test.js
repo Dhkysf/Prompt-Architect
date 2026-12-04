@@ -1,9 +1,6 @@
-const fs = require("fs");
-const path = require("path");
 const vm = require("vm");
 const assert = require("assert");
-
-const commonCode = fs.readFileSync(path.join(__dirname, "..", "js", "common.js"), "utf8");
+const { sharedScripts, loadScripts } = require("../helpers/harness");
 
 function makeClassList() {
     const set = new Set();
@@ -92,7 +89,7 @@ function createHarness({ clipboardWrite = async () => {}, execCommandImpl = () =
         }
     });
 
-    vm.runInContext(commonCode, context, { filename: "js/common.js" });
+    loadScripts(context, sharedScripts());
 
     function advanceBy(ms) {
         const target = now + ms;

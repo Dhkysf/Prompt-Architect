@@ -14,9 +14,9 @@ const expected = {
 };
 
 // Temp copy of what serve.js needs, so a real config.js is never created, read or deleted.
-const repo = path.resolve(__dirname, "..");
+const repo = path.resolve(__dirname, "..", "..");
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "pa-serve-"));
-for (const f of ["tests/serve.js", "js/common.js"]) {
+for (const f of ["tools/serve.js", "js/common.js"]) {
     fs.mkdirSync(path.join(tmp, path.dirname(f)), { recursive: true });
     fs.copyFileSync(path.join(repo, f), path.join(tmp, f));
 }
@@ -49,7 +49,7 @@ function status(port, urlPath) {
 (async () => {
     try {
         const port = await freePort();
-        child = spawn(process.execPath, [path.join(tmp, "tests", "serve.js")], { env: { ...process.env, PORT: String(port) }, stdio: ["ignore", "pipe", "inherit"] });
+        child = spawn(process.execPath, [path.join(tmp, "tools", "serve.js")], { env: { ...process.env, PORT: String(port) }, stdio: ["ignore", "pipe", "inherit"] });
         await new Promise((resolve, reject) => {
             child.stdout.once("data", resolve);
             child.once("exit", code => reject(new Error(`serve.js exited with code ${code}`)));

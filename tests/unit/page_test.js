@@ -3,10 +3,7 @@ const path = require("path");
 const vm = require("vm");
 const assert = require("assert");
 
-const root = path.resolve(__dirname, "..");
-const commonCode = fs.readFileSync(path.join(root, "js", "common.js"), "utf8");
-const claudeCode = fs.readFileSync(path.join(root, "js", "claude.js"), "utf8");
-const geminiCode = fs.readFileSync(path.join(root, "js", "gemini.js"), "utf8");
+const { ROOT, PAGES, sharedScripts, pageScripts, loadScripts } = require("../helpers/harness");
 
 function makePageElement(initialValue = "", initialClasses = "") {
     const listeners = {};
@@ -184,8 +181,7 @@ function createPageHarness(pageName) {
     context.window = context;
     vm.createContext(context);
 
-    vm.runInContext(commonCode, context, { filename: "js/common.js" });
-    vm.runInContext(isClaude ? claudeCode : geminiCode, context, { filename: `js/${pageName}.js` });
+    loadScripts(context, [...sharedScripts(), ...pageScripts(pageName)]);
 
     return {
         window: context,
@@ -351,11 +347,8 @@ const cases = [
         assert.strictEqual(h.window.PA.getConfig, undefined);
     }],
     ["HTML initial compiledOutput matches emptyText after clearAllFields", () => {
-        for (const [page, file] of [
-            ["claude", "claude_master_prompt_architect.html"],
-            ["gemini", "gemini_master_prompt_architect.html"]
-        ]) {
-            const html = fs.readFileSync(path.join(root, file), "utf8");
+        for (const [page, file] of Object.entries(PAGES)) {
+            const html = fs.readFileSync(path.join(ROOT, file), "utf8");
             const m = html.match(/<pre id="compiledOutput"[^>]*>([\s\S]*?)<\/pre>/);
             assert.ok(m, `compiledOutput <pre> not found in ${file}`);
             const h = createPageHarness(page);

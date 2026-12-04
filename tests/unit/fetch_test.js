@@ -1,5 +1,5 @@
 const assert = require("assert");
-const { createHarness: createBaseHarness, makeResponse, geminiOk } = require("./harness");
+const { createHarness: createBaseHarness, makeResponse, geminiOk } = require("../helpers/harness");
 
 function createHarness(configOverrides = {}, saved = null) {
     return createBaseHarness({

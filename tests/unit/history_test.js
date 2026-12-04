@@ -1,12 +1,6 @@
-const fs = require("fs");
-const path = require("path");
 const vm = require("vm");
 const assert = require("assert");
-
-const root = path.resolve(__dirname, "..");
-const commonCode = fs.readFileSync(path.join(root, "js", "common.js"), "utf8");
-const claudeCode = fs.readFileSync(path.join(root, "js", "claude.js"), "utf8");
-const geminiCode = fs.readFileSync(path.join(root, "js", "gemini.js"), "utf8");
+const { sharedScripts, pageScripts, loadScripts } = require("../helpers/harness");
 
 function makeNode(tagName, initialValue = "", initialClasses = "") {
     const listeners = {};
@@ -178,8 +172,7 @@ function createHistoryHarness(pageName = "claude", { config, saved = null, initi
     context.window = context;
     vm.createContext(context);
 
-    vm.runInContext(commonCode, context, { filename: "js/common.js" });
-    vm.runInContext(isClaude ? claudeCode : geminiCode, context, { filename: `js/${pageName}.js` });
+    loadScripts(context, [...sharedScripts(), ...pageScripts(pageName)]);
 
     return {
         window: context,

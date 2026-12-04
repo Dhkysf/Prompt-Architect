@@ -1,5 +1,5 @@
 const assert = require("assert");
-const { createHarness, makeResponse } = require("./harness");
+const { createHarness, makeResponse } = require("../helpers/harness");
 
 const h = createHarness({
     config: {
