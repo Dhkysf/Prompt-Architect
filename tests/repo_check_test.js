@@ -1,0 +1,86 @@
+// Replaces the git grep checks from AGENTS.md section 6 so they run without git.
+const fs = require("fs");
+const path = require("path");
+
+const root = path.resolve(__dirname, "..");
+const skipDirs = new Set([".git", ".codegraph", "node_modules"]);
+let failed = 0;
+
+function walk(dir) {
+    const out = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+            if (!skipDirs.has(entry.name)) out.push(...walk(full));
+        } else if (entry.isFile()) {
+            if (dir === root && entry.name.toLowerCase() === "config.js") continue;
+            out.push(full);
+        }
+    }
+    return out;
+}
+
+function rel(file) {
+    return path.relative(root, file).split(path.sep).join("/");
+}
+
+function report(name, problems) {
+    if (problems.length === 0) {
+        console.log(`PASS ${name}`);
+        return;
+    }
+    failed += 1;
+    console.log(`FAIL ${name}`);
+    for (const p of problems) console.log(`  ${p}`);
+}
+
+const files = walk(root);
+const htmlFiles = files.filter(f => f.endsWith(".html"));
+
+// 1. No API keys in tracked files
+const keyRe = /AIza[0-9A-Za-z_-]{35}|sk-or-v1-[0-9a-f]{20,}/;
+const keyProblems = [];
+for (const file of files) {
+    const lines = fs.readFileSync(file, "utf8").split("\n");
+    for (let i = 0; i < lines.length; i++) {
+        if (keyRe.test(lines[i])) keyProblems.push(`${rel(file)}:${i + 1}`);
+    }
+}
+report("no API keys in tracked files", keyProblems);
+
+// 2. No CDN URLs in HTML
+const cdnRe = /cdn\.tailwindcss\.com|unpkg\.com|jsdelivr\.net/;
+const cdnProblems = [];
+for (const file of htmlFiles) {
+    const lines = fs.readFileSync(file, "utf8").split("\n");
+    for (let i = 0; i < lines.length; i++) {
+        if (cdnRe.test(lines[i])) cdnProblems.push(`${rel(file)}:${i + 1}`);
+    }
+}
+report("no CDN URLs in HTML", cdnProblems);
+
+// 3. Local script/link files exist
+const refRe = /<(?:script|link)\b[^>]*?\b(?:src|href)\s*=\s*["']([^"']+)["']/gi;
+const refProblems = [];
+for (const html of htmlFiles) {
+    const text = fs.readFileSync(html, "utf8");
+    for (const m of text.matchAll(refRe)) {
+        const raw = m[1];
+        if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(raw)) continue;
+        const clean = raw.split(/[?#]/)[0];
+        if (path.basename(clean).toLowerCase() === "config.js") continue;
+        const target = path.resolve(path.dirname(html), clean);
+        if (!fs.existsSync(target)) refProblems.push(`${rel(html)}: ${raw}`);
+    }
+}
+report("local script/link files exist", refProblems);
+
+// 4. .gitignore has config.js and .codegraph/
+const gitignoreLines = new Set(
+    fs.readFileSync(path.join(root, ".gitignore"), "utf8").split(/\r?\n/).map(l => l.trim())
+);
+const ignoreProblems = ["config.js", ".codegraph/"].filter(line => !gitignoreLines.has(line))
+    .map(line => `missing ${line}`);
+report(".gitignore has config.js and .codegraph/", ignoreProblems);
+
+process.exit(failed ? 1 : 0);
