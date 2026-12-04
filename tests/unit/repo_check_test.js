@@ -64,7 +64,7 @@ for (const file of htmlFiles) {
 }
 report("no CDN URLs in HTML", cdnProblems);
 
-// 3. Local script/link/a files exist
+// 3. Local script/link/a files exist (including <link rel="stylesheet">)
 const refRe = /<(?:script|link|a)\b[^>]*?\b(?:src|href)\s*=\s*["']([^"']+)["']/gi;
 const refProblems = [];
 for (const html of htmlFiles) {
@@ -99,5 +99,24 @@ for (const file of jsFiles) {
     }
 }
 report("no innerHTML in js/", innerHtmlProblems);
+
+// 6. No inline <style> or <script> without src in HTML
+const inlineStyleRe = /<style\b/gi;
+const scriptTagRe = /<script\b([^>]*)>/gi;
+const inlineProblems = [];
+for (const file of htmlFiles) {
+    const text = fs.readFileSync(file, "utf8");
+    for (const m of text.matchAll(inlineStyleRe)) {
+        const line = text.slice(0, m.index).split("\n").length;
+        inlineProblems.push(`${rel(file)}:${line}: inline <style>`);
+    }
+    for (const m of text.matchAll(scriptTagRe)) {
+        if (!/\bsrc\s*=\s*["'][^"']+["']/i.test(m[1])) {
+            const line = text.slice(0, m.index).split("\n").length;
+            inlineProblems.push(`${rel(file)}:${line}: <script> without src`);
+        }
+    }
+}
+report("no inline <style> or <script> without src in HTML", inlineProblems);
 
 process.exit(failed ? 1 : 0);
