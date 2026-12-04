@@ -1,9 +1,10 @@
 # Prompt Architect
 
-A static, zero-build web app that turns a rough prompt idea into a structured Master Prompt using any AI API key you bring: OpenAI, Anthropic (Claude), Google Gemini, Groq, DeepSeek, Mistral, Together AI, Cerebras, OpenRouter, or any OpenAI-compatible endpoint (such as 9router). It works directly from your disk (`file://`) with no Node.js, npm, or local server required:
+A static, zero-build web app that turns a rough prompt idea into a structured Master Prompt for Claude, Gemini, or GPT-5.1 anatomies using any AI API key you bring: OpenAI, Anthropic (Claude), Google Gemini, Groq, DeepSeek, Mistral, Together AI, Cerebras, OpenRouter, or any OpenAI-compatible endpoint (such as 9router). It works directly from your disk (`file://`) with no Node.js, npm, or local server required:
 
 - **`claude.html`** — 6-part Claude prompt anatomy (`Role`, `Task`, `Context`, `Reasoning`, `Stop Conditions`, `Output`), compiled as Clean Text or XML Tags.
 - **`gemini.html`** — 3-zone / 6-part Gemini prompt anatomy (`Role`, `Constraints`, `Output Format`, `Context`, `Task`, `Final Instruction`), compiled as XML Tags or Markdown.
+- **`gpt.html`** — 8-layer GPT-5.1 prompt anatomy (`Role`, `Primary Objective`, `Scope`, `Tone`, `Structure`, `Tool Usage`, `Verbosity & Details`, `Interaction & Closing`), compiled as Clean Text or Markdown.
 
 ## Quick start (Windows)
 
@@ -17,7 +18,7 @@ A static, zero-build web app that turns a rough prompt idea into a structured Ma
    Expected result: a new `config.js` file appears next to `config.example.js` (it is listed in `.gitignore` so git will not track it).
 
 3. Open `config.js` in a text editor and paste your API key (for example, `geminiApiKey: "AIza...your-key..."`), then save.
-4. Double-click `index.html` to open it in your browser, then choose Claude or Gemini.
+4. Double-click `index.html` to open it in your browser, then choose Claude, Gemini, or GPT-5.1.
 
 ## Supported providers
 
@@ -48,7 +49,7 @@ Providers without browser CORS support (for example xAI or Fireworks) are not li
 
 ## Alternative: API settings panel
 
-You can skip `config.js` and enter your key directly in the collapsible **API settings** panel at the top of either page:
+You can skip `config.js` and enter your key directly in the collapsible **API settings** panel at the top of any page:
 
 - Choose any supported provider (or **OpenAI-compatible (custom)**), paste your API key (use the **Get a key** link under the input), and set the model name.
 - Check **Remember on this browser** to save settings in `localStorage` (when unchecked, the key stays in memory only for the current tab).
@@ -107,10 +108,12 @@ Then open `http://localhost:8765/index.html` in your browser.
 ├─ index.html
 ├─ claude.html
 ├─ gemini.html
+├─ gpt.html
 ├─ css/
 │  ├─ app.css
 │  ├─ claude.css
 │  ├─ gemini.css
+│  ├─ gpt.css
 │  └─ index.css
 ├─ js/
 │  ├─ core/
