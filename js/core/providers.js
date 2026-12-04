@@ -11,7 +11,7 @@
                 'x-goog-api-key': apiKey
             },
             body: JSON.stringify(payload)
-        }, PA._.PROVIDER_META.gemini.hint, maxRetries);
+        }, PA._.PROVIDER_META.gemini.label, maxRetries);
     }
 
     async function postOpenAICompat({ baseUrl, apiKey, keyHeader, payload, providerLabel, maxRetries }) {
@@ -30,7 +30,7 @@
                 method: 'POST',
                 headers,
                 body: JSON.stringify(payload)
-            }, providerLabel || PA._.PROVIDER_META.custom.hint, maxRetries);
+            }, providerLabel || PA._.PROVIDER_META.custom.label, maxRetries);
         } catch (err) {
             if (err instanceof TypeError && PA._.isLocalhostUrl(cleanBaseUrl)) {
                 if (window.location && window.location.protocol === "file:") {
@@ -40,6 +40,19 @@
             }
             throw err;
         }
+    }
+
+    async function postAnthropic({ baseUrl, apiKey, payload, providerLabel, maxRetries }) {
+        return await PA._.fetchWithRetry(baseUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'x-api-key': apiKey,
+                'anthropic-version': '2023-06-01',
+                'anthropic-dangerous-direct-browser-access': 'true'
+            },
+            body: JSON.stringify(payload)
+        }, providerLabel || PA._.PROVIDER_META.anthropic.label, maxRetries);
     }
 
     async function callGemini({ apiKey, model, systemPrompt, userPrompt, fieldNames }) {
@@ -92,32 +105,39 @@
         return rawText;
     }
 
-    async function callOpenAICompat({ baseUrl, apiKey, keyHeader, model, systemPrompt, userPrompt, fieldNames, schemaName, providerLabel }) {
+    async function callOpenAICompat({ baseUrl, apiKey, keyHeader, jsonMode, model, systemPrompt, userPrompt, fieldNames, schemaName, providerLabel }) {
         const properties = {};
         fieldNames.forEach((name) => {
             properties[name] = { type: "string" };
         });
 
+        const useJsonObject = jsonMode === "json_object";
+        const effectiveSystem = useJsonObject
+            ? `${systemPrompt}\nReply with JSON only as an object with these exact required keys: ${fieldNames.join(", ")}.`
+            : systemPrompt;
+
         const payload = {
             model: model,
             stream: false,
             messages: [
-                { role: "system", content: systemPrompt },
+                { role: "system", content: effectiveSystem },
                 { role: "user", content: userPrompt }
             ],
-            response_format: {
-                type: "json_schema",
-                json_schema: {
-                    name: schemaName || "prompt_anatomy",
-                    strict: true,
-                    schema: {
-                        type: "object",
-                        properties: properties,
-                        required: fieldNames,
-                        additionalProperties: false
+            response_format: useJsonObject
+                ? { type: "json_object" }
+                : {
+                    type: "json_schema",
+                    json_schema: {
+                        name: schemaName || "prompt_anatomy",
+                        strict: true,
+                        schema: {
+                            type: "object",
+                            properties: properties,
+                            required: fieldNames,
+                            additionalProperties: false
+                        }
                     }
                 }
-            }
         };
 
         const result = await postOpenAICompat({ baseUrl, apiKey, keyHeader, payload, providerLabel });
@@ -129,8 +149,47 @@
         return content;
     }
 
+    async function callAnthropic({ baseUrl, apiKey, model, systemPrompt, userPrompt, fieldNames, schemaName, providerLabel }) {
+        const properties = {};
+        fieldNames.forEach((name) => {
+            properties[name] = { type: "string" };
+        });
+        const toolName = schemaName || "prompt_anatomy";
+
+        const payload = {
+            model,
+            max_tokens: 4096,
+            system: systemPrompt,
+            messages: [{ role: "user", content: userPrompt }],
+            tools: [{
+                name: toolName,
+                description: "Return the structured prompt fields.",
+                input_schema: {
+                    type: "object",
+                    properties,
+                    required: fieldNames,
+                    additionalProperties: false
+                }
+            }],
+            tool_choice: { type: "tool", name: toolName }
+        };
+
+        const result = await postAnthropic({ baseUrl, apiKey, payload, providerLabel });
+        const blocks = Array.isArray(result?.content) ? result.content : [];
+        const toolBlock = blocks.find(b => b && b.type === "tool_use" && b.name === toolName)
+            || blocks.find(b => b && b.type === "tool_use");
+        if (!toolBlock || toolBlock.input == null) {
+            if (result?.stop_reason === "max_tokens") {
+                throw new Error("The reply was cut off. Try again or shorten your idea.");
+            }
+            throw new Error("Received an empty response from the AI model.");
+        }
+        return JSON.stringify(toolBlock.input);
+    }
+
     function resolveRequestSettings(themePrefix) {
         const { provider, apiKey, model, baseUrl, customKeyHeader } = PA._.getActiveSettings();
+        const meta = PA._.PROVIDER_META[provider];
 
         if (provider === "custom") {
             const validBaseUrl = PA._.validateCustomBaseUrl(baseUrl);
@@ -142,7 +201,7 @@
                 PA.showStatus("Please enter a model name in API settings or config.js.", "error", themePrefix);
                 return null;
             }
-            return { provider: "custom", apiKey, keyHeader: customKeyHeader, model, baseUrl: validBaseUrl, providerLabel: PA._.PROVIDER_META.custom.hint };
+            return { provider, kind: meta.kind, apiKey, keyHeader: customKeyHeader, jsonMode: meta.jsonMode, model, baseUrl: validBaseUrl, providerLabel: meta.label };
         }
 
         if (!apiKey) {
@@ -150,20 +209,21 @@
             return null;
         }
 
-        if (provider === "openrouter") {
-            if (!model) {
-                PA.showStatus("Please enter an OpenRouter model name in API settings or config.js.", "error", themePrefix);
-                return null;
-            }
-            return { provider: "openrouter", apiKey, keyHeader: "authorization", model, baseUrl: "https://openrouter.ai/api/v1", providerLabel: PA._.PROVIDER_META.openrouter.hint };
+        const resolvedModel = model || meta.defaultModel || "";
+        if (!resolvedModel) {
+            PA.showStatus("Please enter a model name in API settings or config.js.", "error", themePrefix);
+            return null;
         }
 
         return {
-            provider: "gemini",
+            provider,
+            kind: meta.kind,
             apiKey,
-            model: model || PA._.DEFAULT_CONFIG.geminiModel,
-            baseUrl: null,
-            providerLabel: PA._.PROVIDER_META.gemini.hint
+            keyHeader: meta.keyHeader,
+            jsonMode: meta.jsonMode,
+            model: resolvedModel,
+            baseUrl: meta.baseUrl,
+            providerLabel: meta.label
         };
     }
 
@@ -172,7 +232,7 @@
         if (!req) return false;
 
         try {
-            if (req.provider === "gemini") {
+            if (req.kind === "gemini") {
                 await postGemini({
                     apiKey: req.apiKey,
                     model: req.model,
@@ -180,6 +240,18 @@
                         contents: [{ parts: [{ text: "ping" }] }],
                         generationConfig: { maxOutputTokens: 1 }
                     },
+                    maxRetries: 0
+                });
+            } else if (req.kind === "anthropic") {
+                await postAnthropic({
+                    baseUrl: req.baseUrl,
+                    apiKey: req.apiKey,
+                    payload: {
+                        model: req.model,
+                        max_tokens: 1,
+                        messages: [{ role: "user", content: "ping" }]
+                    },
+                    providerLabel: req.providerLabel,
                     maxRetries: 0
                 });
             } else {
@@ -209,9 +281,14 @@
         const req = resolveRequestSettings(themePrefix);
         if (!req) return null;
 
-        const rawText = req.provider === "gemini"
-            ? await callGemini({ apiKey: req.apiKey, model: req.model, systemPrompt, userPrompt, fieldNames })
-            : await callOpenAICompat({ baseUrl: req.baseUrl, apiKey: req.apiKey, keyHeader: req.keyHeader, model: req.model, systemPrompt, userPrompt, fieldNames, schemaName, providerLabel: req.providerLabel });
+        let rawText;
+        if (req.kind === "gemini") {
+            rawText = await callGemini({ apiKey: req.apiKey, model: req.model, systemPrompt, userPrompt, fieldNames });
+        } else if (req.kind === "anthropic") {
+            rawText = await callAnthropic({ baseUrl: req.baseUrl, apiKey: req.apiKey, model: req.model, systemPrompt, userPrompt, fieldNames, schemaName, providerLabel: req.providerLabel });
+        } else {
+            rawText = await callOpenAICompat({ baseUrl: req.baseUrl, apiKey: req.apiKey, keyHeader: req.keyHeader, jsonMode: req.jsonMode, model: req.model, systemPrompt, userPrompt, fieldNames, schemaName, providerLabel: req.providerLabel });
+        }
 
         return PA._.validateStructuredResponse(rawText, fieldNames);
     }

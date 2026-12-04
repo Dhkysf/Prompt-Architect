@@ -71,7 +71,14 @@
                         <label for="pa-provider" class="block text-xs text-claude-muted mb-1">Provider</label>
                         <select id="pa-provider" class="w-full bg-claude-bg border border-claude-border rounded-lg px-3 py-2 text-sm text-claude-text focus:outline-none focus:border-claude-accent focus-visible:ring-2 focus-visible:ring-claude-accent">
                             <option value="gemini">Gemini</option>
+                            <option value="openai">OpenAI</option>
+                            <option value="anthropic">Anthropic (Claude)</option>
                             <option value="openrouter">OpenRouter</option>
+                            <option value="groq">Groq</option>
+                            <option value="deepseek">DeepSeek</option>
+                            <option value="mistral">Mistral</option>
+                            <option value="together">Together AI</option>
+                            <option value="cerebras">Cerebras</option>
                             <option value="custom">OpenAI-compatible (custom)</option>
                         </select>
                     </div>
@@ -83,6 +90,7 @@
                                 <i id="pa-key-toggle-icon" data-lucide="eye" class="w-4 h-4"></i>
                             </button>
                         </div>
+                        <a id="pa-key-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="inline-block mt-1 text-xs text-claude-accentText hover:underline">Get a key</a>
                     </div>
                     <div>
                         <label for="pa-model" class="block text-xs text-claude-muted mb-1">Model</label>

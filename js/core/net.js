@@ -35,7 +35,11 @@
             .replace(/Bearer\s+\S+/gi, "Bearer [redacted]")
             .replace(/Authorization\s*:\s*[^\s,;]+/gi, "Authorization: [redacted]")
             .replace(/AIza[0-9A-Za-z_-]{10,}/g, "[redacted]")
-            .replace(/sk-or-v1-[0-9a-f]{10,}/gi, "[redacted]");
+            .replace(/sk-or-v1-[0-9a-f]{10,}/gi, "[redacted]")
+            .replace(/sk-ant-[A-Za-z0-9_-]{10,}/g, "[redacted]")
+            .replace(/sk-proj-[A-Za-z0-9_-]{10,}/g, "[redacted]")
+            .replace(/gsk_[A-Za-z0-9]{10,}/g, "[redacted]")
+            .replace(/sk-[A-Za-z0-9]{20,}/g, "[redacted]");
         if (msg.length > 120) {
             msg = msg.slice(0, 117).trimEnd() + "...";
         }

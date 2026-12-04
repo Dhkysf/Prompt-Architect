@@ -4,35 +4,46 @@
     PA._ = PA._ || {};
 
     const STORAGE_KEY = "pa_api_settings_v1";
-    const DEFAULT_CONFIG = {
-        provider: "gemini",
-        geminiApiKey: "",
-        geminiModel: "gemini-3-flash-preview",
-        openrouterApiKey: "",
-        openrouterModel: "",
-        customBaseUrl: "http://localhost:20128/v1",
-        customApiKey: "",
-        customModel: "",
-        customKeyHeader: "x-api-key"
-    };
 
     const PROVIDER_META = {
-        gemini: { key: "geminiApiKey", model: "geminiModel", hint: "Gemini", modelPlaceholder: "gemini-3-flash-preview" },
-        openrouter: { key: "openrouterApiKey", model: "openrouterModel", hint: "OpenRouter", modelPlaceholder: "e.g. google/gemini-2.5-flash" },
-        custom: { key: "customApiKey", model: "customModel", hint: "OpenAI-compatible", modelPlaceholder: "e.g. model name from 9router" }
+        gemini: { id: "gemini", label: "Gemini", kind: "gemini", baseUrl: null, keyHeader: "x-goog-api-key", jsonMode: null, defaultModel: "gemini-3-flash-preview", modelPlaceholder: "gemini-3-flash-preview", keyUrl: "https://aistudio.google.com/apikey" },
+        openai: { id: "openai", label: "OpenAI", kind: "openai", baseUrl: "https://api.openai.com/v1", keyHeader: "authorization", jsonMode: "json_schema", modelPlaceholder: "e.g. gpt-4o-mini", keyUrl: "https://platform.openai.com/api-keys" },
+        anthropic: { id: "anthropic", label: "Anthropic (Claude)", kind: "anthropic", baseUrl: "https://api.anthropic.com/v1/messages", keyHeader: "x-api-key", jsonMode: null, modelPlaceholder: "e.g. claude-sonnet-5-5", keyUrl: "https://console.anthropic.com/settings/keys" },
+        openrouter: { id: "openrouter", label: "OpenRouter", kind: "openai", baseUrl: "https://openrouter.ai/api/v1", keyHeader: "authorization", jsonMode: "json_schema", modelPlaceholder: "e.g. google/gemini-2.5-flash", keyUrl: "https://openrouter.ai/keys" },
+        groq: { id: "groq", label: "Groq", kind: "openai", baseUrl: "https://api.groq.com/openai/v1", keyHeader: "authorization", jsonMode: "json_schema", modelPlaceholder: "e.g. openai/gpt-oss-120b", keyUrl: "https://console.groq.com/keys" },
+        deepseek: { id: "deepseek", label: "DeepSeek", kind: "openai", baseUrl: "https://api.deepseek.com", keyHeader: "authorization", jsonMode: "json_object", modelPlaceholder: "e.g. deepseek-chat", keyUrl: "https://platform.deepseek.com/api_keys" },
+        mistral: { id: "mistral", label: "Mistral", kind: "openai", baseUrl: "https://api.mistral.ai/v1", keyHeader: "authorization", jsonMode: "json_schema", modelPlaceholder: "e.g. mistral-small-latest", keyUrl: "https://console.mistral.ai/api-keys" },
+        together: { id: "together", label: "Together AI", kind: "openai", baseUrl: "https://api.together.xyz/v1", keyHeader: "authorization", jsonMode: "json_schema", modelPlaceholder: "e.g. meta-llama/Llama-3.3-70B-Instruct-Turbo", keyUrl: "https://api.together.ai/settings/api-keys" },
+        cerebras: { id: "cerebras", label: "Cerebras", kind: "openai", baseUrl: "https://api.cerebras.ai/v1", keyHeader: "authorization", jsonMode: "json_schema", modelPlaceholder: "e.g. gpt-oss-120b", keyUrl: "https://cloud.cerebras.ai" },
+        custom: { id: "custom", label: "OpenAI-compatible", kind: "openai", baseUrl: null, keyHeader: null, jsonMode: "json_schema", modelPlaceholder: "e.g. model name from 9router", keyUrl: null }
+    };
+
+    function keyField(id) {
+        return `${id}ApiKey`;
+    }
+
+    function modelField(id) {
+        return `${id}Model`;
+    }
+
+    const DEFAULT_CONFIG = {
+        provider: "gemini",
+        customBaseUrl: "http://localhost:20128/v1",
+        customKeyHeader: "x-api-key"
     };
 
     const uiState = {
         provider: null,
-        geminiApiKey: "",
-        geminiModel: "",
-        openrouterApiKey: "",
-        openrouterModel: "",
         customBaseUrl: "",
-        customApiKey: "",
-        customModel: "",
         customKeyHeader: ""
     };
+
+    for (const meta of Object.values(PROVIDER_META)) {
+        DEFAULT_CONFIG[keyField(meta.id)] = "";
+        DEFAULT_CONFIG[modelField(meta.id)] = meta.defaultModel || "";
+        uiState[keyField(meta.id)] = "";
+        uiState[modelField(meta.id)] = "";
+    }
 
     function validateCustomBaseUrl(rawUrl) {
         const trimmed = String(rawUrl || "").trim();
@@ -147,14 +158,15 @@
         const cfg = getConfig();
         const saved = readSavedSettings();
         const { provider } = resolveProvider(uiState.provider, saved.provider, cfg.provider);
-        const meta = PROVIDER_META[provider];
+        const kf = keyField(provider);
+        const mf = modelField(provider);
 
-        const apiKey = (uiState[meta.key] || "").trim()
-            || (saved[meta.key] || "").trim()
-            || (cfg[meta.key] || "").trim();
-        const model = (uiState[meta.model] || "").trim()
-            || (saved[meta.model] || "").trim()
-            || (cfg[meta.model] || "").trim();
+        const apiKey = (uiState[kf] || "").trim()
+            || (saved[kf] || "").trim()
+            || (cfg[kf] || "").trim();
+        const model = (uiState[mf] || "").trim()
+            || (saved[mf] || "").trim()
+            || (cfg[mf] || "").trim();
         const baseUrl = (uiState.customBaseUrl || "").trim()
             || (saved.customBaseUrl || "").trim()
             || (cfg.customBaseUrl || "").trim()
@@ -176,6 +188,7 @@
         const keyHeaderEl = document.getElementById('pa-key-header');
         const rememberEl = document.getElementById('pa-remember');
         const forgetBtn = document.getElementById('pa-forget-btn');
+        const keyLinkEl = document.getElementById('pa-key-link');
         const hintEl = document.getElementById('pa-settings-hint');
         const keyToggleBtn = document.getElementById('pa-key-toggle');
         const testBtn = document.getElementById('pa-test-btn');
@@ -186,13 +199,13 @@
         const resolved = resolveProvider(null, saved.provider, cfg.provider);
 
         uiState.provider = resolved.provider;
-        uiState.geminiApiKey = saved.geminiApiKey || "";
-        uiState.geminiModel = saved.geminiModel || "";
-        uiState.openrouterApiKey = saved.openrouterApiKey || "";
-        uiState.openrouterModel = saved.openrouterModel || "";
+        for (const meta of Object.values(PROVIDER_META)) {
+            const kf = keyField(meta.id);
+            const mf = modelField(meta.id);
+            uiState[kf] = saved[kf] || "";
+            uiState[mf] = saved[mf] || "";
+        }
         uiState.customBaseUrl = saved.customBaseUrl || "";
-        uiState.customApiKey = saved.customApiKey || "";
-        uiState.customModel = saved.customModel || "";
         uiState.customKeyHeader = saved.customKeyHeader || "";
 
         rememberEl.checked = Object.keys(saved).length > 0;
@@ -204,14 +217,23 @@
                 providerEl.value = p;
             }
             const meta = PROVIDER_META[p];
+            const kf = keyField(p);
+            const mf = modelField(p);
 
-            keyEl.value = uiState[meta.key] || "";
-            keyEl.placeholder = (!uiState[meta.key] && (cfg[meta.key] || "").trim())
+            keyEl.value = uiState[kf] || "";
+            keyEl.placeholder = (!uiState[kf] && (cfg[kf] || "").trim())
                 ? "Using key from config.js"
                 : (p === "custom" ? "API key (optional for local gateways)" : "Paste API key (or set in config.js)");
 
-            modelEl.value = uiState[meta.model] || cfg[meta.model] || "";
+            modelEl.value = uiState[mf] || cfg[mf] || "";
             modelEl.placeholder = meta.modelPlaceholder;
+
+            if (keyLinkEl) {
+                keyLinkEl.classList.toggle('hidden', !meta.keyUrl);
+                if (meta.keyUrl) {
+                    keyLinkEl.setAttribute('href', meta.keyUrl);
+                }
+            }
 
             if (baseUrlWrap && baseUrlEl) {
                 baseUrlWrap.classList.toggle('hidden', p !== "custom");
@@ -224,22 +246,24 @@
             }
 
             if (hintEl) {
-                hintEl.textContent = meta.hint;
+                hintEl.textContent = meta.label;
             }
         }
 
         function persistIfRemembered() {
-            if (rememberEl.checked && !writeSavedSettings({
+            if (!rememberEl.checked) return;
+            const payload = {
                 provider: uiState.provider,
-                geminiApiKey: uiState.geminiApiKey,
-                geminiModel: uiState.geminiModel,
-                openrouterApiKey: uiState.openrouterApiKey,
-                openrouterModel: uiState.openrouterModel,
                 customBaseUrl: uiState.customBaseUrl,
-                customApiKey: uiState.customApiKey,
-                customModel: uiState.customModel,
                 customKeyHeader: uiState.customKeyHeader
-            })) {
+            };
+            for (const meta of Object.values(PROVIDER_META)) {
+                const kf = keyField(meta.id);
+                const mf = modelField(meta.id);
+                payload[kf] = uiState[kf];
+                payload[mf] = uiState[mf];
+            }
+            if (!writeSavedSettings(payload)) {
                 rememberEl.checked = false;
                 clearSavedSettings();
                 PA.showStatus("This browser blocked saving. Your key is kept for this tab only.", "warning", themePrefix);
@@ -289,15 +313,13 @@
 
         keyEl.addEventListener('input', () => {
             const p = normalizeProvider(providerEl.value).provider || "gemini";
-            const meta = PROVIDER_META[p];
-            uiState[meta.key] = keyEl.value;
+            uiState[keyField(p)] = keyEl.value;
             persistIfRemembered();
         });
 
         modelEl.addEventListener('input', () => {
             const p = normalizeProvider(providerEl.value).provider || "gemini";
-            const meta = PROVIDER_META[p];
-            uiState[meta.model] = modelEl.value;
+            uiState[modelField(p)] = modelEl.value;
             persistIfRemembered();
         });
 
@@ -324,9 +346,9 @@
         });
 
         forgetBtn.addEventListener('click', () => {
-            uiState.geminiApiKey = "";
-            uiState.openrouterApiKey = "";
-            uiState.customApiKey = "";
+            for (const meta of Object.values(PROVIDER_META)) {
+                uiState[keyField(meta.id)] = "";
+            }
             keyEl.value = "";
             rememberEl.checked = false;
             clearSavedSettings();
