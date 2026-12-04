@@ -207,17 +207,118 @@ const cases = [
         h.window.setFormatMode("markdown");
         assert.strictEqual(h.elements.compiledOutput.textContent, GOLDEN_GEMINI_MARKDOWN);
         assert.strictEqual(h.elements.charCountLabel.textContent, `${GOLDEN_GEMINI_MARKDOWN.length.toLocaleString()} chars`);
+    }],
+    ["format toggle preserves extra classes and updates aria-pressed on both pages", () => {
+        const hc = createPageHarness("claude");
+        hc.elements.formatCleanBtn.classList.add("cursor-pointer", "focus-visible:ring-2");
+        hc.elements.formatXmlBtn.classList.add("cursor-pointer", "focus-visible:ring-2");
+        hc.triggerDomReady();
+
+        hc.window.setFormatMode("xml");
+        assert.strictEqual(hc.elements.formatXmlBtn.classList.contains("cursor-pointer"), true);
+        assert.strictEqual(hc.elements.formatXmlBtn.classList.contains("focus-visible:ring-2"), true);
+        assert.strictEqual(hc.elements.formatCleanBtn.classList.contains("cursor-pointer"), true);
+        assert.strictEqual(hc.elements.formatXmlBtn.getAttribute("aria-pressed"), "true");
+        assert.strictEqual(hc.elements.formatCleanBtn.getAttribute("aria-pressed"), "false");
+        assert.strictEqual(hc.elements.formatXmlBtn.classList.contains("bg-claude-surfaceHover"), true);
+        assert.strictEqual(hc.elements.formatCleanBtn.classList.contains("text-claude-muted"), true);
+
+        const hg = createPageHarness("gemini");
+        hg.elements.formatMdBtn.classList.add("focus-visible:ring-2");
+        hg.triggerDomReady();
+        hg.window.setFormatMode("markdown");
+        assert.strictEqual(hg.elements.formatMdBtn.classList.contains("cursor-pointer"), true);
+        assert.strictEqual(hg.elements.formatMdBtn.classList.contains("focus-visible:ring-2"), true);
+        assert.strictEqual(hg.elements.formatXmlBtn.classList.contains("cursor-pointer"), true);
+        assert.strictEqual(hg.elements.formatMdBtn.getAttribute("aria-pressed"), "true");
+        assert.strictEqual(hg.elements.formatXmlBtn.getAttribute("aria-pressed"), "false");
+    }],
+    ["copyMasterPrompt checks fields instead of placeholder text", async () => {
+        const h = createPageHarness("claude");
+        h.triggerDomReady();
+        h.window.clearAllFields();
+        await h.window.copyMasterPrompt();
+        assert.strictEqual(h.copiedTexts.length, 0);
+        assert.strictEqual(h.elements.statusMessage.textContent, "Nothing to copy yet. Generate or enter a prompt first.");
+
+        h.elements["field-role"].value = "Your architected master prompt custom text";
+        h.window.updateCombinedPrompt();
+        await h.window.copyMasterPrompt();
+        assert.strictEqual(h.copiedTexts.length, 1);
+        assert.strictEqual(h.copiedTexts[0], "Your architected master prompt custom text");
+    }],
+    ["Ctrl+Enter calls stubbed PA.generateStructuredPrompt once and fills fields", async () => {
+        const h = createPageHarness("claude");
+        h.triggerDomReady();
+        h.elements.simplePromptInput.value = "Build a CLI tool";
+
+        let callCount = 0;
+        let resolveFirst;
+        h.window.PA.generateStructuredPrompt = () => {
+            callCount += 1;
+            return new Promise((resolve) => { resolveFirst = resolve; });
+        };
+
+        let prevented = false;
+        h.elements.simplePromptInput.dispatch("keydown", {
+            ctrlKey: true,
+            key: "Enter",
+            preventDefault() { prevented = true; }
+        });
+        assert.strictEqual(prevented, true);
+        assert.strictEqual(callCount, 1);
+        assert.strictEqual(h.elements.generateBtn.disabled, true);
+
+        // Concurrent call while disabled is ignored
+        h.window.architectPrompt();
+        assert.strictEqual(callCount, 1);
+
+        resolveFirst({
+            role: "R1",
+            task: "T1",
+            context: "C1",
+            reasoning: "Re1",
+            stopConditions: "S1",
+            output: "O1"
+        });
+        await new Promise(r => setImmediate(r));
+
+        assert.strictEqual(h.elements["field-role"].value, "R1");
+        assert.strictEqual(h.elements["field-stop"].value, "S1");
+        assert.strictEqual(h.elements.generateBtn.disabled, false);
+        assert.ok(h.elements.compiledOutput.textContent.includes("R1"));
+    }],
+    ["DEFAULT_CONFIG and getConfig are not exposed on window.PA", () => {
+        const h = createPageHarness("claude");
+        assert.strictEqual(h.window.PA.DEFAULT_CONFIG, undefined);
+        assert.strictEqual(h.window.PA.getConfig, undefined);
+    }],
+    ["HTML initial compiledOutput matches emptyText after clearAllFields", () => {
+        for (const [page, file] of [
+            ["claude", "claude_master_prompt_architect.html"],
+            ["gemini", "gemini_master_prompt_architect.html"]
+        ]) {
+            const html = fs.readFileSync(path.join(root, file), "utf8");
+            const m = html.match(/<pre id="compiledOutput"[^>]*>([\s\S]*?)<\/pre>/);
+            assert.ok(m, `compiledOutput <pre> not found in ${file}`);
+            const h = createPageHarness(page);
+            h.triggerDomReady();
+            h.window.clearAllFields();
+            assert.strictEqual(h.elements.compiledOutput.textContent, m[1]);
+        }
     }]
 ];
 
-let failed = 0;
-for (const [name, fn] of cases) {
-    try {
-        fn();
-        console.log(`PASS ${name}`);
-    } catch (err) {
-        failed += 1;
-        console.error(`FAIL ${name}: ${err.stack}`);
+(async () => {
+    let failed = 0;
+    for (const [name, fn] of cases) {
+        try {
+            await fn();
+            console.log(`PASS ${name}`);
+        } catch (err) {
+            failed += 1;
+            console.error(`FAIL ${name}: ${err.stack}`);
+        }
     }
-}
-process.exit(failed ? 1 : 0);
+    process.exit(failed ? 1 : 0);
+})();

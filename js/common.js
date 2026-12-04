@@ -828,24 +828,32 @@
         }
 
         function setFormatMode(mode) {
+            if (!Object.prototype.hasOwnProperty.call(cfg.formats, mode)) return;
             formatMode = mode;
+            const activeClasses = [`bg-${cfg.theme}-surfaceHover`, `text-${cfg.theme}-text`, 'font-medium'];
+            const inactiveClasses = [`text-${cfg.theme}-muted`, `hover:text-${cfg.theme}-text`];
             for (const [key, fmt] of Object.entries(cfg.formats)) {
                 const btn = document.getElementById(fmt.btnId);
                 if (!btn) continue;
                 const isActive = key === mode;
-                btn.className = isActive ? fmt.activeClass : fmt.inactiveClass;
+                if (isActive) {
+                    btn.classList.add(...activeClasses);
+                    btn.classList.remove(...inactiveClasses);
+                } else {
+                    btn.classList.remove(...activeClasses);
+                    btn.classList.add(...inactiveClasses);
+                }
                 btn.setAttribute('aria-pressed', String(isActive));
             }
             updateCombinedPrompt();
         }
 
         function copyMasterPrompt() {
-            const textToCopy = compiledOutputEl.textContent;
-            if (!textToCopy || textToCopy.startsWith(cfg.emptyPrefix)) {
+            if (fieldEntries.every(({ el }) => !el || !el.value.trim())) {
                 pageShowStatus("Nothing to copy yet. Generate or enter a prompt first.", "info");
                 return;
             }
-            copyText(textToCopy, cfg.copySuccessMessage, cfg.theme);
+            copyText(compiledOutputEl.textContent, cfg.copySuccessMessage, cfg.theme);
         }
 
         async function architectPrompt() {
@@ -916,8 +924,6 @@
     }
 
     window.PA = {
-        DEFAULT_CONFIG,
-        getConfig,
         initApiSettings,
         initIcons,
         initPage,
