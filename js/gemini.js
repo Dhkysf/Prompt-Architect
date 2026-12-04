@@ -12,19 +12,14 @@ window.PA.initPage({
     formats: {
         xml: {
             btnId: "formatXmlBtn",
-            activeClass: "text-xs px-2.5 py-1 rounded-md bg-gemini-surfaceHover text-gemini-text font-medium transition cursor-pointer",
-            inactiveClass: "text-xs px-2.5 py-1 rounded-md text-gemini-muted hover:text-gemini-text transition cursor-pointer",
             formatBlock: (field, val) => `<${field.xmlTag}>\n${val}\n</${field.xmlTag}>`
         },
         markdown: {
             btnId: "formatMdBtn",
-            activeClass: "text-xs px-2.5 py-1 rounded-md bg-gemini-surfaceHover text-gemini-text font-medium transition cursor-pointer",
-            inactiveClass: "text-xs px-2.5 py-1 rounded-md text-gemini-muted hover:text-gemini-text transition cursor-pointer",
             formatBlock: (field, val) => `## ${field.mdHeading}\n${val}`
         }
     },
     emptyText: "Your architected Gemini prompt will appear here once generated or edited...",
-    emptyPrefix: "Your architected Gemini prompt",
     exampleMessage: "Loaded the Gemini prompt blueprint example.",
     copySuccessMessage: "Gemini master prompt copied to clipboard!",
     architectSuccessMessage: "Gemini Master Prompt architected across all 3 structural zones!",

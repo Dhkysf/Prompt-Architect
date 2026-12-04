@@ -12,19 +12,14 @@ window.PA.initPage({
     formats: {
         clean: {
             btnId: "formatCleanBtn",
-            activeClass: "text-xs px-2.5 py-1 rounded-md bg-claude-surfaceHover text-claude-text font-medium transition",
-            inactiveClass: "text-xs px-2.5 py-1 rounded-md text-claude-muted hover:text-claude-text transition",
             formatBlock: (_field, val) => val
         },
         xml: {
             btnId: "formatXmlBtn",
-            activeClass: "text-xs px-2.5 py-1 rounded-md bg-claude-surfaceHover text-claude-text font-medium transition",
-            inactiveClass: "text-xs px-2.5 py-1 rounded-md text-claude-muted hover:text-claude-text transition",
             formatBlock: (field, val) => `<${field.xmlTag}>\n${val}\n</${field.xmlTag}>`
         }
     },
     emptyText: "Your architected master prompt will appear here once generated or edited...",
-    emptyPrefix: "Your architected master prompt",
     exampleMessage: "Loaded the reference blueprint example.",
     copySuccessMessage: "Master prompt copied to clipboard!",
     architectSuccessMessage: "Master prompt architected across all 6 structural layers!",
