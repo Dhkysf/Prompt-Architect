@@ -37,7 +37,10 @@ http.createServer((req, res) => {
             fs.createReadStream(real).pipe(res);
         });
     });
-}).listen(port, "127.0.0.1", () => console.log(`Serving http://127.0.0.1:${port}/ (config.js disabled)`));
+}).listen(port, "127.0.0.1", () => {
+    console.log(`Serving http://127.0.0.1:${port}/ (config.js disabled)`);
+    console.log(`Open http://localhost:${port}/index.html`);
+});
 
 // Exit at once on Ctrl+C; server.close() would wait for browser keep-alive sockets.
 process.on("SIGINT", () => process.exit(0));

@@ -33,6 +33,9 @@
             }, providerLabel || PA._.PROVIDER_META.custom.hint, maxRetries);
         } catch (err) {
             if (err instanceof TypeError && PA._.isLocalhostUrl(cleanBaseUrl)) {
+                if (window.location && window.location.protocol === "file:") {
+                    throw new Error("9router blocks pages opened as a file (Origin: null). Start node tools/serve.js and open http://localhost:8765/index.html, then enter your keys in API settings.");
+                }
                 throw new Error(`Cannot reach ${cleanBaseUrl}. Is 9router running? If it is, the browser blocked the request (CORS or local network permission): press F12 → Console for the exact reason.`);
             }
             throw err;

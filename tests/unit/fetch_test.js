@@ -426,6 +426,54 @@ const cases = [
         );
         assert.strictEqual(caught.message.includes(secretKey), false);
     }],
+    ["custom localhost TypeError on file:// -> 9router origin-block message without key", async () => {
+        const secretKey = "sk-custom-file-secret";
+        const h = createHarness({
+            provider: "custom",
+            customBaseUrl: "http://localhost:20128/v1",
+            customApiKey: secretKey,
+            customModel: "m"
+        });
+        h.window.location = { protocol: "file:" };
+        h.window.PA.initApiSettings("claude");
+        h.setResponder(async () => { throw new TypeError("Failed to fetch"); });
+        let caught = null;
+        try {
+            await h.runGenerate();
+        } catch (err) {
+            caught = err;
+        }
+        assert.ok(caught, "Expected TypeError to reject");
+        assert.strictEqual(
+            caught.message,
+            "9router blocks pages opened as a file (Origin: null). Start node tools/serve.js and open http://localhost:8765/index.html, then enter your keys in API settings."
+        );
+        assert.strictEqual(caught.message.includes(secretKey), false);
+    }],
+    ["custom localhost TypeError on http:// -> Cannot reach message without key", async () => {
+        const secretKey = "sk-custom-http-secret";
+        const h = createHarness({
+            provider: "custom",
+            customBaseUrl: "http://localhost:20128/v1",
+            customApiKey: secretKey,
+            customModel: "m"
+        });
+        h.window.location = { protocol: "http:" };
+        h.window.PA.initApiSettings("claude");
+        h.setResponder(async () => { throw new TypeError("Failed to fetch"); });
+        let caught = null;
+        try {
+            await h.runGenerate();
+        } catch (err) {
+            caught = err;
+        }
+        assert.ok(caught, "Expected TypeError to reject");
+        assert.strictEqual(
+            caught.message,
+            "Cannot reach http://localhost:20128/v1. Is 9router running? If it is, the browser blocked the request (CORS or local network permission): press F12 → Console for the exact reason."
+        );
+        assert.strictEqual(caught.message.includes(secretKey), false);
+    }],
     ["custom 401 echoing raw x-api-key -> redacts key", async () => {
         const secretKey = "raw-xapi-secret-4321";
         const h = createHarness({
