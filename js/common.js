@@ -994,7 +994,7 @@
                 } else if (typeof a.remove === 'function') {
                     a.remove();
                 }
-                URL.revokeObjectURL(url);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
             }
             pageShowStatus(`Downloaded ${filename}`, "success");
         }

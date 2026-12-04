@@ -111,6 +111,8 @@ function createPageHarness(pageName) {
     const revokedUrls = [];
     const createdAnchors = [];
     const storage = {};
+    const pendingTimers = [];
+    let nextTimerId = 1;
 
     class StubBlob {
         constructor(parts, options = {}) {
@@ -166,8 +168,15 @@ function createPageHarness(pageName) {
         console: { error: () => {}, log: () => {} },
         requestAnimationFrame: (fn) => { fn(); return 1; },
         cancelAnimationFrame: () => {},
-        setTimeout: (fn) => { fn(); return 1; },
-        clearTimeout: () => {},
+        setTimeout: (fn, ms = 0) => {
+            const entry = { id: nextTimerId++, fn, ms, cleared: false };
+            pendingTimers.push(entry);
+            return entry.id;
+        },
+        clearTimeout: (id) => {
+            const t = pendingTimers.find(e => e.id === id);
+            if (t) t.cleared = true;
+        },
         addEventListener(evt, fn) {
             if (evt === "DOMContentLoaded") domListeners.push(fn);
         }
@@ -186,6 +195,13 @@ function createPageHarness(pageName) {
         createdUrls,
         revokedUrls,
         createdAnchors,
+        pendingTimers,
+        runTimers() {
+            const due = pendingTimers.splice(0, pendingTimers.length);
+            for (const t of due) {
+                if (!t.cleared) t.fn();
+            }
+        },
         triggerDomReady() {
             for (const fn of domListeners) fn();
         }
@@ -360,6 +376,10 @@ const cases = [
         assert.strictEqual(h.createdAnchors.length, 1);
         assert.strictEqual(h.createdAnchors[0].clicked, true);
         assert.match(h.createdAnchors[0].download, /^claude-master-prompt-\d{4}-\d{2}-\d{2}\.md$/);
+        assert.strictEqual(h.revokedUrls.length, 0);
+        assert.strictEqual(h.pendingTimers.length, 1);
+        assert.strictEqual(h.pendingTimers[0].ms, 1000);
+        h.runTimers();
         assert.strictEqual(h.revokedUrls.length, 1);
         assert.strictEqual(h.revokedUrls[0], h.createdUrls[0].url);
 
@@ -367,6 +387,7 @@ const cases = [
         assert.strictEqual(h.elements.charCountLabel.textContent, "0 chars · ~0 tokens");
         h.window.downloadMasterPrompt();
         assert.strictEqual(h.createdBlobs.length, 1);
+        assert.strictEqual(h.pendingTimers.length, 0);
         assert.strictEqual(h.revokedUrls.length, 1);
         assert.strictEqual(h.elements.statusMessage.textContent, "Nothing to download yet. Generate or enter a prompt first.");
     }],
@@ -382,6 +403,10 @@ const cases = [
         assert.strictEqual(h.createdAnchors.length, 1);
         assert.strictEqual(h.createdAnchors[0].clicked, true);
         assert.match(h.createdAnchors[0].download, /^gemini-master-prompt-\d{4}-\d{2}-\d{2}\.md$/);
+        assert.strictEqual(h.revokedUrls.length, 0);
+        assert.strictEqual(h.pendingTimers.length, 1);
+        assert.strictEqual(h.pendingTimers[0].ms, 1000);
+        h.runTimers();
         assert.strictEqual(h.revokedUrls.length, 1);
         assert.strictEqual(h.revokedUrls[0], h.createdUrls[0].url);
 
@@ -389,6 +414,7 @@ const cases = [
         assert.strictEqual(h.elements.charCountLabel.textContent, "0 chars · ~0 tokens");
         h.window.downloadMasterPrompt();
         assert.strictEqual(h.createdBlobs.length, 1);
+        assert.strictEqual(h.pendingTimers.length, 0);
         assert.strictEqual(h.revokedUrls.length, 1);
         assert.strictEqual(h.elements.statusMessage.textContent, "Nothing to download yet. Generate or enter a prompt first.");
     }]
