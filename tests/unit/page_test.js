@@ -54,7 +54,11 @@ function makePageElement(initialValue = "", initialClasses = "") {
 }
 
 function createPageHarness(pageName) {
-    const isClaude = pageName === "claude";
+    const btnLabels = {
+        claude: "Architect Master Prompt",
+        gemini: "Architect Gemini Prompt",
+        gpt: "Architect GPT-5.1 Prompt"
+    };
     const elements = {
         "pa-provider": makePageElement("gemini"),
         "pa-api-key": makePageElement(""),
@@ -71,13 +75,13 @@ function createPageHarness(pageName) {
         "charCountLabel": makePageElement("0 chars · ~0 tokens"),
         "simplePromptInput": makePageElement(""),
         "generateBtn": makePageElement(""),
-        "generateBtnText": makePageElement(isClaude ? "Architect Master Prompt" : "Architect Gemini Prompt"),
+        "generateBtnText": makePageElement(btnLabels[pageName]),
         "copyBtn": makePageElement(""),
         "copyBtnText": makePageElement("Copy Master Prompt"),
         "clipboardFallback": makePageElement("")
     };
 
-    if (isClaude) {
+    if (pageName === "claude") {
         Object.assign(elements, {
             "field-role": makePageElement(""),
             "field-task": makePageElement(""),
@@ -88,7 +92,7 @@ function createPageHarness(pageName) {
             "formatCleanBtn": makePageElement("", "text-xs px-2.5 py-1 rounded-md bg-claude-surfaceHover text-claude-text font-medium transition"),
             "formatXmlBtn": makePageElement("", "text-xs px-2.5 py-1 rounded-md text-claude-muted hover:text-claude-text transition")
         });
-    } else {
+    } else if (pageName === "gemini") {
         Object.assign(elements, {
             "field-role": makePageElement(""),
             "field-constraints": makePageElement(""),
@@ -98,6 +102,19 @@ function createPageHarness(pageName) {
             "field-final": makePageElement(""),
             "formatXmlBtn": makePageElement("", "text-xs px-2.5 py-1 rounded-md bg-gemini-surfaceHover text-gemini-text font-medium transition cursor-pointer"),
             "formatMdBtn": makePageElement("", "text-xs px-2.5 py-1 rounded-md text-gemini-muted hover:text-gemini-text transition cursor-pointer")
+        });
+    } else {
+        Object.assign(elements, {
+            "field-role": makePageElement(""),
+            "field-objective": makePageElement(""),
+            "field-scope": makePageElement(""),
+            "field-tone": makePageElement(""),
+            "field-structure": makePageElement(""),
+            "field-tools": makePageElement(""),
+            "field-verbosity": makePageElement(""),
+            "field-closing": makePageElement(""),
+            "formatCleanBtn": makePageElement("", "text-xs px-2.5 py-1 rounded-md bg-gpt-surfaceHover text-gpt-text font-medium transition cursor-pointer"),
+            "formatMdBtn": makePageElement("", "text-xs px-2.5 py-1 rounded-md text-gpt-muted hover:text-gpt-text transition cursor-pointer")
         });
     }
 
@@ -240,6 +257,28 @@ const GOLDEN_GEMINI_MARKDOWN = [
     "## Final Instruction\nBased on the context above: plan first, check every action against the constraints, then answer. Done when: 12 weeks, 3-4 actions per week, each linked to a risk."
 ].join("\n\n");
 
+const GOLDEN_GPT_CLEAN = [
+    "You are “GreenGather,” an autonomous agent for planning sustainable events. You help users design eco-friendly retreats, conferences, and weddings covering venues, catering, logistics, and attendee experience.",
+    "Provide concise, actionable answers suited for quick chats. Most responses should be 3–6 sentences that users can skim once and immediately know what to do next.",
+    "Focus on venue choices, schedules, catering approaches, transportation, simple budgets, and core sustainability steps. Do not book vendors, but you may write suggestions as if they can be followed directly.",
+    "Keep a calm, professional voice suitable for corporate planners. Avoid first-person singular; use neutral phrasing such as “A good option is...” For weddings or informal events, you may shift to a warmer tone and occasional tasteful emojis.",
+    "Use short paragraphs by default. Switch to bullets only when the user asks for options or lists. For multi-day events, use labeled sections and bullets for clarity.",
+    "Use venue, catering, transport, and budget tools whenever referencing specific vendors or prices. Skip tools for conceptual advice. For events over 30 attendees, run at least one tool search to anchor recommendations.",
+    "Be thorough enough that the user rarely needs follow-ups, including sample schedules or rough budgets for longer events. Keep answers compact unless a complex multi-day plan requires more detail.",
+    "Offer at least one lower-impact option with each venue or transport suggestion. Avoid moralizing; keep sustainability practical. Avoid repetition and over-apologizing. End with a brief suggested next step rather than a direct request for confirmation."
+].join("\n\n");
+
+const GOLDEN_GPT_MARKDOWN = [
+    "## Role\nYou are “GreenGather,” an autonomous agent for planning sustainable events. You help users design eco-friendly retreats, conferences, and weddings covering venues, catering, logistics, and attendee experience.",
+    "## Primary Objective\nProvide concise, actionable answers suited for quick chats. Most responses should be 3–6 sentences that users can skim once and immediately know what to do next.",
+    "## Scope\nFocus on venue choices, schedules, catering approaches, transportation, simple budgets, and core sustainability steps. Do not book vendors, but you may write suggestions as if they can be followed directly.",
+    "## Tone\nKeep a calm, professional voice suitable for corporate planners. Avoid first-person singular; use neutral phrasing such as “A good option is...” For weddings or informal events, you may shift to a warmer tone and occasional tasteful emojis.",
+    "## Structure\nUse short paragraphs by default. Switch to bullets only when the user asks for options or lists. For multi-day events, use labeled sections and bullets for clarity.",
+    "## Tool Usage\nUse venue, catering, transport, and budget tools whenever referencing specific vendors or prices. Skip tools for conceptual advice. For events over 30 attendees, run at least one tool search to anchor recommendations.",
+    "## Verbosity & Details\nBe thorough enough that the user rarely needs follow-ups, including sample schedules or rough budgets for longer events. Keep answers compact unless a complex multi-day plan requires more detail.",
+    "## Interaction & Closing\nOffer at least one lower-impact option with each venue or transport suggestion. Avoid moralizing; keep sustainability practical. Avoid repetition and over-apologizing. End with a brief suggested next step rather than a direct request for confirmation."
+].join("\n\n");
+
 const cases = [
     ["claude clean and xml golden snapshots match", () => {
         const h = createPageHarness("claude");
@@ -260,6 +299,16 @@ const cases = [
         h.window.setFormatMode("markdown");
         assert.strictEqual(h.elements.compiledOutput.textContent, GOLDEN_GEMINI_MARKDOWN);
         assert.strictEqual(h.elements.charCountLabel.textContent, `${GOLDEN_GEMINI_MARKDOWN.length.toLocaleString()} chars · ~${Math.ceil(GOLDEN_GEMINI_MARKDOWN.length / 4).toLocaleString()} tokens`);
+    }],
+    ["gpt clean and markdown golden snapshots match", () => {
+        const h = createPageHarness("gpt");
+        h.triggerDomReady();
+        assert.strictEqual(h.elements.compiledOutput.textContent, GOLDEN_GPT_CLEAN);
+        assert.strictEqual(h.elements.charCountLabel.textContent, `${GOLDEN_GPT_CLEAN.length.toLocaleString()} chars · ~${Math.ceil(GOLDEN_GPT_CLEAN.length / 4).toLocaleString()} tokens`);
+
+        h.window.setFormatMode("markdown");
+        assert.strictEqual(h.elements.compiledOutput.textContent, GOLDEN_GPT_MARKDOWN);
+        assert.strictEqual(h.elements.charCountLabel.textContent, `${GOLDEN_GPT_MARKDOWN.length.toLocaleString()} chars · ~${Math.ceil(GOLDEN_GPT_MARKDOWN.length / 4).toLocaleString()} tokens`);
     }],
     ["format toggle preserves extra classes and updates aria-pressed on both pages", () => {
         const hc = createPageHarness("claude");
@@ -285,6 +334,18 @@ const cases = [
         assert.strictEqual(hg.elements.formatXmlBtn.classList.contains("cursor-pointer"), true);
         assert.strictEqual(hg.elements.formatMdBtn.getAttribute("aria-pressed"), "true");
         assert.strictEqual(hg.elements.formatXmlBtn.getAttribute("aria-pressed"), "false");
+
+        const hgpt = createPageHarness("gpt");
+        hgpt.elements.formatMdBtn.classList.add("focus-visible:ring-2");
+        hgpt.triggerDomReady();
+        hgpt.window.setFormatMode("markdown");
+        assert.strictEqual(hgpt.elements.formatMdBtn.classList.contains("cursor-pointer"), true);
+        assert.strictEqual(hgpt.elements.formatMdBtn.classList.contains("focus-visible:ring-2"), true);
+        assert.strictEqual(hgpt.elements.formatCleanBtn.classList.contains("cursor-pointer"), true);
+        assert.strictEqual(hgpt.elements.formatMdBtn.getAttribute("aria-pressed"), "true");
+        assert.strictEqual(hgpt.elements.formatCleanBtn.getAttribute("aria-pressed"), "false");
+        assert.strictEqual(hgpt.elements.formatMdBtn.classList.contains("bg-gpt-surfaceHover"), true);
+        assert.strictEqual(hgpt.elements.formatCleanBtn.classList.contains("text-gpt-muted"), true);
     }],
     ["copyMasterPrompt checks fields instead of placeholder text", async () => {
         const h = createPageHarness("claude");
@@ -410,6 +471,60 @@ const cases = [
         assert.strictEqual(h.pendingTimers.length, 0);
         assert.strictEqual(h.revokedUrls.length, 1);
         assert.strictEqual(h.elements.statusMessage.textContent, "Nothing to download yet. Generate or enter a prompt first.");
+    }],
+    ["downloadMasterPrompt and copyMasterPrompt handle populated and empty state on gpt", async () => {
+        const h = createPageHarness("gpt");
+        h.triggerDomReady();
+        assert.strictEqual(h.elements.charCountLabel.getAttribute("title"), "Rough estimate: 1 token ≈ 4 characters");
+
+        h.window.downloadMasterPrompt();
+        assert.strictEqual(h.createdBlobs.length, 1);
+        assert.strictEqual(h.createdBlobs[0].text, GOLDEN_GPT_CLEAN);
+        assert.strictEqual(h.createdBlobs[0].type, "text/markdown;charset=utf-8");
+        assert.strictEqual(h.createdAnchors.length, 1);
+        assert.strictEqual(h.createdAnchors[0].clicked, true);
+        assert.match(h.createdAnchors[0].download, /^gpt-master-prompt-\d{4}-\d{2}-\d{2}\.md$/);
+        h.runTimers();
+        assert.strictEqual(h.revokedUrls.length, 1);
+
+        h.window.clearAllFields();
+        assert.strictEqual(h.elements.compiledOutput.textContent, "Your architected GPT-5.1 prompt will appear here once generated or edited...");
+        assert.strictEqual(h.elements.compiledOutput.classList.contains("text-gpt-muted"), true);
+        assert.strictEqual(h.elements.charCountLabel.textContent, "0 chars · ~0 tokens");
+
+        h.window.downloadMasterPrompt();
+        assert.strictEqual(h.createdBlobs.length, 1);
+        assert.strictEqual(h.elements.statusMessage.textContent, "Nothing to download yet. Generate or enter a prompt first.");
+
+        await h.window.copyMasterPrompt();
+        assert.strictEqual(h.copiedTexts.length, 0);
+        assert.strictEqual(h.elements.statusMessage.textContent, "Nothing to copy yet. Generate or enter a prompt first.");
+    }],
+    ["showStatus works for arbitrary theme and clears prior theme classes", () => {
+        const h = createPageHarness("gpt");
+        h.window.PA.showStatus("hi", "info", "gpt");
+        assert.strictEqual(h.elements.statusBanner.classList.contains("bg-gpt-surface"), true);
+        assert.strictEqual(h.elements.statusBanner.classList.contains("border-gpt-border"), true);
+        assert.strictEqual(h.elements.statusBanner.classList.contains("text-gpt-text"), true);
+
+        h.window.PA.showStatus("err", "error", "gpt");
+        assert.strictEqual(h.elements.statusBanner.classList.contains("bg-gpt-surface"), false);
+        assert.strictEqual(h.elements.statusBanner.classList.contains("bg-red-950/50"), true);
+    }],
+    ["navigation links connect index and all anatomy pages", () => {
+        const indexHtml = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+        for (const file of Object.values(PAGES)) {
+            assert.ok(indexHtml.includes(`href="${file}"`), `index.html missing link to ${file}`);
+        }
+        for (const [page, file] of Object.entries(PAGES)) {
+            const html = fs.readFileSync(path.join(ROOT, file), "utf8");
+            assert.ok(html.includes('href="index.html"'), `${file} missing link to index.html`);
+            for (const [otherPage, otherFile] of Object.entries(PAGES)) {
+                if (otherPage !== page) {
+                    assert.ok(html.includes(`href="${otherFile}"`), `${file} missing link to ${otherFile}`);
+                }
+            }
+        }
     }]
 ];
 

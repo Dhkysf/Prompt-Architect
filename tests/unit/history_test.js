@@ -84,7 +84,11 @@ function walkNodes(node, out = []) {
 }
 
 function createHistoryHarness(pageName = "claude", { config, saved = null, initialHistoryRaw = null } = {}) {
-    const isClaude = pageName === "claude";
+    const btnLabels = {
+        claude: "Architect Master Prompt",
+        gemini: "Architect Gemini Prompt",
+        gpt: "Architect GPT-5.1 Prompt"
+    };
     const elements = {
         "pa-provider": makeNode("select", "gemini"),
         "pa-api-key": Object.assign(makeNode("input", ""), { type: "password" }),
@@ -103,14 +107,14 @@ function createHistoryHarness(pageName = "claude", { config, saved = null, initi
         "charCountLabel": makeNode("span"),
         "simplePromptInput": makeNode("textarea", ""),
         "generateBtn": makeNode("button"),
-        "generateBtnText": makeNode("span", isClaude ? "Architect Master Prompt" : "Architect Gemini Prompt"),
+        "generateBtnText": makeNode("span", btnLabels[pageName]),
         "pa-history-list": makeNode("ul"),
         "pa-history-count": makeNode("span", "0 saved"),
         "pa-history-empty": makeNode("p"),
         "pa-history-clear-btn": Object.assign(makeNode("button"), { disabled: true })
     };
 
-    if (isClaude) {
+    if (pageName === "claude") {
         Object.assign(elements, {
             "field-role": makeNode("textarea", ""),
             "field-task": makeNode("textarea", ""),
@@ -121,7 +125,7 @@ function createHistoryHarness(pageName = "claude", { config, saved = null, initi
             "formatCleanBtn": makeNode("button", "", "text-xs px-2.5 py-1 rounded-md bg-claude-surfaceHover text-claude-text font-medium transition"),
             "formatXmlBtn": makeNode("button", "", "text-xs px-2.5 py-1 rounded-md text-claude-muted hover:text-claude-text transition")
         });
-    } else {
+    } else if (pageName === "gemini") {
         Object.assign(elements, {
             "field-role": makeNode("textarea", ""),
             "field-constraints": makeNode("textarea", ""),
@@ -131,6 +135,19 @@ function createHistoryHarness(pageName = "claude", { config, saved = null, initi
             "field-final": makeNode("textarea", ""),
             "formatXmlBtn": makeNode("button", "", "text-xs px-2.5 py-1 rounded-md bg-gemini-surfaceHover text-gemini-text font-medium transition cursor-pointer"),
             "formatMdBtn": makeNode("button", "", "text-xs px-2.5 py-1 rounded-md text-gemini-muted hover:text-gemini-text transition cursor-pointer")
+        });
+    } else {
+        Object.assign(elements, {
+            "field-role": makeNode("textarea", ""),
+            "field-objective": makeNode("textarea", ""),
+            "field-scope": makeNode("textarea", ""),
+            "field-tone": makeNode("textarea", ""),
+            "field-structure": makeNode("textarea", ""),
+            "field-tools": makeNode("textarea", ""),
+            "field-verbosity": makeNode("textarea", ""),
+            "field-closing": makeNode("textarea", ""),
+            "formatCleanBtn": makeNode("button", "", "text-xs px-2.5 py-1 rounded-md bg-gpt-surfaceHover text-gpt-text font-medium transition cursor-pointer"),
+            "formatMdBtn": makeNode("button", "", "text-xs px-2.5 py-1 rounded-md text-gpt-muted hover:text-gpt-text transition cursor-pointer")
         });
     }
 
@@ -228,6 +245,14 @@ const cases = [
         hg.window.clearAllFields();
         assert.strictEqual(JSON.parse(hg.storage["pa_history_v1_gemini"]).length, 1);
         assert.strictEqual(hg.storage["pa_history_v1_claude"], undefined);
+
+        const hgpt = createHistoryHarness("gpt");
+        hgpt.triggerDomReady();
+        hgpt.elements.simplePromptInput.value = "GPT only";
+        hgpt.window.clearAllFields();
+        assert.strictEqual(JSON.parse(hgpt.storage["pa_history_v1_gpt"]).length, 1);
+        assert.strictEqual(hgpt.storage["pa_history_v1_claude"], undefined);
+        assert.strictEqual(hgpt.storage["pa_history_v1_gemini"], undefined);
     }],
     ["skips identical consecutive snapshot and skips empty state", () => {
         const h = createHistoryHarness("claude");

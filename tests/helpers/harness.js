@@ -6,7 +6,8 @@ const assert = require("assert");
 const ROOT = path.resolve(__dirname, "..", "..");
 const PAGES = {
     claude: "claude.html",
-    gemini: "gemini.html"
+    gemini: "gemini.html",
+    gpt: "gpt.html"
 };
 
 const scriptCache = new Map();
@@ -26,19 +27,21 @@ function readPageScriptList(theme) {
     return out;
 }
 
-const scriptsByPage = {
-    claude: readPageScriptList("claude"),
-    gemini: readPageScriptList("gemini")
-};
+const scriptsByPage = Object.fromEntries(
+    Object.keys(PAGES).map(theme => [theme, readPageScriptList(theme)])
+);
 
 function sharedScripts() {
-    const geminiSet = new Set(scriptsByPage.gemini);
-    const inClaude = scriptsByPage.claude.filter(s => geminiSet.has(s));
-    const claudeSet = new Set(scriptsByPage.claude);
-    const inGemini = scriptsByPage.gemini.filter(s => claudeSet.has(s));
-    assert.deepStrictEqual(inClaude, inGemini, "Shared scripts must appear in the same order on both pages");
-    assert.ok(inClaude.length > 0, "Expected at least one shared script");
-    return inClaude;
+    const lists = Object.values(scriptsByPage);
+    assert.ok(lists.length > 0, "Expected at least one page");
+    const sets = lists.map(list => new Set(list));
+    const common = lists[0].filter(s => sets.every(set => set.has(s)));
+    for (const list of lists.slice(1)) {
+        const inPage = list.filter(s => common.includes(s));
+        assert.deepStrictEqual(inPage, common, "Shared scripts must appear in the same order on all pages");
+    }
+    assert.ok(common.length > 0, "Expected at least one shared script");
+    return common;
 }
 
 function pageScripts(theme) {
