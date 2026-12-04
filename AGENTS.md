@@ -19,6 +19,7 @@ Owner: a beginner on Windows who uses the app personally. The repo is **public**
 
 ```
 /
+├─ index.html                             landing page linking to Claude and Gemini pages
 ├─ claude_master_prompt_architect.html   markup + inline Tailwind config + <script src> tags
 ├─ gemini_master_prompt_architect.html   markup + inline Tailwind config + <script src> tags
 ├─ js/

@@ -81,6 +81,7 @@
             background-color: #242527;
             border-color: #4c4f52;
         }
+        a:focus-visible,
         button:focus-visible,
         summary:focus-visible,
         input[type="checkbox"]:focus-visible {
@@ -127,6 +128,10 @@
                 </div>
             </div>
             <div class="flex items-center gap-2">
+                <nav aria-label="Page navigation" class="flex items-center gap-2">
+                    <a href="index.html" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-gemini-surface hover:bg-gemini-surfaceHover border border-gemini-border text-gemini-muted hover:text-gemini-text transition whitespace-nowrap">Home</a>
+                    <a href="claude_master_prompt_architect.html" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-gemini-surface hover:bg-gemini-surfaceHover border border-gemini-border text-gemini-muted hover:text-gemini-text transition whitespace-nowrap">Switch to Claude</a>
+                </nav>
                 <button onclick="loadExampleData()" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-gemini-surface hover:bg-gemini-surfaceHover border border-gemini-border text-gemini-muted hover:text-gemini-text transition flex items-center gap-1.5 cursor-pointer" title="Load the exact SaaS Go-To-Market blueprint from the image">
                     <i data-lucide="sparkles" class="w-3.5 h-3.5 text-gemini-blue"></i>
                     <span class="hidden sm:inline">Load Blueprint Example</span>

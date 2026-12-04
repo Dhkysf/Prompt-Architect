@@ -17,7 +17,7 @@ A static, zero-build web app that turns a rough prompt idea into a structured Ma
    Expected result: a new `config.js` file appears next to `config.example.js` (it is listed in `.gitignore` so git will not track it).
 
 3. Open `config.js` in a text editor and paste your API key (for example, `geminiApiKey: "AIza...your-key..."`), then save.
-4. Double-click `claude_master_prompt_architect.html` or `gemini_master_prompt_architect.html` to open it in your browser.
+4. Double-click `index.html` to open it in your browser, then choose Claude or Gemini.
 
 ## `config.js` fields
 
@@ -72,6 +72,7 @@ Note: This works when the HTML file is opened from your own PC. A hosted page (s
 
 ```text
 /
+├─ index.html
 ├─ claude_master_prompt_architect.html
 ├─ gemini_master_prompt_architect.html
 ├─ js/

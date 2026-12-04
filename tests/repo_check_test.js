@@ -37,6 +37,11 @@ function report(name, problems) {
 const files = walk(root);
 const htmlFiles = files.filter(f => f.endsWith(".html"));
 
+const expectedHtml = ["claude_master_prompt_architect.html", "gemini_master_prompt_architect.html", "index.html"];
+const actualHtml = htmlFiles.map(rel).sort();
+const htmlProblems = expectedHtml.filter(f => !actualHtml.includes(f)).map(f => `missing ${f}`);
+report(`HTML files found (${actualHtml.length})`, htmlProblems);
+
 // 1. No API keys in tracked files
 const keyRe = /AIza[0-9A-Za-z_-]{35}|sk-or-v1-[0-9a-f]{20,}/;
 const keyProblems = [];
@@ -59,8 +64,8 @@ for (const file of htmlFiles) {
 }
 report("no CDN URLs in HTML", cdnProblems);
 
-// 3. Local script/link files exist
-const refRe = /<(?:script|link)\b[^>]*?\b(?:src|href)\s*=\s*["']([^"']+)["']/gi;
+// 3. Local script/link/a files exist
+const refRe = /<(?:script|link|a)\b[^>]*?\b(?:src|href)\s*=\s*["']([^"']+)["']/gi;
 const refProblems = [];
 for (const html of htmlFiles) {
     const text = fs.readFileSync(html, "utf8");
@@ -73,7 +78,7 @@ for (const html of htmlFiles) {
         if (!fs.existsSync(target)) refProblems.push(`${rel(html)}: ${raw}`);
     }
 }
-report("local script/link files exist", refProblems);
+report("local script/link/a files exist", refProblems);
 
 // 4. .gitignore has config.js and .codegraph/
 const gitignoreLines = new Set(

@@ -73,6 +73,7 @@
         .section-card:focus-within {
             background-color: #2c2b26;
         }
+        a:focus-visible,
         button:focus-visible,
         summary:focus-visible,
         input[type="checkbox"]:focus-visible {
@@ -119,6 +120,10 @@
                 </div>
             </div>
             <div class="flex items-center gap-2">
+                <nav aria-label="Page navigation" class="flex items-center gap-2">
+                    <a href="index.html" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-claude-surface hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition whitespace-nowrap">Home</a>
+                    <a href="gemini_master_prompt_architect.html" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-claude-surface hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition whitespace-nowrap">Switch to Gemini</a>
+                </nav>
                 <button onclick="loadExampleData()" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-claude-surface hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition flex items-center gap-1.5 cursor-pointer" title="Load the exact SaaS Go-To-Market example from the blueprint">
                     <i data-lucide="sparkles" class="w-3.5 h-3.5 text-claude-accent"></i>
                     <span class="hidden sm:inline">Load Blueprint Example</span>
