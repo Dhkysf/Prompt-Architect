@@ -9,6 +9,7 @@
     }
 
     let statusFrameId = null;
+    let lastStatusTheme = null;
 
     function showStatus(message, type = 'info', themePrefix = 'claude') {
         const banner = document.getElementById('statusBanner');
@@ -28,9 +29,16 @@
             'bg-red-950/50', 'border-red-800/60', 'text-red-200',
             'bg-amber-950/50', 'border-amber-800/60', 'text-amber-200',
             'bg-emerald-950/50', 'border-emerald-800/60', 'text-emerald-200',
-            'bg-claude-surface', 'border-claude-border', 'text-claude-text',
-            'bg-gemini-surface', 'border-gemini-border', 'text-gemini-text'
+            `bg-${themePrefix}-surface`, `border-${themePrefix}-border`, `text-${themePrefix}-text`
         );
+        if (lastStatusTheme && lastStatusTheme !== themePrefix) {
+            banner.classList.remove(
+                `bg-${lastStatusTheme}-surface`,
+                `border-${lastStatusTheme}-border`,
+                `text-${lastStatusTheme}-text`
+            );
+        }
+        lastStatusTheme = themePrefix;
 
         if (type === 'error') {
             banner.classList.add('bg-red-950/50', 'border-red-800/60', 'text-red-200');
