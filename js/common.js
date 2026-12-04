@@ -869,6 +869,26 @@
             showStatus(message, type, cfg.theme);
         }
 
+        function formatCharAndTokenCount(length) {
+            return `${length.toLocaleString()} chars · ~${Math.ceil(length / 4).toLocaleString()} tokens`;
+        }
+
+        function localDateStamp() {
+            const d = new Date();
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function hasPromptContent() {
+            return fieldEntries.some(({ el }) => el && el.value.trim());
+        }
+
+        if (charCountLabel && typeof charCountLabel.setAttribute === 'function') {
+            charCountLabel.setAttribute('title', 'Rough estimate: 1 token ≈ 4 characters');
+        }
+
         function updateCombinedPrompt() {
             const values = fieldEntries.map(f => ({
                 field: f,
@@ -879,7 +899,7 @@
                 compiledOutputEl.textContent = cfg.emptyText;
                 compiledOutputEl.classList.add(`text-${cfg.theme}-muted`);
                 compiledOutputEl.classList.remove(`text-${cfg.theme}-text`);
-                charCountLabel.textContent = "0 chars";
+                charCountLabel.textContent = formatCharAndTokenCount(0);
                 return;
             }
 
@@ -895,7 +915,7 @@
             }
             const compiled = blocks.join("\n\n");
             compiledOutputEl.textContent = compiled;
-            charCountLabel.textContent = `${compiled.length.toLocaleString()} chars`;
+            charCountLabel.textContent = formatCharAndTokenCount(compiled.length);
         }
 
         function loadExampleData(showNotification = true) {
@@ -945,11 +965,38 @@
         }
 
         function copyMasterPrompt() {
-            if (fieldEntries.every(({ el }) => !el || !el.value.trim())) {
+            if (!hasPromptContent()) {
                 pageShowStatus("Nothing to copy yet. Generate or enter a prompt first.", "info");
                 return;
             }
             copyText(compiledOutputEl.textContent, cfg.copySuccessMessage, cfg.theme);
+        }
+
+        function downloadMasterPrompt() {
+            if (!hasPromptContent()) {
+                pageShowStatus("Nothing to download yet. Generate or enter a prompt first.", "info");
+                return;
+            }
+            const filename = `${cfg.theme}-master-prompt-${localDateStamp()}.md`;
+            const blob = new Blob([compiledOutputEl.textContent], { type: "text/markdown;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            if (document.body && typeof document.body.appendChild === 'function') {
+                document.body.appendChild(a);
+            }
+            try {
+                a.click();
+            } finally {
+                if (a.parentNode && typeof a.parentNode.removeChild === 'function') {
+                    a.parentNode.removeChild(a);
+                } else if (typeof a.remove === 'function') {
+                    a.remove();
+                }
+                URL.revokeObjectURL(url);
+            }
+            pageShowStatus(`Downloaded ${filename}`, "success");
         }
 
         async function architectPrompt() {
@@ -1016,6 +1063,7 @@
         window.setFormatMode = setFormatMode;
         window.updateCombinedPrompt = updateCombinedPrompt;
         window.copyMasterPrompt = copyMasterPrompt;
+        window.downloadMasterPrompt = downloadMasterPrompt;
         window.architectPrompt = architectPrompt;
     }
 

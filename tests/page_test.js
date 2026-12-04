@@ -71,7 +71,7 @@ function createPageHarness(pageName) {
         "statusMessage": makePageElement(""),
         "statusIcon": makePageElement(""),
         "compiledOutput": makePageElement(""),
-        "charCountLabel": makePageElement("0 chars"),
+        "charCountLabel": makePageElement("0 chars · ~0 tokens"),
         "simplePromptInput": makePageElement(""),
         "generateBtn": makePageElement(""),
         "generateBtnText": makePageElement(isClaude ? "Architect Master Prompt" : "Architect Gemini Prompt"),
@@ -106,10 +106,46 @@ function createPageHarness(pageName) {
 
     const domListeners = [];
     const copiedTexts = [];
+    const createdBlobs = [];
+    const createdUrls = [];
+    const revokedUrls = [];
+    const createdAnchors = [];
     const storage = {};
+
+    class StubBlob {
+        constructor(parts, options = {}) {
+            this.parts = parts;
+            this.text = parts.join("");
+            this.type = options.type || "";
+            createdBlobs.push(this);
+        }
+    }
+
+    class StubURL extends URL {}
+    StubURL.createObjectURL = (blob) => {
+        const u = `blob:test-${createdUrls.length + 1}`;
+        createdUrls.push({ url: u, blob });
+        return u;
+    };
+    StubURL.revokeObjectURL = (url) => {
+        revokedUrls.push(url);
+    };
+
     const context = {
         document: {
             getElementById: (id) => elements[id] || null,
+            createElement: (tag) => {
+                const el = {
+                    tagName: String(tag).toUpperCase(),
+                    href: "",
+                    download: "",
+                    clicked: false,
+                    click() { this.clicked = true; },
+                    remove() {}
+                };
+                createdAnchors.push(el);
+                return el;
+            },
             activeElement: null,
             execCommand: () => false
         },
@@ -123,7 +159,8 @@ function createPageHarness(pageName) {
                 writeText: async (text) => { copiedTexts.push(text); }
             }
         },
-        URL,
+        Blob: StubBlob,
+        URL: StubURL,
         AbortController,
         TypeError,
         console: { error: () => {}, log: () => {} },
@@ -145,6 +182,10 @@ function createPageHarness(pageName) {
         window: context,
         elements,
         copiedTexts,
+        createdBlobs,
+        createdUrls,
+        revokedUrls,
+        createdAnchors,
         triggerDomReady() {
             for (const fn of domListeners) fn();
         }
@@ -192,21 +233,21 @@ const cases = [
         const h = createPageHarness("claude");
         h.triggerDomReady();
         assert.strictEqual(h.elements.compiledOutput.textContent, GOLDEN_CLAUDE_CLEAN);
-        assert.strictEqual(h.elements.charCountLabel.textContent, `${GOLDEN_CLAUDE_CLEAN.length.toLocaleString()} chars`);
+        assert.strictEqual(h.elements.charCountLabel.textContent, `${GOLDEN_CLAUDE_CLEAN.length.toLocaleString()} chars · ~${Math.ceil(GOLDEN_CLAUDE_CLEAN.length / 4).toLocaleString()} tokens`);
 
         h.window.setFormatMode("xml");
         assert.strictEqual(h.elements.compiledOutput.textContent, GOLDEN_CLAUDE_XML);
-        assert.strictEqual(h.elements.charCountLabel.textContent, `${GOLDEN_CLAUDE_XML.length.toLocaleString()} chars`);
+        assert.strictEqual(h.elements.charCountLabel.textContent, `${GOLDEN_CLAUDE_XML.length.toLocaleString()} chars · ~${Math.ceil(GOLDEN_CLAUDE_XML.length / 4).toLocaleString()} tokens`);
     }],
     ["gemini xml and markdown golden snapshots match", () => {
         const h = createPageHarness("gemini");
         h.triggerDomReady();
         assert.strictEqual(h.elements.compiledOutput.textContent, GOLDEN_GEMINI_XML);
-        assert.strictEqual(h.elements.charCountLabel.textContent, `${GOLDEN_GEMINI_XML.length.toLocaleString()} chars`);
+        assert.strictEqual(h.elements.charCountLabel.textContent, `${GOLDEN_GEMINI_XML.length.toLocaleString()} chars · ~${Math.ceil(GOLDEN_GEMINI_XML.length / 4).toLocaleString()} tokens`);
 
         h.window.setFormatMode("markdown");
         assert.strictEqual(h.elements.compiledOutput.textContent, GOLDEN_GEMINI_MARKDOWN);
-        assert.strictEqual(h.elements.charCountLabel.textContent, `${GOLDEN_GEMINI_MARKDOWN.length.toLocaleString()} chars`);
+        assert.strictEqual(h.elements.charCountLabel.textContent, `${GOLDEN_GEMINI_MARKDOWN.length.toLocaleString()} chars · ~${Math.ceil(GOLDEN_GEMINI_MARKDOWN.length / 4).toLocaleString()} tokens`);
     }],
     ["format toggle preserves extra classes and updates aria-pressed on both pages", () => {
         const hc = createPageHarness("claude");
@@ -306,6 +347,50 @@ const cases = [
             h.window.clearAllFields();
             assert.strictEqual(h.elements.compiledOutput.textContent, m[1]);
         }
+    }],
+    ["downloadMasterPrompt creates markdown Blob, revokes URL, and handles empty state on claude", () => {
+        const h = createPageHarness("claude");
+        h.triggerDomReady();
+        assert.strictEqual(h.elements.charCountLabel.getAttribute("title"), "Rough estimate: 1 token ≈ 4 characters");
+
+        h.window.downloadMasterPrompt();
+        assert.strictEqual(h.createdBlobs.length, 1);
+        assert.strictEqual(h.createdBlobs[0].text, h.elements.compiledOutput.textContent);
+        assert.strictEqual(h.createdBlobs[0].type, "text/markdown;charset=utf-8");
+        assert.strictEqual(h.createdAnchors.length, 1);
+        assert.strictEqual(h.createdAnchors[0].clicked, true);
+        assert.match(h.createdAnchors[0].download, /^claude-master-prompt-\d{4}-\d{2}-\d{2}\.md$/);
+        assert.strictEqual(h.revokedUrls.length, 1);
+        assert.strictEqual(h.revokedUrls[0], h.createdUrls[0].url);
+
+        h.window.clearAllFields();
+        assert.strictEqual(h.elements.charCountLabel.textContent, "0 chars · ~0 tokens");
+        h.window.downloadMasterPrompt();
+        assert.strictEqual(h.createdBlobs.length, 1);
+        assert.strictEqual(h.revokedUrls.length, 1);
+        assert.strictEqual(h.elements.statusMessage.textContent, "Nothing to download yet. Generate or enter a prompt first.");
+    }],
+    ["downloadMasterPrompt creates markdown Blob, revokes URL, and handles empty state on gemini", () => {
+        const h = createPageHarness("gemini");
+        h.triggerDomReady();
+        assert.strictEqual(h.elements.charCountLabel.getAttribute("title"), "Rough estimate: 1 token ≈ 4 characters");
+
+        h.window.downloadMasterPrompt();
+        assert.strictEqual(h.createdBlobs.length, 1);
+        assert.strictEqual(h.createdBlobs[0].text, h.elements.compiledOutput.textContent);
+        assert.strictEqual(h.createdBlobs[0].type, "text/markdown;charset=utf-8");
+        assert.strictEqual(h.createdAnchors.length, 1);
+        assert.strictEqual(h.createdAnchors[0].clicked, true);
+        assert.match(h.createdAnchors[0].download, /^gemini-master-prompt-\d{4}-\d{2}-\d{2}\.md$/);
+        assert.strictEqual(h.revokedUrls.length, 1);
+        assert.strictEqual(h.revokedUrls[0], h.createdUrls[0].url);
+
+        h.window.clearAllFields();
+        assert.strictEqual(h.elements.charCountLabel.textContent, "0 chars · ~0 tokens");
+        h.window.downloadMasterPrompt();
+        assert.strictEqual(h.createdBlobs.length, 1);
+        assert.strictEqual(h.revokedUrls.length, 1);
+        assert.strictEqual(h.elements.statusMessage.textContent, "Nothing to download yet. Generate or enter a prompt first.");
     }]
 ];
 
