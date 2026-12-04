@@ -31,9 +31,10 @@ Owner: a beginner on Windows who uses the app personally. The repo is **public**
 │  ├─ copy_test.js      Node unit test for copy label timer and clipboard fallback
 │  ├─ fetch_test.js     Node unit test for rate limits, non-JSON, Base URL & provider casing
 │  ├─ harness.js        Shared VM harness and DOM/localStorage/fetch/clock stubs
+│  ├─ history_test.js   Node unit test for per-page prompt history, XSS safety, and storage errors
 │  ├─ page_test.js      Node unit test for page controller, golden compiled output, and toggles
 │  ├─ parse_test.js     Node unit test for shared response parsing & validation
-│  ├─ repo_check_test.js  Git-free repo checks: no API keys, no CDN URLs, local script/link files exist, .gitignore rules
+│  ├─ repo_check_test.js  Git-free repo checks: no API keys, no CDN URLs, no innerHTML in js/, local script/link files exist, .gitignore rules
 │  ├─ run_all.js        Test runner executing all tests/*_test.js files
 │  ├─ serve.js          Dev-only static server on 127.0.0.1:8765 for browser tests (never serves config.js)
 │  ├─ serve_test.js     Node test: dev server never serves config.js or its Windows name aliases
