@@ -2,8 +2,8 @@
 
 A static, zero-build web app that turns a rough prompt idea into a structured Master Prompt using Gemini, OpenRouter, or any OpenAI-compatible gateway (such as 9router). It works directly from your disk (`file://`) with no Node.js, npm, or local server required:
 
-- **`claude_master_prompt_architect.html`** — 6-part Claude prompt anatomy (`Role`, `Task`, `Context`, `Reasoning`, `Stop Conditions`, `Output`), compiled as Clean Text or XML Tags.
-- **`gemini_master_prompt_architect.html`** — 3-zone / 6-part Gemini prompt anatomy (`Role`, `Constraints`, `Output Format`, `Context`, `Task`, `Final Instruction`), compiled as XML Tags or Markdown.
+- **`claude.html`** — 6-part Claude prompt anatomy (`Role`, `Task`, `Context`, `Reasoning`, `Stop Conditions`, `Output`), compiled as Clean Text or XML Tags.
+- **`gemini.html`** — 3-zone / 6-part Gemini prompt anatomy (`Role`, `Constraints`, `Output Format`, `Context`, `Task`, `Final Instruction`), compiled as XML Tags or Markdown.
 
 ## Quick start (Windows)
 
@@ -74,12 +74,17 @@ Note: This works when the HTML file is opened from your own PC. A hosted page (s
 ```text
 /
 ├─ index.html
-├─ claude_master_prompt_architect.html
-├─ gemini_master_prompt_architect.html
+├─ claude.html
+├─ gemini.html
+├─ css/
+│  ├─ app.css
+│  ├─ claude.css
+│  ├─ gemini.css
+│  └─ index.css
 ├─ js/
-│  ├─ common.js
-│  ├─ claude.js
-│  └─ gemini.js
+│  ├─ core/
+│  ├─ pages/
+│  └─ themes/
 ├─ tests/
 │  ├─ helpers/
 │  │  └─ harness.js
@@ -114,4 +119,4 @@ node tests/run_all.js
 
 Expected result: `8 files, 0 failed`.
 
-For browser testing over http (when `file://` is blocked), run `node tools/serve.js` and open `http://127.0.0.1:8765/claude_master_prompt_architect.html`. It never serves `config.js`. In Antigravity, allow `127.0.0.1:8765` under Settings → Browser → Browser Actuation Rules → Execute URLs.
+For browser testing over http (when `file://` is blocked), run `node tools/serve.js` and open `http://127.0.0.1:8765/claude.html`. It never serves `config.js`. In Antigravity, allow `127.0.0.1:8765` under Settings → Browser → Browser Actuation Rules → Execute URLs.

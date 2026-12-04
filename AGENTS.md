@@ -8,8 +8,8 @@ Rules for AI coding agents working in this repository. Read this file fully befo
 
 There are two pages with the same engine and a different prompt anatomy:
 
-- `claude_master_prompt_architect.html`: Claude anatomy with 6 parts: Role, Task, Context, Reasoning, Stop Conditions, Output. Output format: Clean or XML.
-- `gemini_master_prompt_architect.html`: Gemini anatomy: Role, Constraints, Output, Context, Task, Final. Output format: Markdown or XML.
+- `claude.html`: Claude anatomy with 6 parts: Role, Task, Context, Reasoning, Stop Conditions, Output. Output format: Clean or XML.
+- `gemini.html`: Gemini anatomy: Role, Constraints, Output, Context, Task, Final. Output format: Markdown or XML.
 
 Providers: Gemini API (default model `gemini-3-flash-preview`), OpenRouter, and OpenAI-compatible (`custom`, for example 9router at `http://localhost:20128/v1`). You can set the key and model in `config.js` or in the "API settings" panel on the page.
 
@@ -20,9 +20,17 @@ Owner: a beginner on Windows who uses the app personally. The repo is **public**
 ```
 /
 ├─ index.html                             landing page linking to Claude and Gemini pages
-├─ claude_master_prompt_architect.html   markup + inline Tailwind config + <script src> tags
-├─ gemini_master_prompt_architect.html   markup + inline Tailwind config + <script src> tags
+├─ claude.html                            markup + <link>/<script src> tags
+├─ gemini.html                            markup + <link>/<script src> tags
+├─ css/
+│  ├─ app.css                             shared CSS rules
+│  ├─ claude.css                          Claude page CSS rules
+│  ├─ gemini.css                          Gemini page CSS rules
+│  └─ index.css                           landing page CSS rules
 ├─ js/
+│  ├─ themes/
+│  │  ├─ claude.js                        Tailwind theme config for Claude
+│  │  └─ gemini.js                        Tailwind theme config for Gemini
 │  ├─ core/
 │  │  ├─ settings.js   storage key, DEFAULT_CONFIG, PROVIDER_META, settings & API settings panel
 │  │  ├─ ui.js         initIcons, showStatus, hideStatus, copyText
@@ -75,6 +83,7 @@ The app must work when the owner double-clicks the HTML file (`file://`):
 - Shared logic goes in `js/core/` (one file per job, each an IIFE): public API stays on `window.PA`, private cross-file internals go on `window.PA._` (never bare globals), and cross-file calls resolve at call time. Page-specific logic goes in `js/pages/`. If you change shared UI (for example the API settings panel), update **both** pages so they stay in sync.
 - Keep the UI language English. Keep each page's colors and layout.
 - No third-party scripts from CDNs. Vendored scripts live in `vendor/`, are never edited, and are upgraded only via the steps in `vendor/README.md`.
+- No inline CSS/JS in HTML; theme colors live in `js/themes/`.
 
 ## 3. Secrets (public repo)
 
@@ -109,14 +118,14 @@ If codegraph is not available, fall back to reading the files. This repo is smal
 
 Run these and report the results in your reply:
 
-1. `node --check` on every file in `js/core/*.js` and `js/pages/*.js`. If Node is not installed, skip it and say so.
+1. `node --check` on every file in `js/core/*.js`, `js/pages/*.js`, and `js/themes/*.js`. If Node is not installed, skip it and say so.
 2. `node tests/run_all.js` (all cases must pass). New logic in `js/core/` gets a case in the matching `tests/unit/*_test.js` file in the same commit. It also runs `tests/unit/repo_check_test.js`, which replaces the old `git grep` secret/CDN scans and the `<script src>` existence check, so no git is needed.
 3. Run when git works, from the repo root with `git -C "<repo root>" ...`:
    - `git -C "<repo root>" diff --cached | Select-String -Pattern "AIza[0-9A-Za-z_-]{35}|sk-or-v1-[0-9a-f]{20,}"` must print nothing.
    - `git -C "<repo root>" check-ignore -v config.js` must show the `.gitignore` rule.
    - `git -C "<repo root>" ls-files config.js` must print nothing.
    - If git reports "must be run in a work tree", skip these and say so in the reply. Do not fail silently.
-4. Browser check: first try `file://`. If it is refused (`ERR_DISALLOWED_URL`), start `node tools/serve.js` in the background (on Windows it needs `fs.realpath.native`, which some sandboxes block with EPERM; run it outside the sandbox then) and open `http://127.0.0.1:8765/claude_master_prompt_architect.html` and `http://127.0.0.1:8765/gemini_master_prompt_architect.html`, run the same checks, then stop the server. Check for no console errors (only the expected 404 for `config.js` is allowed), that the example loads, that editing a field updates the compiled prompt, that the format toggle and Copy work, and that clicking Architect with no key shows the "add your API key" banner instead of sending a request. Never open or print the real `config.js`, and never add another way to serve it.
+4. Browser check: first try `file://`. If it is refused (`ERR_DISALLOWED_URL`), start `node tools/serve.js` in the background (on Windows it needs `fs.realpath.native`, which some sandboxes block with EPERM; run it outside the sandbox then) and open `http://127.0.0.1:8765/claude.html` and `http://127.0.0.1:8765/gemini.html`, run the same checks, then stop the server. Check for no console errors (only the expected 404 for `config.js` is allowed), that the example loads, that editing a field updates the compiled prompt, that the format toggle and Copy work, and that clicking Architect with no key shows the "add your API key" banner instead of sending a request. Never open or print the real `config.js`, and never add another way to serve it.
 
 Do not create throwaway test scripts inside the repo. Use a temp folder or delete them before committing.
 
