@@ -1,0 +1,213 @@
+(function () {
+    const PA = window.PA = window.PA || {};
+    PA._ = PA._ || {};
+
+    async function postGemini({ apiKey, model, payload, maxRetries }) {
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+        return await PA._.fetchWithRetry(apiUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'x-goog-api-key': apiKey
+            },
+            body: JSON.stringify(payload)
+        }, PA._.PROVIDER_META.gemini.hint, maxRetries);
+    }
+
+    async function postOpenAICompat({ baseUrl, apiKey, payload, providerLabel, maxRetries }) {
+        const cleanBaseUrl = baseUrl.replace(/\/+$/, "");
+        const headers = { 'Content-Type': 'application/json' };
+        if (apiKey) {
+            headers['Authorization'] = `Bearer ${apiKey}`;
+        }
+
+        try {
+            return await PA._.fetchWithRetry(`${cleanBaseUrl}/chat/completions`, {
+                method: 'POST',
+                headers,
+                body: JSON.stringify(payload)
+            }, providerLabel || PA._.PROVIDER_META.custom.hint, maxRetries);
+        } catch (err) {
+            if (err instanceof TypeError && PA._.isLocalhostUrl(cleanBaseUrl)) {
+                throw new Error(`Cannot reach ${cleanBaseUrl}. Is 9router running? Check the dashboard at http://localhost:20128/dashboard`);
+            }
+            throw err;
+        }
+    }
+
+    async function callGemini({ apiKey, model, systemPrompt, userPrompt, fieldNames }) {
+        const properties = {};
+        fieldNames.forEach((name) => {
+            properties[name] = { type: "STRING" };
+        });
+
+        const payload = {
+            contents: [{
+                parts: [{ text: userPrompt }]
+            }],
+            systemInstruction: {
+                parts: [{ text: systemPrompt }]
+            },
+            generationConfig: {
+                responseMimeType: "application/json",
+                responseSchema: {
+                    type: "OBJECT",
+                    properties: properties,
+                    required: fieldNames,
+                    propertyOrdering: fieldNames
+                }
+            }
+        };
+
+        const result = await postGemini({ apiKey, model, payload });
+
+        const candidate = result?.candidates?.[0];
+        const parts = Array.isArray(candidate?.content?.parts) ? candidate.content.parts : [];
+        const rawText = parts
+            .filter(p => p && !p.thought && typeof p.text === "string")
+            .map(p => p.text)
+            .join("");
+
+        if (!rawText.trim()) {
+            const blockReason = result?.promptFeedback?.blockReason;
+            if (blockReason) {
+                throw new Error(`Blocked by Gemini safety filter (${blockReason})`);
+            }
+            const finishReason = candidate?.finishReason;
+            if (finishReason === "SAFETY" || finishReason === "RECITATION") {
+                throw new Error(`Blocked by Gemini safety filter (${finishReason})`);
+            }
+            if (finishReason === "MAX_TOKENS") {
+                throw new Error("The reply was cut off. Try again or shorten your idea.");
+            }
+            throw new Error("Received an empty response from the AI model.");
+        }
+        return rawText;
+    }
+
+    async function callOpenAICompat({ baseUrl, apiKey, model, systemPrompt, userPrompt, fieldNames, schemaName, providerLabel }) {
+        const properties = {};
+        fieldNames.forEach((name) => {
+            properties[name] = { type: "string" };
+        });
+
+        const payload = {
+            model: model,
+            stream: false,
+            messages: [
+                { role: "system", content: systemPrompt },
+                { role: "user", content: userPrompt }
+            ],
+            response_format: {
+                type: "json_schema",
+                json_schema: {
+                    name: schemaName || "prompt_anatomy",
+                    strict: true,
+                    schema: {
+                        type: "object",
+                        properties: properties,
+                        required: fieldNames,
+                        additionalProperties: false
+                    }
+                }
+            }
+        };
+
+        const result = await postOpenAICompat({ baseUrl, apiKey, payload, providerLabel });
+
+        const content = result?.choices?.[0]?.message?.content;
+        if (typeof content !== "string" || !content.trim()) {
+            throw new Error("Received an empty response from the AI model.");
+        }
+        return content;
+    }
+
+    function resolveRequestSettings(themePrefix) {
+        const { provider, apiKey, model, baseUrl } = PA._.getActiveSettings();
+
+        if (provider === "custom") {
+            const validBaseUrl = PA._.validateCustomBaseUrl(baseUrl);
+            if (!validBaseUrl) {
+                PA.showStatus("Base URL must start with http:// or https:// (for example http://localhost:20128/v1)", "error", themePrefix);
+                return null;
+            }
+            if (!model) {
+                PA.showStatus("Please enter a model name in API settings or config.js.", "error", themePrefix);
+                return null;
+            }
+            return { provider: "custom", apiKey, model, baseUrl: validBaseUrl, providerLabel: PA._.PROVIDER_META.custom.hint };
+        }
+
+        if (!apiKey) {
+            PA.showStatus("Add your API key in API settings or config.js", "error", themePrefix);
+            return null;
+        }
+
+        if (provider === "openrouter") {
+            if (!model) {
+                PA.showStatus("Please enter an OpenRouter model name in API settings or config.js.", "error", themePrefix);
+                return null;
+            }
+            return { provider: "openrouter", apiKey, model, baseUrl: "https://openrouter.ai/api/v1", providerLabel: PA._.PROVIDER_META.openrouter.hint };
+        }
+
+        return {
+            provider: "gemini",
+            apiKey,
+            model: model || PA._.DEFAULT_CONFIG.geminiModel,
+            baseUrl: null,
+            providerLabel: PA._.PROVIDER_META.gemini.hint
+        };
+    }
+
+    async function testConnection(themePrefix = 'claude') {
+        const req = resolveRequestSettings(themePrefix);
+        if (!req) return false;
+
+        try {
+            if (req.provider === "gemini") {
+                await postGemini({
+                    apiKey: req.apiKey,
+                    model: req.model,
+                    payload: {
+                        contents: [{ parts: [{ text: "ping" }] }],
+                        generationConfig: { maxOutputTokens: 1 }
+                    },
+                    maxRetries: 0
+                });
+            } else {
+                await postOpenAICompat({
+                    baseUrl: req.baseUrl,
+                    apiKey: req.apiKey,
+                    payload: {
+                        model: req.model,
+                        stream: false,
+                        messages: [{ role: "user", content: "ping" }],
+                        max_tokens: 1
+                    },
+                    providerLabel: req.providerLabel,
+                    maxRetries: 0
+                });
+            }
+            PA.showStatus(`Connected to ${req.providerLabel} (${req.model})`, "success", themePrefix);
+            return true;
+        } catch (err) {
+            PA.showStatus(err && err.message ? err.message : "Connection test failed.", "error", themePrefix);
+            return false;
+        }
+    }
+
+    async function generateStructuredPrompt({ systemPrompt, userPrompt, fieldNames, schemaName, themePrefix }) {
+        const req = resolveRequestSettings(themePrefix);
+        if (!req) return null;
+
+        const rawText = req.provider === "gemini"
+            ? await callGemini({ apiKey: req.apiKey, model: req.model, systemPrompt, userPrompt, fieldNames })
+            : await callOpenAICompat({ baseUrl: req.baseUrl, apiKey: req.apiKey, model: req.model, systemPrompt, userPrompt, fieldNames, schemaName, providerLabel: req.providerLabel });
+
+        return PA._.validateStructuredResponse(rawText, fieldNames);
+    }
+
+    PA.testConnection = testConnection;
+    PA.generateStructuredPrompt = generateStructuredPrompt;
+})();

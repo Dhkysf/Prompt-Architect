@@ -10,13 +10,13 @@ const { spawn } = require("child_process");
 const expected = {
     "/config.js": 404, "/CONFIG.JS": 404, "/config.js.": 404, "/config.js%20": 404,
     "/config.js::$DATA": 404, "/CONFIG~1.JS": 404, "/js/../config.js": 404,
-    "/../README.md": 403, "/.git/config": 404, "/js/common.js": 200
+    "/../README.md": 403, "/.git/config": 404, "/index.html": 200
 };
 
 // Temp copy of what serve.js needs, so a real config.js is never created, read or deleted.
 const repo = path.resolve(__dirname, "..", "..");
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "pa-serve-"));
-for (const f of ["tools/serve.js", "js/common.js"]) {
+for (const f of ["tools/serve.js", "index.html"]) {
     fs.mkdirSync(path.join(tmp, path.dirname(f)), { recursive: true });
     fs.copyFileSync(path.join(repo, f), path.join(tmp, f));
 }
