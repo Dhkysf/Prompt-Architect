@@ -11,7 +11,7 @@ There are two pages with the same engine and a different prompt anatomy:
 - `claude_master_prompt_architect.html`: Claude anatomy with 6 parts: Role, Task, Context, Reasoning, Stop Conditions, Output. Output format: Clean or XML.
 - `gemini_master_prompt_architect.html`: Gemini anatomy: Role, Constraints, Output, Context, Task, Final. Output format: Markdown or XML.
 
-Providers: Gemini API (default model `gemini-3-flash-preview`) and OpenRouter. You can set the key and model in `config.js` or in the "API settings" panel on the page.
+Providers: Gemini API (default model `gemini-3-flash-preview`), OpenRouter, and OpenAI-compatible (`custom`, for example 9router at `http://localhost:20128/v1`). You can set the key and model in `config.js` or in the "API settings" panel on the page.
 
 Owner: a beginner on Windows who uses the app personally. The repo is **public** on GitHub.
 
@@ -63,7 +63,7 @@ The app must work when the owner double-clicks the HTML file (`file://`):
 ## 3. Secrets (public repo)
 
 - Never ask the owner for an API key. Never print, log or echo one. Never put one in the URL, DOM text, error messages, commit messages or test files.
-- Gemini sends the key in the `x-goog-api-key` header. OpenRouter uses `Authorization: Bearer`. Never use `?key=` in a URL.
+- Gemini sends the key in the `x-goog-api-key` header. OpenRouter and the custom provider use `Authorization: Bearer`, and the custom provider sends no `Authorization` header when the key is empty. Never use `?key=` in a URL.
 - Never open, edit or `git add` `config.js`. Never use `git add -f`.
 - Committed files contain placeholders only (for example `AIza...your-key...`). No local paths (`C:\`, `E:\`), emails or personal data.
 - If you find a real key in tracked files or in git history: **stop**, do not commit or push, and tell the owner to revoke the key in Google AI Studio / OpenRouter. Deleting the commit is not enough.

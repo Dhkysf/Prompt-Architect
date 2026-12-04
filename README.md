@@ -19,6 +19,19 @@ A static, zero-build web app that turns a rough prompt idea into a structured Ma
 3. Open `config.js` in a text editor and paste your API key (for example, `geminiApiKey: "AIza...your-key..."`), then save.
 4. Double-click `claude_master_prompt_architect.html` or `gemini_master_prompt_architect.html` to open it in your browser.
 
+## `config.js` fields
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `provider` | `"gemini"` | Provider to use: `"gemini"`, `"openrouter"`, or `"custom"` |
+| `geminiApiKey` | `""` | Your Gemini API key (e.g. `AIza...your-key...`) |
+| `geminiModel` | `"gemini-3-flash-preview"` | Gemini model name |
+| `openrouterApiKey` | `""` | Your OpenRouter API key (e.g. `sk-or-v1-...your-key...`) |
+| `openrouterModel` | `""` | OpenRouter model that supports structured JSON output |
+| `customBaseUrl` | `"http://localhost:20128/v1"` | OpenAI-compatible base URL ending in `/v1` |
+| `customApiKey` | `""` | API key for the custom gateway (optional for local gateways) |
+| `customModel` | `""` | Model name for the custom gateway |
+
 ## Getting an API key
 
 - **Google AI Studio (Gemini)**: A free tier is available for `gemini-3-flash-preview` with rate limits. Note that on the free tier, prompts may be used by Google to improve its products.
@@ -30,7 +43,7 @@ You can skip `config.js` and enter your key directly in the collapsible **API se
 
 - Choose **Gemini**, **OpenRouter**, or **OpenAI-compatible (custom)**, paste your API key (optional for local gateways), and set the model name.
 - Check **Remember on this browser** to save settings in `localStorage` (when unchecked, the key stays in memory only for the current tab).
-- Click **Forget key** to clear any saved key from `localStorage`.
+- Click **Forget key** to clear all saved settings from this browser (provider, models, base URL, keys), clear the keys typed in this tab, and untick **Remember on this browser**. A key in `config.js` still works after that.
 - Priority order: **UI input > `localStorage` > `config.js`**.
 
 ## Using 9router (local)
@@ -65,6 +78,13 @@ Note: This works when the HTML file is opened from your own PC. A hosted page (s
 │  ├─ common.js
 │  ├─ claude.js
 │  └─ gemini.js
+├─ tests/
+│  ├─ copy_test.js
+│  ├─ fetch_test.js
+│  ├─ harness.js
+│  ├─ parse_test.js
+│  ├─ run_all.js
+│  └─ settings_test.js
 ├─ vendor/
 │  ├─ tailwindcss-play-3.4.17.js
 │  ├─ lucide-1.79.0.min.js
@@ -72,5 +92,14 @@ Note: This works when the HTML file is opened from your own PC. A hosted page (s
 ├─ config.example.js
 ├─ .gitattributes
 ├─ .gitignore
+├─ AGENTS.md
 └─ README.md
 ```
+
+## Run the tests
+
+```powershell
+node tests/run_all.js
+```
+
+Expected result: `4 files, 0 failed`.
