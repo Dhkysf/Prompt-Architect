@@ -83,7 +83,9 @@ Note: This works when the HTML file is opened from your own PC. A hosted page (s
 │  ├─ fetch_test.js
 │  ├─ harness.js
 │  ├─ parse_test.js
+│  ├─ repo_check_test.js
 │  ├─ run_all.js
+│  ├─ serve.js
 │  └─ settings_test.js
 ├─ vendor/
 │  ├─ tailwindcss-play-3.4.17.js
@@ -102,4 +104,6 @@ Note: This works when the HTML file is opened from your own PC. A hosted page (s
 node tests/run_all.js
 ```
 
-Expected result: `4 files, 0 failed`.
+Expected result: `5 files, 0 failed`.
+
+For browser testing over http (when `file://` is blocked), run `node tests/serve.js` and open `http://127.0.0.1:8765/claude_master_prompt_architect.html`. It never serves `config.js`. In Antigravity, allow `127.0.0.1:8765` under Settings → Browser → Browser Actuation Rules → Execute URLs.
