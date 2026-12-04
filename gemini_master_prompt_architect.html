@@ -30,7 +30,9 @@
                             text: '#e3e3e3',
                             muted: '#9aa0a6',
                             blue: '#4285f4',
+                            blueText: '#669df6',
                             purple: '#9b72cb',
+                            purpleText: '#a982d6',
                             pink: '#d96570',
                             green: '#34a853',
                             yellow: '#fbbc04',
@@ -67,7 +69,7 @@
             -webkit-text-fill-color: transparent;
         }
         .gemini-gradient-btn {
-            background: linear-gradient(135deg, #4285f4 0%, #7b61ff 50%, #d96570 100%);
+            background: linear-gradient(135deg, #2a68dc 0%, #694df2 50%, #b84652 100%);
         }
         .gemini-gradient-btn:hover {
             filter: brightness(1.08);
@@ -291,7 +293,7 @@
                             <div class="w-1 rounded-full bg-gemini-purple shrink-0"></div>
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-center justify-between gap-2 mb-1.5">
-                                    <label for="field-constraints" class="text-xs font-semibold uppercase tracking-wider text-gemini-purple">
+                                    <label for="field-constraints" class="text-xs font-semibold uppercase tracking-wider text-gemini-purpleText">
                                         Constraints <span class="font-mono text-[11px] opacity-75 lowercase ml-1">&lt;constraints&gt;</span>
                                     </label>
                                     <span class="text-[11px] text-gemini-muted">Do's & don'ts, tone, how to handle gaps.</span>
@@ -447,7 +449,7 @@
                         <button 
                             id="copyBtn"
                             onclick="copyMasterPrompt()" 
-                            class="px-3 py-1.5 rounded-lg bg-gemini-blue/15 hover:bg-gemini-blue/25 border border-gemini-blue/40 text-gemini-blue text-xs font-medium transition flex items-center gap-1.5 cursor-pointer"
+                            class="px-3 py-1.5 rounded-lg bg-gemini-blue/15 hover:bg-gemini-blue/25 border border-gemini-blue/40 text-gemini-blueText text-xs font-medium transition flex items-center gap-1.5 cursor-pointer"
                         >
                             <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                             <span id="copyBtnText">Copy Master Prompt</span>
@@ -476,7 +478,7 @@
                 <div class="bg-gemini-surface/50 border border-gemini-border/70 rounded-xl p-4 text-xs text-gemini-muted leading-relaxed flex items-start gap-3">
                     <i data-lucide="layers" class="w-4 h-4 text-gemini-purple shrink-0 mt-0.5"></i>
                     <p>
-                        <strong class="text-gemini-text font-medium">API / AI Studio Tip:</strong> When using the Gemini API, you can place <code class="text-gemini-blue">&lt;role&gt;</code>, <code class="text-gemini-purple">&lt;constraints&gt;</code>, and <code class="text-gemini-pink">&lt;output_format&gt;</code> into <code class="text-gemini-text">systemInstruction</code>, and pass <code class="text-gemini-green">&lt;context&gt;</code> + <code class="text-gemini-yellow">&lt;task&gt;</code> + <code class="text-gemini-cyan">&lt;final_instruction&gt;</code> as the user message.
+                        <strong class="text-gemini-text font-medium">API / AI Studio Tip:</strong> When using the Gemini API, you can place <code class="text-gemini-blue">&lt;role&gt;</code>, <code class="text-gemini-purpleText">&lt;constraints&gt;</code>, and <code class="text-gemini-pink">&lt;output_format&gt;</code> into <code class="text-gemini-text">systemInstruction</code>, and pass <code class="text-gemini-green">&lt;context&gt;</code> + <code class="text-gemini-yellow">&lt;task&gt;</code> + <code class="text-gemini-cyan">&lt;final_instruction&gt;</code> as the user message.
                     </p>
                 </div>
             </div>

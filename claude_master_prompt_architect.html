@@ -30,12 +30,17 @@
                             text: '#eceae4',
                             muted: '#a39f93',
                             accent: '#d97757',
+                            accentText: '#e59073',
                             role: '#3b82f6',      // Blue
+                            roleText: '#60a5fa',
                             task: '#d97757',      // Terracotta Orange
                             context: '#14b8a6',   // Teal
                             reasoning: '#ea580c', // Deep Orange
+                            reasoningText: '#f97316',
                             stop: '#db2777',      // Magenta/Pink
+                            stopText: '#f472b6',
                             output: '#9333ea',    // Purple
+                            outputText: '#c084fc',
                         }
                     }
                 }
@@ -114,7 +119,7 @@
                 </div>
             </div>
             <div class="flex items-center gap-2">
-                <button onclick="loadExampleData()" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-claude-surface hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition flex items-center gap-1.5" title="Load the exact SaaS Go-To-Market example from the blueprint">
+                <button onclick="loadExampleData()" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-claude-surface hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition flex items-center gap-1.5 cursor-pointer" title="Load the exact SaaS Go-To-Market example from the blueprint">
                     <i data-lucide="sparkles" class="w-3.5 h-3.5 text-claude-accent"></i>
                     <span class="hidden sm:inline">Load Blueprint Example</span>
                     <span class="sm:hidden">Example</span>
@@ -194,13 +199,13 @@
                 <div class="mt-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="text-xs text-claude-muted mr-1">Try:</span>
-                        <button onclick="setQuickIdea('Build a full-stack SaaS MVP architecture using Next.js and Supabase in 4 weeks')" class="text-xs px-2.5 py-1.5 rounded-lg bg-claude-bg hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition text-left">
+                        <button onclick="setQuickIdea('Build a full-stack SaaS MVP architecture using Next.js and Supabase in 4 weeks')" class="text-xs px-2.5 py-1.5 rounded-lg bg-claude-bg hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition text-left cursor-pointer">
                             SaaS MVP Architecture
                         </button>
-                        <button onclick="setQuickIdea('Write a cold outreach email sequence for B2B enterprise HR directors')" class="text-xs px-2.5 py-1.5 rounded-lg bg-claude-bg hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition text-left">
+                        <button onclick="setQuickIdea('Write a cold outreach email sequence for B2B enterprise HR directors')" class="text-xs px-2.5 py-1.5 rounded-lg bg-claude-bg hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition text-left cursor-pointer">
                             B2B Cold Outreach
                         </button>
-                        <button onclick="setQuickIdea('Design a 30-day beginner hypertrophy workout and high-protein meal plan')" class="text-xs px-2.5 py-1.5 rounded-lg bg-claude-bg hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition text-left">
+                        <button onclick="setQuickIdea('Design a 30-day beginner hypertrophy workout and high-protein meal plan')" class="text-xs px-2.5 py-1.5 rounded-lg bg-claude-bg hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition text-left cursor-pointer">
                             Fitness & Meal Plan
                         </button>
                     </div>
@@ -208,7 +213,7 @@
                     <button 
                         id="generateBtn" 
                         onclick="architectPrompt()" 
-                        class="px-6 py-3 rounded-xl bg-claude-accent hover:bg-[#e38262] active:scale-[0.99] text-white font-medium text-sm sm:text-base shadow-lg shadow-claude-accent/20 transition flex items-center justify-center gap-2 shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                        class="px-6 py-3 rounded-xl bg-[#b05336] hover:bg-[#b85c3e] active:scale-[0.99] text-white font-medium text-sm sm:text-base shadow-lg shadow-claude-accent/20 transition flex items-center justify-center gap-2 shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         <i data-lucide="wand-2" class="w-4 h-4"></i>
                         <span id="generateBtnText">Architect Master Prompt</span>
@@ -223,7 +228,7 @@
                 <i id="statusIcon" data-lucide="info" class="w-4 h-4 shrink-0"></i>
                 <span id="statusMessage"></span>
             </div>
-            <button type="button" aria-label="Dismiss status message" onclick="hideStatus()" class="text-current opacity-70 hover:opacity-100">
+            <button type="button" aria-label="Dismiss status message" onclick="hideStatus()" class="text-current opacity-70 hover:opacity-100 cursor-pointer">
                 <i data-lucide="x" class="w-4 h-4"></i>
             </button>
         </div>
@@ -238,7 +243,7 @@
                         <span>Prompt Anatomy</span>
                         <span class="text-xs font-sans font-normal px-2 py-0.5 rounded-full bg-claude-surface border border-claude-border text-claude-muted">Editable</span>
                     </h2>
-                    <button onclick="clearAllFields()" class="text-xs text-claude-muted hover:text-claude-text transition flex items-center gap-1">
+                    <button onclick="clearAllFields()" class="text-xs text-claude-muted hover:text-claude-text transition flex items-center gap-1 cursor-pointer">
                         <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
                         Clear
                     </button>
@@ -250,7 +255,7 @@
                         <div class="w-1 rounded-full bg-claude-role shrink-0"></div>
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center justify-between gap-2 mb-2">
-                                <label for="field-role" class="text-xs font-semibold uppercase tracking-wider text-claude-role flex items-center gap-1.5">
+                                <label for="field-role" class="text-xs font-semibold uppercase tracking-wider text-claude-roleText flex items-center gap-1.5">
                                     1. Role
                                 </label>
                                 <span class="text-[11px] text-claude-muted hidden sm:inline">Persona, expertise & guiding priority</span>
@@ -316,7 +321,7 @@
                         <div class="w-1 rounded-full bg-claude-reasoning shrink-0"></div>
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center justify-between gap-2 mb-2">
-                                <label for="field-reasoning" class="text-xs font-semibold uppercase tracking-wider text-claude-reasoning flex items-center gap-1.5">
+                                <label for="field-reasoning" class="text-xs font-semibold uppercase tracking-wider text-claude-reasoningText flex items-center gap-1.5">
                                     4. Reasoning
                                 </label>
                                 <span class="text-[11px] text-claude-muted hidden sm:inline">Strategic approach & thinking standard</span>
@@ -338,7 +343,7 @@
                         <div class="w-1 rounded-full bg-claude-stop shrink-0"></div>
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center justify-between gap-2 mb-2">
-                                <label for="field-stop" class="text-xs font-semibold uppercase tracking-wider text-claude-stop flex items-center gap-1.5">
+                                <label for="field-stop" class="text-xs font-semibold uppercase tracking-wider text-claude-stopText flex items-center gap-1.5">
                                     5. Stop Conditions
                                 </label>
                                 <span class="text-[11px] text-claude-muted hidden sm:inline">Strict completion criteria & guardrails</span>
@@ -360,7 +365,7 @@
                         <div class="w-1 rounded-full bg-claude-output shrink-0"></div>
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center justify-between gap-2 mb-2">
-                                <label for="field-output" class="text-xs font-semibold uppercase tracking-wider text-claude-output flex items-center gap-1.5">
+                                <label for="field-output" class="text-xs font-semibold uppercase tracking-wider text-claude-outputText flex items-center gap-1.5">
                                     6. Output
                                 </label>
                                 <span class="text-[11px] text-claude-muted hidden sm:inline">Exact structural schema & formatting</span>
@@ -403,7 +408,7 @@
                         <button 
                             id="copyBtn"
                             onclick="copyMasterPrompt()" 
-                            class="px-3 py-1.5 rounded-lg bg-claude-accent/15 hover:bg-claude-accent/25 border border-claude-accent/40 text-claude-accent text-xs font-medium transition flex items-center gap-1.5 cursor-pointer"
+                            class="px-3 py-1.5 rounded-lg bg-claude-accent/15 hover:bg-claude-accent/25 border border-claude-accent/40 text-claude-accentText text-xs font-medium transition flex items-center gap-1.5 cursor-pointer"
                         >
                             <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                             <span id="copyBtnText">Copy Master Prompt</span>
