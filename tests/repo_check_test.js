@@ -88,4 +88,16 @@ const ignoreProblems = ["config.js", ".codegraph/"].filter(line => !gitignoreLin
     .map(line => `missing ${line}`);
 report(".gitignore has config.js and .codegraph/", ignoreProblems);
 
+// 5. No innerHTML / outerHTML / insertAdjacentHTML in js/
+const htmlAssignRe = /\b(?:innerHTML|outerHTML|insertAdjacentHTML)\b/;
+const jsFiles = files.filter(f => rel(f).startsWith("js/") && f.endsWith(".js"));
+const innerHtmlProblems = [];
+for (const file of jsFiles) {
+    const lines = fs.readFileSync(file, "utf8").split("\n");
+    for (let i = 0; i < lines.length; i++) {
+        if (htmlAssignRe.test(lines[i])) innerHtmlProblems.push(`${rel(file)}:${i + 1}`);
+    }
+}
+report("no innerHTML in js/", innerHtmlProblems);
+
 process.exit(failed ? 1 : 0);
