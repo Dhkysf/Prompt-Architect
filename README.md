@@ -141,7 +141,9 @@ Then open `http://localhost:8765/index.html` in your browser.
 │  │  └─ default.json
 │  ├─ icons/
 │  ├─ src/
-│  │  └─ main.rs
+│  │  ├─ http.rs
+│  │  ├─ main.rs
+│  │  └─ secrets.rs
 │  ├─ app-icon.svg
 │  ├─ build.rs
 │  ├─ Cargo.toml
@@ -186,6 +188,10 @@ Expected result: `9 files, 0 failed`.
    ```
 
    Expected result: the installer `.exe` is written to `src-tauri\target\release\bundle\nsis\`. `config.js` is never bundled into the desktop app, so enter your API keys in **API settings**.
+
+- **9router without `serve.js`:** In the desktop app, AI requests are sent from Rust (`reqwest`) with no browser `Origin` header, so 9router works out of the box without running `node tools/serve.js`. (The plain web version opened by double-clicking `file://` still needs `node tools/serve.js` for 9router.)
+- **Windows Credential Manager:** Ticking **Remember** in the desktop app stores API keys in **Windows Credential Manager** (entries named `com.promptarchitect.desktop`) instead of `localStorage`. Any key previously saved in `localStorage` is migrated to Credential Manager on startup and removed from `localStorage`.
+- **Removing saved keys:** Click **Forget key** in the app, or open **Credential Manager → Windows Credentials → Generic Credentials** in Windows and delete the entries for `com.promptarchitect.desktop`.
 
 For browser testing over http (when `file://` is blocked), run `node tools/serve.js` and open `http://127.0.0.1:8765/claude.html`. It never serves `config.js`. In Antigravity, allow `127.0.0.1:8765` under Settings → Browser → Browser Actuation Rules → Execute URLs.
 

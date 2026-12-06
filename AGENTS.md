@@ -69,7 +69,9 @@ Owner: a beginner on Windows who uses the app personally. The repo is **public**
 │  │  └─ default.json
 │  ├─ icons/
 │  ├─ src/
-│  │  └─ main.rs
+│  │  ├─ http.rs
+│  │  ├─ main.rs
+│  │  └─ secrets.rs
 │  ├─ app-icon.svg
 │  ├─ build.rs
 │  ├─ Cargo.toml
@@ -101,6 +103,14 @@ The app must work when the owner double-clicks the HTML file (`file://`):
 - Keep the UI language English. Keep each page's colors and layout.
 - No third-party scripts from CDNs. Vendored scripts live in `vendor/`, are never edited, and are upgraded only via the steps in `vendor/README.md`.
 - No inline CSS/JS in HTML; theme colors live in `js/themes/`.
+- No inline `on*=` event handlers in HTML; use `data-action` attributes with delegated listeners in `js/core/page.js` (enforced by `tests/unit/repo_check_test.js`).
+
+### Desktop app (Tauri v2)
+
+- **Request path:** When `window.__TAURI__` exists, `js/core/net.js` routes requests through the Rust `http_request` command (`reqwest` + `rustls` with `ring`, no OpenSSL, no `tauri-plugin-http`), which sends no `Origin` header so 9router works without `tools/serve.js`.
+- **URL & HTTP policy (`src-tauri/src/http.rs`):** `https://` to any host; `http://` only when the host is literally `localhost`, `127.0.0.1`, or `[::1]` (rejects `file:`, other `http://` hosts, subdomains, and `@` userinfo tricks). `GET`/`POST` only, redirects disabled (`Policy::none()`), timeout clamped to 1–120 s, response capped at 8 MB, typed errors (`network` | `timeout` | `blocked` | `too_large`) with no secrets/headers/bodies in errors or logs.
+- **Secret storage (`src-tauri/src/secrets.rs`):** Desktop API keys are stored in Windows Credential Manager (`keyring` crate, service `com.promptarchitect.desktop`) via `secrets_load`, `secret_set`, and `secret_delete` (id `^[a-z0-9_-]{1,32}$`, key `<= 512` bytes), registered explicitly in `src-tauri/build.rs` (`AppManifest`) and allowed in `src-tauri/capabilities/default.json`. `js/core/settings.js` never writes keys to `localStorage` in desktop mode and migrates any legacy `localStorage` keys on startup.
+- **CSP rationale (`src-tauri/tauri.conf.json`):** `script-src-attr 'unsafe-inline'` is removed (no inline handlers) and `connect-src` is tightened to `'self' ipc: http://ipc.localhost` (requests go through Rust). `dangerousDisableAssetCspModification: ["style-src"]` is kept because Tauri injecting hashes into `style-src` disables `'unsafe-inline'`, which breaks Tailwind Play's runtime `<style>` injection.
 
 ## 3. Secrets (public repo)
 
