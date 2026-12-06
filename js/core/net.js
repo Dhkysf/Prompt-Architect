@@ -86,18 +86,85 @@
         return `${PA._.getHostFromUrl(url)} did not return JSON (got ${contentType}). Check the Base URL. It usually ends with /v1.`;
     }
 
+    function getTauriInvoke() {
+        const tauri = typeof window !== "undefined" ? window.__TAURI__ : null;
+        return (tauri && tauri.core && typeof tauri.core.invoke === "function")
+            ? tauri.core.invoke.bind(tauri.core)
+            : null;
+    }
+
+    function toPlainHeaders(headers) {
+        const out = {};
+        if (!headers) return out;
+        for (const [k, v] of Object.entries(headers)) {
+            if (typeof v === "string") out[k] = v;
+        }
+        return out;
+    }
+
+    async function invokeDesktopHttp(invoke, url, options, secrets) {
+        let res;
+        try {
+            res = await invoke("http_request", {
+                url,
+                method: (options && options.method) || "GET",
+                headers: toPlainHeaders(options && options.headers),
+                body: (options && typeof options.body === "string") ? options.body : null,
+                timeout_ms: REQUEST_TIMEOUT_MS
+            });
+        } catch (err) {
+            if (err && err.kind === "network") {
+                throw new TypeError(sanitizeErrorMessage(err.message, secrets) || "Network request failed.");
+            }
+            if (err && err.kind === "timeout") {
+                throw Object.assign(new Error("Request timed out"), { name: "AbortError" });
+            }
+            const rawMsg = (err && err.message) ? err.message : String(err || "Request failed");
+            const cleanMsg = sanitizeErrorMessage(rawMsg, secrets) || "Request failed";
+            throw Object.assign(new Error(cleanMsg), { retryable: false });
+        }
+
+        const status = Number(res && res.status) || 0;
+        const normalizedHeaders = {};
+        if (res && res.headers && typeof res.headers === "object") {
+            for (const [k, v] of Object.entries(res.headers)) {
+                normalizedHeaders[String(k).toLowerCase()] = String(v);
+            }
+        }
+        const bodyText = (res && typeof res.body === "string") ? res.body : "";
+        return {
+            ok: status >= 200 && status < 300,
+            status,
+            headers: {
+                get(name) {
+                    const key = String(name || "").toLowerCase();
+                    return Object.prototype.hasOwnProperty.call(normalizedHeaders, key) ? normalizedHeaders[key] : null;
+                }
+            },
+            async text() {
+                return bodyText;
+            },
+            async json() {
+                return JSON.parse(bodyText);
+            }
+        };
+    }
+
     async function fetchWithRetry(url, options, providerLabel = "the provider", maxRetries = 3, baseDelay = 1000) {
         const secrets = extractSecrets(options);
+        const tauriInvoke = getTauriInvoke();
         let serverRetries = 0;
         let rateLimitRetries = 0;
         const maxRateLimitRetries = maxRetries > 0 ? 1 : 0;
 
         while (true) {
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+            const controller = tauriInvoke ? null : new AbortController();
+            const timeoutId = tauriInvoke ? null : setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
             let retryDelayMs = null;
             try {
-                const response = await fetch(url, Object.assign({}, options, { signal: controller.signal }));
+                const response = tauriInvoke
+                    ? await invokeDesktopHttp(tauriInvoke, url, options, secrets)
+                    : await fetch(url, Object.assign({}, options, { signal: controller.signal }));
                 if (!response.ok) {
                     let errorData = null;
                     let isJson = true;
@@ -160,7 +227,7 @@
                 retryDelayMs = baseDelay * Math.pow(2, serverRetries);
                 serverRetries += 1;
             } finally {
-                clearTimeout(timeoutId);
+                if (timeoutId !== null) clearTimeout(timeoutId);
             }
 
             if (retryDelayMs !== null) {
