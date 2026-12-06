@@ -225,6 +225,36 @@
             }
         });
 
+        const clickActions = {
+            'load-example': () => loadExampleData(),
+            'quick-idea': (el) => setQuickIdea(el.getAttribute('data-idea') || ''),
+            'architect': () => architectPrompt(),
+            'hide-status': () => PA.hideStatus(),
+            'clear-all': () => clearAllFields(),
+            'set-format': (el) => setFormatMode(el.getAttribute('data-format') || ''),
+            'copy-prompt': () => copyMasterPrompt(),
+            'download-prompt': () => downloadMasterPrompt()
+        };
+
+        if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+            document.addEventListener('click', (e) => {
+                const el = e && e.target && typeof e.target.closest === 'function'
+                    ? e.target.closest('[data-action]')
+                    : null;
+                if (!el) return;
+                const action = el.getAttribute('data-action');
+                if (Object.prototype.hasOwnProperty.call(clickActions, action)) {
+                    clickActions[action](el);
+                }
+            });
+            document.addEventListener('input', (e) => {
+                if (e && e.target && typeof e.target.getAttribute === 'function'
+                    && e.target.getAttribute('data-action') === 'update-prompt') {
+                    updateCombinedPrompt();
+                }
+            });
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
             PA.initApiSettings(cfg.theme);
             loadExampleData(false);

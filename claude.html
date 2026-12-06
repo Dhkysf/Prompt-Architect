@@ -45,7 +45,7 @@
                     <a href="gemini.html" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-claude-surface hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition whitespace-nowrap">Gemini</a>
                     <a href="gpt.html" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-claude-surface hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition whitespace-nowrap">GPT-5.1</a>
                 </nav>
-                <button onclick="loadExampleData()" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-claude-surface hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition flex items-center gap-1.5 cursor-pointer" title="Load the exact SaaS Go-To-Market example from the blueprint">
+                <button data-action="load-example" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-claude-surface hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition flex items-center gap-1.5 cursor-pointer" title="Load the exact SaaS Go-To-Market example from the blueprint">
                     <i data-lucide="sparkles" class="w-3.5 h-3.5 text-claude-accent"></i>
                     <span class="hidden sm:inline">Load Blueprint Example</span>
                     <span class="sm:hidden">Example</span>
@@ -175,20 +175,20 @@
                 <div class="mt-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="text-xs text-claude-muted mr-1">Try:</span>
-                        <button onclick="setQuickIdea('Build a full-stack SaaS MVP architecture using Next.js and Supabase in 4 weeks')" class="text-xs px-2.5 py-1.5 rounded-lg bg-claude-bg hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition text-left cursor-pointer">
+                        <button data-action="quick-idea" data-idea="Build a full-stack SaaS MVP architecture using Next.js and Supabase in 4 weeks" class="text-xs px-2.5 py-1.5 rounded-lg bg-claude-bg hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition text-left cursor-pointer">
                             SaaS MVP Architecture
                         </button>
-                        <button onclick="setQuickIdea('Write a cold outreach email sequence for B2B enterprise HR directors')" class="text-xs px-2.5 py-1.5 rounded-lg bg-claude-bg hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition text-left cursor-pointer">
+                        <button data-action="quick-idea" data-idea="Write a cold outreach email sequence for B2B enterprise HR directors" class="text-xs px-2.5 py-1.5 rounded-lg bg-claude-bg hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition text-left cursor-pointer">
                             B2B Cold Outreach
                         </button>
-                        <button onclick="setQuickIdea('Design a 30-day beginner hypertrophy workout and high-protein meal plan')" class="text-xs px-2.5 py-1.5 rounded-lg bg-claude-bg hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition text-left cursor-pointer">
+                        <button data-action="quick-idea" data-idea="Design a 30-day beginner hypertrophy workout and high-protein meal plan" class="text-xs px-2.5 py-1.5 rounded-lg bg-claude-bg hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition text-left cursor-pointer">
                             Fitness & Meal Plan
                         </button>
                     </div>
 
                     <button 
                         id="generateBtn" 
-                        onclick="architectPrompt()" 
+                        data-action="architect" 
                         class="px-6 py-3 rounded-xl bg-[#b05336] hover:bg-[#b85c3e] active:scale-[0.99] text-white font-medium text-sm sm:text-base shadow-lg shadow-claude-accent/20 transition flex items-center justify-center gap-2 shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         <i data-lucide="wand-2" class="w-4 h-4"></i>
@@ -204,7 +204,7 @@
                 <i id="statusIcon" data-lucide="info" class="w-4 h-4 shrink-0"></i>
                 <span id="statusMessage"></span>
             </div>
-            <button type="button" aria-label="Dismiss status message" onclick="hideStatus()" class="text-current opacity-70 hover:opacity-100 cursor-pointer">
+            <button type="button" aria-label="Dismiss status message" data-action="hide-status" class="text-current opacity-70 hover:opacity-100 cursor-pointer">
                 <i data-lucide="x" class="w-4 h-4"></i>
             </button>
         </div>
@@ -219,7 +219,7 @@
                         <span>Prompt Anatomy</span>
                         <span class="text-xs font-sans font-normal px-2 py-0.5 rounded-full bg-claude-surface border border-claude-border text-claude-muted">Editable</span>
                     </h2>
-                    <button onclick="clearAllFields()" class="text-xs text-claude-muted hover:text-claude-text transition flex items-center gap-1 cursor-pointer">
+                    <button data-action="clear-all" class="text-xs text-claude-muted hover:text-claude-text transition flex items-center gap-1 cursor-pointer">
                         <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
                         Clear
                     </button>
@@ -239,7 +239,7 @@
                             <textarea 
                                 id="field-role" 
                                 rows="3" 
-                                oninput="updateCombinedPrompt()"
+                                data-action="update-prompt"
                                 class="w-full bg-transparent text-claude-text text-sm leading-relaxed focus:outline-none resize-y placeholder-claude-muted/40"
                                 placeholder="Act as a senior [expert role] with deep expertise in [domain]. Prioritize [core principle] over [secondary concern]."
                             ></textarea>
@@ -261,7 +261,7 @@
                             <textarea 
                                 id="field-task" 
                                 rows="3" 
-                                oninput="updateCombinedPrompt()"
+                                data-action="update-prompt"
                                 class="w-full bg-transparent text-claude-text text-sm leading-relaxed focus:outline-none resize-y placeholder-claude-muted/40"
                                 placeholder="Build a [concrete deliverable] for [target audience]. Validate [key assumption], end with a [final artifact]."
                             ></textarea>
@@ -283,7 +283,7 @@
                             <textarea 
                                 id="field-context" 
                                 rows="4" 
-                                oninput="updateCombinedPrompt()"
+                                data-action="update-prompt"
                                 class="w-full bg-transparent text-claude-text text-sm leading-relaxed focus:outline-none resize-y placeholder-claude-muted/40"
                                 placeholder="Here's what I know:&#10;-Subject/Product: ...&#10;-Constraints/Team: ...&#10;-Resources: ...&#10;-Key Risks: ..."
                             ></textarea>
@@ -305,7 +305,7 @@
                             <textarea 
                                 id="field-reasoning" 
                                 rows="3" 
-                                oninput="updateCombinedPrompt()"
+                                data-action="update-prompt"
                                 class="w-full bg-transparent text-claude-text text-sm leading-relaxed focus:outline-none resize-y placeholder-claude-muted/40"
                                 placeholder="The goal is a crisp, [quality standard] output. By locking in [key clarity] upfront and defending each step, the output will be truly actionable."
                             ></textarea>
@@ -327,7 +327,7 @@
                             <textarea 
                                 id="field-stop" 
                                 rows="4" 
-                                oninput="updateCombinedPrompt()"
+                                data-action="update-prompt"
                                 class="w-full bg-transparent text-claude-text text-sm leading-relaxed focus:outline-none resize-y placeholder-claude-muted/40"
                                 placeholder="Only stop when:&#10;-Criterion 1...&#10;-Criterion 2...&#10;-Final verification gate..."
                             ></textarea>
@@ -349,7 +349,7 @@
                             <textarea 
                                 id="field-output" 
                                 rows="4" 
-                                oninput="updateCombinedPrompt()"
+                                data-action="update-prompt"
                                 class="w-full bg-transparent text-claude-text text-sm leading-relaxed focus:outline-none resize-y placeholder-claude-muted/40"
                                 placeholder="Present as [format]. For each item include:&#10;-Field 1: ...&#10;-Field 2: ...&#10;-Rationale + Deliverable: ..."
                             ></textarea>
@@ -363,10 +363,10 @@
                 <div class="flex items-center justify-between px-1">
                     <h2 class="font-serif text-lg sm:text-xl text-claude-text">Compiled Master Prompt</h2>
                     <div class="flex items-center gap-1.5 bg-claude-surface border border-claude-border rounded-lg p-1">
-                        <button type="button" id="formatCleanBtn" aria-pressed="true" onclick="setFormatMode('clean')" class="text-xs px-2.5 py-1 rounded-md bg-claude-surfaceHover text-claude-text font-medium transition cursor-pointer">
+                        <button type="button" id="formatCleanBtn" aria-pressed="true" data-action="set-format" data-format="clean" class="text-xs px-2.5 py-1 rounded-md bg-claude-surfaceHover text-claude-text font-medium transition cursor-pointer">
                             Clean Text
                         </button>
-                        <button type="button" id="formatXmlBtn" aria-pressed="false" onclick="setFormatMode('xml')" class="text-xs px-2.5 py-1 rounded-md text-claude-muted hover:text-claude-text transition cursor-pointer">
+                        <button type="button" id="formatXmlBtn" aria-pressed="false" data-action="set-format" data-format="xml" class="text-xs px-2.5 py-1 rounded-md text-claude-muted hover:text-claude-text transition cursor-pointer">
                             XML Tags
                         </button>
                     </div>
@@ -384,7 +384,7 @@
                         <div class="flex items-center gap-2">
                             <button 
                                 id="copyBtn"
-                                onclick="copyMasterPrompt()" 
+                                data-action="copy-prompt" 
                                 class="px-3 py-1.5 rounded-lg bg-claude-accent/15 hover:bg-claude-accent/25 border border-claude-accent/40 text-claude-accentText text-xs font-medium transition flex items-center gap-1.5 cursor-pointer"
                             >
                                 <i data-lucide="copy" class="w-3.5 h-3.5"></i>
@@ -393,7 +393,7 @@
                             <button 
                                 type="button"
                                 id="downloadBtn"
-                                onclick="downloadMasterPrompt()" 
+                                data-action="download-prompt" 
                                 class="px-3 py-1.5 rounded-lg bg-claude-accent/15 hover:bg-claude-accent/25 border border-claude-accent/40 text-claude-accentText text-xs font-medium transition flex items-center gap-1.5 cursor-pointer"
                             >
                                 <i data-lucide="download" class="w-3.5 h-3.5"></i>

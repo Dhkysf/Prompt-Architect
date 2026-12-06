@@ -35,7 +35,7 @@
                     <a href="claude.html" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-gpt-surface hover:bg-gpt-surfaceHover border border-gpt-border text-gpt-muted hover:text-gpt-text transition whitespace-nowrap">Claude</a>
                     <a href="gemini.html" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-gpt-surface hover:bg-gpt-surfaceHover border border-gpt-border text-gpt-muted hover:text-gpt-text transition whitespace-nowrap">Gemini</a>
                 </nav>
-                <button type="button" onclick="loadExampleData()" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-gpt-surface hover:bg-gpt-surfaceHover border border-gpt-border text-gpt-muted hover:text-gpt-text transition flex items-center gap-1.5 cursor-pointer" title="Load the GreenGather Sustainable Event Planner example from the image">
+                <button type="button" data-action="load-example" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-gpt-surface hover:bg-gpt-surfaceHover border border-gpt-border text-gpt-muted hover:text-gpt-text transition flex items-center gap-1.5 cursor-pointer" title="Load the GreenGather Sustainable Event Planner example from the image">
                     <i data-lucide="sparkles" class="w-3.5 h-3.5 text-gpt-accent"></i>
                     <span class="hidden sm:inline">Load Blueprint Example</span>
                     <span class="sm:hidden">Example</span>
@@ -165,13 +165,13 @@
                 <div class="mt-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="text-xs text-gpt-muted mr-1">Try:</span>
-                        <button type="button" onclick="setQuickIdea('Build a Tier-2 SaaS customer support agent that troubleshoots API webhooks and billing issues')" class="text-xs px-2.5 py-1.5 rounded-lg bg-gpt-bg hover:bg-gpt-surfaceHover border border-gpt-border text-gpt-muted hover:text-gpt-text transition text-left cursor-pointer">
+                        <button type="button" data-action="quick-idea" data-idea="Build a Tier-2 SaaS customer support agent that troubleshoots API webhooks and billing issues" class="text-xs px-2.5 py-1.5 rounded-lg bg-gpt-bg hover:bg-gpt-surfaceHover border border-gpt-border text-gpt-muted hover:text-gpt-text transition text-left cursor-pointer">
                             SaaS Support Agent
                         </button>
-                        <button type="button" onclick="setQuickIdea('Create an executive financial research assistant that compares quarterly earnings and SEC filings')" class="text-xs px-2.5 py-1.5 rounded-lg bg-gpt-bg hover:bg-gpt-surfaceHover border border-gpt-border text-gpt-muted hover:text-gpt-text transition text-left cursor-pointer">
+                        <button type="button" data-action="quick-idea" data-idea="Create an executive financial research assistant that compares quarterly earnings and SEC filings" class="text-xs px-2.5 py-1.5 rounded-lg bg-gpt-bg hover:bg-gpt-surfaceHover border border-gpt-border text-gpt-muted hover:text-gpt-text transition text-left cursor-pointer">
                             Financial Research Copilot
                         </button>
-                        <button type="button" onclick="setQuickIdea('Design a personalized language tutor for intermediate Spanish learners practicing business conversation')" class="text-xs px-2.5 py-1.5 rounded-lg bg-gpt-bg hover:bg-gpt-surfaceHover border border-gpt-border text-gpt-muted hover:text-gpt-text transition text-left cursor-pointer">
+                        <button type="button" data-action="quick-idea" data-idea="Design a personalized language tutor for intermediate Spanish learners practicing business conversation" class="text-xs px-2.5 py-1.5 rounded-lg bg-gpt-bg hover:bg-gpt-surfaceHover border border-gpt-border text-gpt-muted hover:text-gpt-text transition text-left cursor-pointer">
                             Business Spanish Tutor
                         </button>
                     </div>
@@ -179,7 +179,7 @@
                     <button
                         type="button"
                         id="generateBtn"
-                        onclick="architectPrompt()"
+                        data-action="architect"
                         class="px-6 py-3 rounded-xl bg-[#0b7a5e] hover:bg-[#096a52] active:scale-[0.99] text-white font-medium text-sm sm:text-base shadow-lg shadow-gpt-accent/20 transition flex items-center justify-center gap-2 shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         <i data-lucide="wand-2" class="w-4 h-4"></i>
@@ -195,7 +195,7 @@
                 <i id="statusIcon" data-lucide="info" class="w-4 h-4 shrink-0"></i>
                 <span id="statusMessage"></span>
             </div>
-            <button type="button" aria-label="Dismiss status message" onclick="hideStatus()" class="text-current opacity-70 hover:opacity-100 cursor-pointer">
+            <button type="button" aria-label="Dismiss status message" data-action="hide-status" class="text-current opacity-70 hover:opacity-100 cursor-pointer">
                 <i data-lucide="x" class="w-4 h-4"></i>
             </button>
         </div>
@@ -210,7 +210,7 @@
                         <span>GPT-5.1 Prompt Anatomy</span>
                         <span class="text-xs font-normal px-2 py-0.5 rounded-full bg-gpt-surface border border-gpt-border text-gpt-muted">8 Layers · Editable</span>
                     </h2>
-                    <button type="button" onclick="clearAllFields()" class="text-xs text-gpt-muted hover:text-gpt-text transition flex items-center gap-1 cursor-pointer">
+                    <button type="button" data-action="clear-all" class="text-xs text-gpt-muted hover:text-gpt-text transition flex items-center gap-1 cursor-pointer">
                         <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
                         Clear
                     </button>
@@ -230,7 +230,7 @@
                             <textarea
                                 id="field-role"
                                 rows="3"
-                                oninput="updateCombinedPrompt()"
+                                data-action="update-prompt"
                                 class="w-full bg-transparent text-gpt-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gpt-muted/40"
                                 placeholder="You are &quot;[Agent Name],&quot; an autonomous agent for [purpose]. You help users [core capabilities] covering [key areas]."
                             ></textarea>
@@ -252,7 +252,7 @@
                             <textarea
                                 id="field-objective"
                                 rows="3"
-                                oninput="updateCombinedPrompt()"
+                                data-action="update-prompt"
                                 class="w-full bg-transparent text-gpt-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gpt-muted/40"
                                 placeholder="Provide concise, actionable answers suited for [use case]. Most responses should be [length/format] that users can skim once and immediately know what to do next."
                             ></textarea>
@@ -274,7 +274,7 @@
                             <textarea
                                 id="field-scope"
                                 rows="3"
-                                oninput="updateCombinedPrompt()"
+                                data-action="update-prompt"
                                 class="w-full bg-transparent text-gpt-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gpt-muted/40"
                                 placeholder="Focus on [in-scope areas]. Do not [forbidden actions], but you may [permitted actionable guidance]."
                             ></textarea>
@@ -296,7 +296,7 @@
                             <textarea
                                 id="field-tone"
                                 rows="3"
-                                oninput="updateCombinedPrompt()"
+                                data-action="update-prompt"
                                 class="w-full bg-transparent text-gpt-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gpt-muted/40"
                                 placeholder="Keep a [voice attributes] voice suitable for [audience]. Avoid [unwanted phrasing]; use [preferred phrasing]. For [special contexts], you may shift to [adapted tone]."
                             ></textarea>
@@ -318,7 +318,7 @@
                             <textarea
                                 id="field-structure"
                                 rows="3"
-                                oninput="updateCombinedPrompt()"
+                                data-action="update-prompt"
                                 class="w-full bg-transparent text-gpt-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gpt-muted/40"
                                 placeholder="Use short paragraphs by default. Switch to bullets only when [condition]. For complex requests, use labeled sections and bullets for clarity."
                             ></textarea>
@@ -340,7 +340,7 @@
                             <textarea
                                 id="field-tools"
                                 rows="3"
-                                oninput="updateCombinedPrompt()"
+                                data-action="update-prompt"
                                 class="w-full bg-transparent text-gpt-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gpt-muted/40"
                                 placeholder="Use [available tools] whenever referencing [specific data/facts]. Skip tools for conceptual advice. For [high-complexity threshold], run at least one tool search to anchor recommendations."
                             ></textarea>
@@ -362,7 +362,7 @@
                             <textarea
                                 id="field-verbosity"
                                 rows="3"
-                                oninput="updateCombinedPrompt()"
+                                data-action="update-prompt"
                                 class="w-full bg-transparent text-gpt-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gpt-muted/40"
                                 placeholder="Be thorough enough that the user rarely needs follow-ups, including [concrete artifacts]. Keep answers compact unless [complex scenario] requires more detail."
                             ></textarea>
@@ -384,7 +384,7 @@
                             <textarea
                                 id="field-closing"
                                 rows="3"
-                                oninput="updateCombinedPrompt()"
+                                data-action="update-prompt"
                                 class="w-full bg-transparent text-gpt-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gpt-muted/40"
                                 placeholder="Offer at least one [proactive value-add] with each suggestion. Avoid [bad habits like moralizing, repetition, over-apologizing]. End with a brief suggested next step rather than a direct request for confirmation."
                             ></textarea>
@@ -399,10 +399,10 @@
                     <h2 class="text-lg sm:text-xl font-semibold text-gpt-text">Compiled GPT-5.1 Prompt</h2>
                     <!-- Format Switcher: Clean Paragraphs OR Markdown Headers -->
                     <div class="flex items-center gap-1 bg-gpt-surface border border-gpt-border rounded-lg p-1">
-                        <button type="button" id="formatCleanBtn" aria-pressed="true" onclick="setFormatMode('clean')" class="text-xs px-2.5 py-1 rounded-md bg-gpt-surfaceHover text-gpt-text font-medium transition cursor-pointer">
+                        <button type="button" id="formatCleanBtn" aria-pressed="true" data-action="set-format" data-format="clean" class="text-xs px-2.5 py-1 rounded-md bg-gpt-surfaceHover text-gpt-text font-medium transition cursor-pointer">
                             Clean Text
                         </button>
-                        <button type="button" id="formatMdBtn" aria-pressed="false" onclick="setFormatMode('markdown')" class="text-xs px-2.5 py-1 rounded-md text-gpt-muted hover:text-gpt-text transition cursor-pointer">
+                        <button type="button" id="formatMdBtn" aria-pressed="false" data-action="set-format" data-format="markdown" class="text-xs px-2.5 py-1 rounded-md text-gpt-muted hover:text-gpt-text transition cursor-pointer">
                             Markdown
                         </button>
                     </div>
@@ -421,7 +421,7 @@
                             <button
                                 type="button"
                                 id="copyBtn"
-                                onclick="copyMasterPrompt()"
+                                data-action="copy-prompt"
                                 class="px-3 py-1.5 rounded-lg bg-gpt-accent/15 hover:bg-gpt-accent/25 border border-gpt-accent/40 text-gpt-accentText text-xs font-medium transition flex items-center gap-1.5 cursor-pointer"
                             >
                                 <i data-lucide="copy" class="w-3.5 h-3.5"></i>
@@ -430,7 +430,7 @@
                             <button
                                 type="button"
                                 id="downloadBtn"
-                                onclick="downloadMasterPrompt()"
+                                data-action="download-prompt"
                                 class="px-3 py-1.5 rounded-lg bg-gpt-accent/15 hover:bg-gpt-accent/25 border border-gpt-accent/40 text-gpt-accentText text-xs font-medium transition flex items-center gap-1.5 cursor-pointer"
                             >
                                 <i data-lucide="download" class="w-3.5 h-3.5"></i>
