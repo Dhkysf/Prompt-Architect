@@ -5,6 +5,10 @@
   "windows": ["main"],
   "permissions": [
     "core:default",
+    "allow-http-request",
+    "allow-secrets-load",
+    "allow-secret-set",
+    "allow-secret-delete",
     {
       "identifier": "opener:allow-open-url",
       "allow": [

@@ -128,6 +128,31 @@
         return Object.assign({}, DEFAULT_CONFIG, window.PA_CONFIG || {});
     }
 
+    function getTauriInvoke() {
+        const tauri = typeof window !== "undefined" ? window.__TAURI__ : null;
+        return (tauri && tauri.core && typeof tauri.core.invoke === "function")
+            ? tauri.core.invoke.bind(tauri.core)
+            : null;
+    }
+
+    function stripSecretKeys(obj) {
+        const out = {};
+        if (!obj || typeof obj !== "object") return out;
+        for (const [k, v] of Object.entries(obj)) {
+            if (!k.endsWith("ApiKey")) out[k] = v;
+        }
+        return out;
+    }
+
+    const keyringKeys = {};
+    let keyringChain = Promise.resolve();
+
+    function enqueueKeyring(fn) {
+        const run = keyringChain.then(fn, fn);
+        keyringChain = run.catch(() => {});
+        return run;
+    }
+
     function readSavedSettings() {
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
@@ -139,7 +164,8 @@
 
     function writeSavedSettings(data) {
         try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            const payload = getTauriInvoke() ? stripSecretKeys(data) : data;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
             return true;
         } catch (_) {
             return false;
@@ -161,8 +187,9 @@
         const kf = keyField(provider);
         const mf = modelField(provider);
 
+        const isDesktop = Boolean(getTauriInvoke());
         const apiKey = (uiState[kf] || "").trim()
-            || (saved[kf] || "").trim()
+            || (isDesktop ? (keyringKeys[kf] || "").trim() : (saved[kf] || "").trim())
             || (cfg[kf] || "").trim();
         const model = (uiState[mf] || "").trim()
             || (saved[mf] || "").trim()
@@ -197,18 +224,34 @@
         const cfg = getConfig();
         const saved = readSavedSettings();
         const resolved = resolveProvider(null, saved.provider, cfg.provider);
+        const isDesktop = Boolean(getTauriInvoke());
+        const legacyKeys = {};
+        let hasLegacyKeyProp = false;
+        const dirtyKeys = new Set();
+        let forgetEpoch = 0;
 
         uiState.provider = resolved.provider;
         for (const meta of Object.values(PROVIDER_META)) {
             const kf = keyField(meta.id);
             const mf = modelField(meta.id);
-            uiState[kf] = saved[kf] || "";
+            if (isDesktop) {
+                if (Object.prototype.hasOwnProperty.call(saved, kf)) {
+                    hasLegacyKeyProp = true;
+                    const val = String(saved[kf] || "").trim();
+                    if (val) legacyKeys[meta.id] = val;
+                }
+                uiState[kf] = keyringKeys[kf] || "";
+            } else {
+                uiState[kf] = saved[kf] || "";
+            }
             uiState[mf] = saved[mf] || "";
         }
         uiState.customBaseUrl = saved.customBaseUrl || "";
         uiState.customKeyHeader = saved.customKeyHeader || "";
 
-        rememberEl.checked = Object.keys(saved).length > 0;
+        rememberEl.checked = isDesktop
+            ? (Object.keys(stripSecretKeys(saved)).length > 0 || hasLegacyKeyProp)
+            : Object.keys(saved).length > 0;
         providerEl.value = uiState.provider;
 
         function syncInputsFromState() {
@@ -250,8 +293,9 @@
             }
         }
 
-        function persistIfRemembered() {
+        function persistIfRemembered(syncKeys = false) {
             if (!rememberEl.checked) return;
+            const invoke = getTauriInvoke();
             const payload = {
                 provider: uiState.provider,
                 customBaseUrl: uiState.customBaseUrl,
@@ -260,13 +304,32 @@
             for (const meta of Object.values(PROVIDER_META)) {
                 const kf = keyField(meta.id);
                 const mf = modelField(meta.id);
-                payload[kf] = uiState[kf];
+                if (!invoke) payload[kf] = uiState[kf];
                 payload[mf] = uiState[mf];
             }
             if (!writeSavedSettings(payload)) {
                 rememberEl.checked = false;
                 clearSavedSettings();
                 PA.showStatus("This browser blocked saving. Your key is kept for this tab only.", "warning", themePrefix);
+                return;
+            }
+            if (invoke && syncKeys) {
+                const idsToSync = syncKeys === "all" ? Object.keys(PROVIDER_META) : [syncKeys];
+                enqueueKeyring(async () => {
+                    for (const id of idsToSync) {
+                        const kf = keyField(id);
+                        const val = (uiState[kf] || "").trim();
+                        if (val) {
+                            await invoke("secret_set", { id, key: val });
+                            keyringKeys[kf] = val;
+                        } else if (keyringKeys[kf]) {
+                            await invoke("secret_delete", { id });
+                            delete keyringKeys[kf];
+                        }
+                    }
+                }).catch(() => {
+                    PA.showStatus("Could not save API key to Windows Credential Manager.", "warning", themePrefix);
+                });
             }
         }
 
@@ -313,8 +376,9 @@
 
         keyEl.addEventListener('input', () => {
             const p = normalizeProvider(providerEl.value).provider || "gemini";
+            dirtyKeys.add(p);
             uiState[keyField(p)] = keyEl.value;
-            persistIfRemembered();
+            persistIfRemembered(p);
         });
 
         modelEl.addEventListener('input', () => {
@@ -339,22 +403,91 @@
 
         rememberEl.addEventListener('change', () => {
             if (rememberEl.checked) {
-                persistIfRemembered();
+                persistIfRemembered("all");
             } else {
                 clearSavedSettings();
+                const invoke = getTauriInvoke();
+                if (invoke) {
+                    for (const meta of Object.values(PROVIDER_META)) {
+                        delete keyringKeys[keyField(meta.id)];
+                    }
+                    enqueueKeyring(async () => {
+                        for (const id of Object.keys(PROVIDER_META)) {
+                            await invoke("secret_delete", { id });
+                        }
+                    }).catch(() => {});
+                }
             }
         });
 
         forgetBtn.addEventListener('click', () => {
+            forgetEpoch += 1;
             for (const meta of Object.values(PROVIDER_META)) {
-                uiState[keyField(meta.id)] = "";
+                const kf = keyField(meta.id);
+                uiState[kf] = "";
+                delete keyringKeys[kf];
+                dirtyKeys.delete(meta.id);
             }
             keyEl.value = "";
             rememberEl.checked = false;
             clearSavedSettings();
+            const invoke = getTauriInvoke();
+            if (invoke) {
+                enqueueKeyring(async () => {
+                    for (const id of Object.keys(PROVIDER_META)) {
+                        await invoke("secret_delete", { id });
+                    }
+                }).catch(() => {});
+            }
             syncInputsFromState();
-            PA.showStatus("Saved API key removed from this browser.", "info", themePrefix);
+            PA.showStatus(
+                invoke ? "Saved API keys removed from Windows Credential Manager." : "Saved API key removed from this browser.",
+                "info",
+                themePrefix
+            );
         });
+
+        if (isDesktop) {
+            const invoke = getTauriInvoke();
+            const startEpoch = forgetEpoch;
+            enqueueKeyring(async () => {
+                let loaded = {};
+                try {
+                    loaded = (await invoke("secrets_load", { ids: Object.keys(PROVIDER_META) })) || {};
+                } catch (_) {
+                    PA.showStatus("Could not load saved API keys from Windows Credential Manager.", "warning", themePrefix);
+                }
+
+                if (forgetEpoch !== startEpoch) return;
+                if (hasLegacyKeyProp) {
+                    for (const [id, val] of Object.entries(legacyKeys)) {
+                        if (!loaded[id]) {
+                            await invoke("secret_set", { id, key: val });
+                            loaded[id] = val;
+                        }
+                    }
+                    const cleaned = stripSecretKeys(saved);
+                    if (Object.keys(cleaned).length === 0) {
+                        cleaned.provider = uiState.provider;
+                    }
+                    writeSavedSettings(cleaned);
+                }
+                for (const meta of Object.values(PROVIDER_META)) {
+                    const kf = keyField(meta.id);
+                    const val = typeof loaded[meta.id] === "string" ? loaded[meta.id] : "";
+                    if (val) {
+                        keyringKeys[kf] = val;
+                        if (!dirtyKeys.has(meta.id)) {
+                            uiState[kf] = val;
+                        }
+                    }
+                }
+                if (Object.keys(loaded).length > 0) {
+                    rememberEl.checked = true;
+                }
+                syncInputsFromState();
+            }).catch(() => {});
+        }
 
         setKeyVisible(false);
         syncInputsFromState();
@@ -369,6 +502,7 @@
     PA._.isLocalhostUrl = isLocalhostUrl;
     PA._.getHostFromUrl = getHostFromUrl;
     PA._.getActiveSettings = getActiveSettings;
+    PA._.waitForSettingsReady = () => keyringChain;
 
     PA.initApiSettings = initApiSettings;
 })();

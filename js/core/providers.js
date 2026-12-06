@@ -228,6 +228,9 @@
     }
 
     async function testConnection(themePrefix = 'claude') {
+        if (PA._.waitForSettingsReady) {
+            await PA._.waitForSettingsReady();
+        }
         const req = resolveRequestSettings(themePrefix);
         if (!req) return false;
 
@@ -278,6 +281,9 @@
     }
 
     async function generateStructuredPrompt({ systemPrompt, userPrompt, fieldNames, schemaName, themePrefix }) {
+        if (PA._.waitForSettingsReady) {
+            await PA._.waitForSettingsReady();
+        }
         const req = resolveRequestSettings(themePrefix);
         if (!req) return null;
 
