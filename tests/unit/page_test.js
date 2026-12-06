@@ -119,6 +119,7 @@ function createPageHarness(pageName) {
     }
 
     const domListeners = [];
+    const docListeners = {};
     const copiedTexts = [];
     const createdBlobs = [];
     const createdUrls = [];
@@ -150,6 +151,10 @@ function createPageHarness(pageName) {
     const context = {
         document: {
             getElementById: (id) => elements[id] || null,
+            addEventListener: (evt, fn) => {
+                docListeners[evt] = docListeners[evt] || [];
+                docListeners[evt].push(fn);
+            },
             createElement: (tag) => {
                 const el = {
                     tagName: String(tag).toUpperCase(),
@@ -217,6 +222,9 @@ function createPageHarness(pageName) {
         },
         triggerDomReady() {
             for (const fn of domListeners) fn();
+        },
+        dispatchDoc(evt, eventObj) {
+            for (const fn of docListeners[evt] || []) fn(eventObj);
         }
     };
 }
@@ -524,6 +532,66 @@ const cases = [
                     assert.ok(html.includes(`href="${otherFile}"`), `${file} missing link to ${otherFile}`);
                 }
             }
+        }
+    }],
+    ["data-action delegated buttons and textareas work on all 4 pages", () => {
+        const indexHtml = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+        assert.strictEqual(/\sdata-action=/.test(indexHtml), false);
+
+        for (const [page, file] of Object.entries(PAGES)) {
+            const html = fs.readFileSync(path.join(ROOT, file), "utf8");
+            const h = createPageHarness(page);
+            h.triggerDomReady();
+
+            function makeActionTarget(action, extra = {}, viaChild = false) {
+                const el = {
+                    getAttribute(name) {
+                        if (name === "data-action") return action;
+                        return Object.prototype.hasOwnProperty.call(extra, name) ? extra[name] : null;
+                    },
+                    closest(sel) {
+                        return sel === "[data-action]" ? el : null;
+                    }
+                };
+                if (!viaChild) return el;
+                return {
+                    closest(sel) {
+                        return sel === "[data-action]" ? el : null;
+                    }
+                };
+            }
+
+            // quick-idea buttons from HTML
+            const ideaMatches = [...html.matchAll(/data-action="quick-idea"\s+data-idea="([^"]+)"/g)];
+            assert.ok(ideaMatches.length >= 3, `${file} should have quick-idea buttons`);
+            h.dispatchDoc("click", { target: makeActionTarget("quick-idea", { "data-idea": ideaMatches[0][1] }, true) });
+            assert.strictEqual(h.elements.simplePromptInput.value, ideaMatches[0][1]);
+
+            // clear-all
+            h.dispatchDoc("click", { target: makeActionTarget("clear-all") });
+            assert.strictEqual(h.elements.simplePromptInput.value, "");
+
+            // load-example
+            h.dispatchDoc("click", { target: makeActionTarget("load-example", {}, true) });
+            assert.ok(h.elements.compiledOutput.textContent.length > 0);
+
+            // update-prompt textarea input
+            const firstFieldId = page === "claude" ? "field-role" : "field-role";
+            h.elements[firstFieldId].value = "Updated via data-action";
+            h.dispatchDoc("input", { target: makeActionTarget("update-prompt") });
+            assert.ok(h.elements.compiledOutput.textContent.includes("Updated via data-action"));
+
+            // set-format
+            const altFormat = page === "gemini" ? "markdown" : (page === "claude" ? "xml" : "markdown");
+            h.dispatchDoc("click", { target: makeActionTarget("set-format", { "data-format": altFormat }) });
+            assert.ok(h.elements.compiledOutput.textContent.includes(altFormat === "xml" ? "<role>" : "## Role"));
+
+            // copy-prompt & download-prompt & hide-status
+            h.dispatchDoc("click", { target: makeActionTarget("copy-prompt") });
+            h.dispatchDoc("click", { target: makeActionTarget("download-prompt") });
+            assert.strictEqual(h.createdAnchors.length, 1);
+            h.dispatchDoc("click", { target: makeActionTarget("hide-status") });
+            assert.strictEqual(h.elements.statusBanner.classList.contains("hidden"), true);
         }
     }]
 ];

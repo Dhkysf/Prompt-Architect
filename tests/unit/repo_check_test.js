@@ -123,4 +123,19 @@ for (const file of htmlFiles) {
 }
 report("no inline <style> or <script> without src in HTML", inlineProblems);
 
+// 7. No inline on*= event handlers in HTML
+const inlineHandlerProblems = [];
+const tagRe = /<[a-zA-Z][^>]*>/g;
+const onAttrRe = /\son[a-z]+\s*=/i;
+for (const file of htmlFiles) {
+    const text = fs.readFileSync(file, "utf8");
+    for (const m of text.matchAll(tagRe)) {
+        if (onAttrRe.test(m[0])) {
+            const line = text.slice(0, m.index).split("\n").length;
+            inlineHandlerProblems.push(`${rel(file)}:${line}`);
+        }
+    }
+}
+report("no inline on*= event handlers in HTML", inlineHandlerProblems);
+
 process.exit(failed ? 1 : 0);

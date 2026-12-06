@@ -5,7 +5,7 @@ const path = require("path");
 const vm = require("vm");
 const { execFileSync } = require("child_process");
 
-const { ROOT, loadScripts } = require("../helpers/harness");
+const { ROOT, loadScripts, createHarness } = require("../helpers/harness");
 
 function createUiClickHarness(tauriObj) {
     const docListeners = {};
@@ -132,7 +132,7 @@ const cases = [
         assert.strictEqual(res.prevented, true);
         assert.deepStrictEqual(JSON.parse(JSON.stringify(calls)), [{ cmd: "plugin:opener|open_url", args: { url: "https://openrouter.ai/keys" } }]);
     }],
-    ["tools/stage_desktop.js stages only allowlisted web assets and excludes config.js and dotfiles", () => {
+    ["tools/stage_desktop.js stages only the 4 HTML pages, verifies refs, and prints size", () => {
         const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "pa-stage-"));
         try {
             const fakeRepo = path.join(tmp, "repo");
@@ -142,7 +142,10 @@ const cases = [
             fs.mkdirSync(path.join(fakeRepo, "vendor"), { recursive: true });
             fs.mkdirSync(path.join(outDir, "stale"), { recursive: true });
 
-            fs.writeFileSync(path.join(fakeRepo, "index.html"), "<html></html>");
+            for (const page of ["index.html", "claude.html", "gemini.html", "gpt.html"]) {
+                fs.writeFileSync(path.join(fakeRepo, page), '<html><script src="js/core/ui.js"></script></html>');
+            }
+            fs.writeFileSync(path.join(fakeRepo, "prototype.html"), "<html></html>");
             fs.writeFileSync(path.join(fakeRepo, "config.js"), "window.PA_CONFIG={geminiApiKey:'secret'};");
             fs.writeFileSync(path.join(fakeRepo, ".env"), "SECRET=1");
             fs.writeFileSync(path.join(fakeRepo, "css", "app.css"), "body{}");
@@ -151,9 +154,11 @@ const cases = [
             fs.writeFileSync(path.join(fakeRepo, "vendor", "README.md"), "# readme");
             fs.writeFileSync(path.join(outDir, "stale", "old.txt"), "stale");
 
-            execFileSync(process.execPath, [path.join(ROOT, "tools", "stage_desktop.js"), fakeRepo, outDir]);
+            const stdout = execFileSync(process.execPath, [path.join(ROOT, "tools", "stage_desktop.js"), fakeRepo, outDir], { encoding: "utf8" });
+            assert.match(stdout, /Staged 7 files \(\d+ bytes/);
 
             assert.strictEqual(fs.existsSync(path.join(outDir, "index.html")), true);
+            assert.strictEqual(fs.existsSync(path.join(outDir, "prototype.html")), false);
             assert.strictEqual(fs.existsSync(path.join(outDir, "css", "app.css")), true);
             assert.strictEqual(fs.existsSync(path.join(outDir, "js", "core", "ui.js")), true);
             assert.strictEqual(fs.existsSync(path.join(outDir, "vendor", "lucide.js")), true);
@@ -161,11 +166,17 @@ const cases = [
             assert.strictEqual(fs.existsSync(path.join(outDir, ".env")), false);
             assert.strictEqual(fs.existsSync(path.join(outDir, "vendor", "README.md")), false);
             assert.strictEqual(fs.existsSync(path.join(outDir, "stale", "old.txt")), false);
+
+            // Missing referenced asset fails loudly
+            fs.writeFileSync(path.join(fakeRepo, "claude.html"), '<html><script src="js/missing.js"></script></html>');
+            assert.throws(() => {
+                execFileSync(process.execPath, [path.join(ROOT, "tools", "stage_desktop.js"), fakeRepo, outDir], { stdio: "pipe" });
+            });
         } finally {
             fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5 });
         }
     }],
-    ["Tauri config and capabilities enforce global API, CSP, NSIS, and least-privilege opener", () => {
+    ["Tauri config and capabilities enforce global API, tighter CSP, NSIS, and least-privilege permissions", () => {
         const conf = JSON.parse(fs.readFileSync(path.join(ROOT, "src-tauri", "tauri.conf.json"), "utf8"));
         assert.strictEqual(conf.app.withGlobalTauri, true);
         assert.strictEqual(conf.build.frontendDist, "dist");
@@ -173,10 +184,10 @@ const cases = [
 
         const csp = conf.app.security.csp;
         assert.strictEqual(typeof csp, "string");
-        assert.ok(csp.includes("ipc: http://ipc.localhost"));
+        assert.ok(csp.includes("connect-src 'self' ipc: http://ipc.localhost;"));
+        assert.strictEqual(csp.includes("script-src-attr"), false);
         assert.ok(csp.includes("https://fonts.googleapis.com"));
         assert.ok(csp.includes("https://fonts.gstatic.com"));
-        assert.ok(csp.includes("script-src-attr 'unsafe-inline'"));
         assert.ok(conf.app.security.dangerousDisableAssetCspModification.includes("style-src"));
 
         const cap = JSON.parse(fs.readFileSync(path.join(ROOT, "src-tauri", "capabilities", "default.json"), "utf8"));
@@ -184,9 +195,135 @@ const cases = [
         assert.strictEqual(permIds.includes("opener:default"), false);
         assert.strictEqual(permIds.includes("opener:allow-open-path"), false);
         assert.strictEqual(permIds.includes("opener:allow-reveal-item-in-dir"), false);
+        for (const reqPerm of ["allow-http-request", "allow-secrets-load", "allow-secret-set", "allow-secret-delete"]) {
+            assert.ok(permIds.includes(reqPerm), `Expected ${reqPerm} permission`);
+        }
         const openUrlPerm = cap.permissions.find(p => typeof p === "object" && p.identifier === "opener:allow-open-url");
         assert.ok(openUrlPerm, "Expected opener:allow-open-url permission");
         assert.deepStrictEqual(openUrlPerm.allow, [{ url: "https://*" }]);
+    }],
+    ["desktop keyring: Remember/Forget use secret_set/secret_delete and never store keys in localStorage", async () => {
+        const keyring = {};
+        const calls = [];
+        const h = createHarness({
+            config: { provider: "gemini" },
+            saved: { provider: "gemini", geminiApiKey: "legacy-localstorage-key", geminiModel: "m1" }
+        });
+        h.window.__TAURI__ = {
+            core: {
+                invoke: async (cmd, args) => {
+                    calls.push({ cmd, args });
+                    if (cmd === "secrets_load") return Object.assign({}, keyring);
+                    if (cmd === "secret_set") {
+                        keyring[args.id] = args.key;
+                        return null;
+                    }
+                    if (cmd === "secret_delete") {
+                        delete keyring[args.id];
+                        return null;
+                    }
+                    throw new Error(`Unexpected command: ${cmd}`);
+                }
+            }
+        };
+
+        h.window.PA.initApiSettings("claude");
+        if (h.window.PA._.waitForSettingsReady) {
+            await h.window.PA._.waitForSettingsReady();
+        }
+
+        const afterMigration = JSON.parse(h.storage["pa_api_settings_v1"] || "{}");
+        assert.strictEqual(afterMigration.geminiApiKey, undefined, "localStorage must not contain geminiApiKey after migration");
+        assert.strictEqual(afterMigration.geminiModel, "m1");
+        assert.strictEqual(keyring.gemini, "legacy-localstorage-key");
+
+        h.elements["pa-remember"].checked = true;
+        h.elements["pa-remember"].dispatch("change");
+        h.elements["pa-api-key"].value = "new-keyring-key";
+        h.elements["pa-api-key"].dispatch("input");
+        if (h.window.PA._.waitForSettingsReady) {
+            await h.window.PA._.waitForSettingsReady();
+        }
+
+        const afterRemember = JSON.parse(h.storage["pa_api_settings_v1"] || "{}");
+        assert.strictEqual(afterRemember.geminiApiKey, undefined, "localStorage must not contain geminiApiKey after Remember");
+        assert.strictEqual(keyring.gemini, "new-keyring-key");
+        assert.ok(calls.some(c => c.cmd === "secret_set" && c.args.id === "gemini" && c.args.key === "new-keyring-key"));
+
+        h.elements["pa-forget-btn"].dispatch("click");
+        if (h.window.PA._.waitForSettingsReady) {
+            await h.window.PA._.waitForSettingsReady();
+        }
+        assert.strictEqual(keyring.gemini, undefined);
+        assert.ok(calls.some(c => c.cmd === "secret_delete" && c.args.id === "gemini"));
+    }],
+    ["desktop http_request adapter: routes via invoke, never calls fetch, maps network/timeout/429, waits for keyring", async () => {
+        let resolveLoad;
+        const loadPromise = new Promise(r => { resolveLoad = r; });
+        const invokeCalls = [];
+        let nextHttpResponder = async () => ({
+            status: 200,
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ choices: [{ message: { content: '{"role":"R","task":"T"}' } }] })
+        });
+
+        const h = createHarness({
+            config: { provider: "custom", customBaseUrl: "http://localhost:20128/v1", customModel: "m" }
+        });
+        h.window.__TAURI__ = {
+            core: {
+                invoke: async (cmd, args) => {
+                    invokeCalls.push({ cmd, args });
+                    if (cmd === "secrets_load") return loadPromise;
+                    if (cmd === "http_request") return nextHttpResponder(args);
+                    return null;
+                }
+            }
+        };
+
+        h.window.PA.initApiSettings("claude");
+        const genPromise = h.runGenerate();
+        assert.strictEqual(invokeCalls.filter(c => c.cmd === "http_request").length, 0, "must wait for secrets_load");
+        resolveLoad({ custom: "delayed-custom-key" });
+
+        const res = await genPromise;
+        assert.deepEqual(res, { role: "R", task: "T" });
+        assert.strictEqual(h.fetchRequests.length, 0, "window.fetch must never be called in desktop mode");
+        const httpCall = invokeCalls.find(c => c.cmd === "http_request");
+        assert.ok(httpCall);
+        assert.strictEqual(httpCall.args.headers["x-api-key"], "delayed-custom-key");
+
+        // kind: "network" on localhost -> "Cannot reach..." with 1 call
+        nextHttpResponder = async () => { throw { kind: "network", message: "connection refused" }; };
+        await assert.rejects(() => h.runGenerate(), /Cannot reach http:\/\/localhost:20128\/v1/);
+        assert.strictEqual(invokeCalls.filter(c => c.cmd === "http_request").length, 2);
+
+        // kind: "timeout" -> "Request timed out after 60 seconds."
+        nextHttpResponder = async () => { throw { kind: "timeout", message: "timed out" }; };
+        await assert.rejects(() => h.runGenerate(), /Request timed out after 60 seconds\./);
+        assert.strictEqual(invokeCalls.filter(c => c.cmd === "http_request").length, 3);
+
+        // kind: "blocked" & "too_large" -> 1 call each, no retries
+        nextHttpResponder = async () => { throw { kind: "blocked", message: "URL blocked" }; };
+        await assert.rejects(() => h.runGenerate(), /URL blocked/);
+        assert.strictEqual(invokeCalls.filter(c => c.cmd === "http_request").length, 4);
+
+        nextHttpResponder = async () => { throw { kind: "too_large", message: "Response exceeded 8 MB limit." }; };
+        await assert.rejects(() => h.runGenerate(), /Response exceeded 8 MB limit\./);
+        assert.strictEqual(invokeCalls.filter(c => c.cmd === "http_request").length, 5);
+
+        // 429 with Retry-After header works through wrapped headers.get
+        let call429 = 0;
+        nextHttpResponder = async () => {
+            call429 += 1;
+            if (call429 === 1) {
+                return { status: 429, headers: { "Retry-After": "1" }, body: JSON.stringify({ error: { message: "slow down" } }) };
+            }
+            return { status: 200, headers: { "content-type": "application/json" }, body: JSON.stringify({ choices: [{ message: { content: '{"role":"R","task":"T"}' } }] }) };
+        };
+        const res429 = await h.runGenerate();
+        assert.deepEqual(res429, { role: "R", task: "T" });
+        assert.strictEqual(call429, 2);
     }]
 ];
 
