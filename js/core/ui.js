@@ -123,6 +123,50 @@
         }
     }
 
+    function getTauriOpener() {
+        const tauri = window.__TAURI__;
+        if (!tauri) return null;
+        if (tauri.opener && typeof tauri.opener.openUrl === 'function') {
+            return (url) => tauri.opener.openUrl(url);
+        }
+        if (tauri.core && typeof tauri.core.invoke === 'function') {
+            return (url) => tauri.core.invoke('plugin:opener|open_url', { url });
+        }
+        return null;
+    }
+
+    function getExternalBlankUrl(target) {
+        if (!target || typeof target.closest !== 'function') return null;
+        const link = target.closest('a[target="_blank"][href]');
+        if (!link || typeof link.getAttribute !== 'function') return null;
+        const href = link.getAttribute('href');
+        if (!href) return null;
+        try {
+            const base = window.location && window.location.href ? window.location.href : undefined;
+            const parsed = new URL(href, base);
+            return parsed.protocol === 'https:' ? parsed.href : null;
+        } catch (_) {
+            return null;
+        }
+    }
+
+    function handleExternalLinkClick(event) {
+        if (!event || event.defaultPrevented) return;
+        if (event.button !== undefined && event.button !== 0) return;
+        const opener = getTauriOpener();
+        if (!opener) return;
+        const url = getExternalBlankUrl(event.target);
+        if (!url) return;
+        event.preventDefault();
+        Promise.resolve(opener(url)).catch(() => {
+            showStatus("Could not open link in your default browser.", "error");
+        });
+    }
+
+    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+        document.addEventListener('click', handleExternalLinkClick);
+    }
+
     PA.initIcons = initIcons;
     PA.showStatus = showStatus;
     PA.hideStatus = hideStatus;

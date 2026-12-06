@@ -124,6 +124,7 @@ Then open `http://localhost:8765/index.html` in your browser.
 │  │  └─ harness.js
 │  ├─ unit/
 │  │  ├─ copy_test.js
+│  │  ├─ desktop_test.js
 │  │  ├─ fetch_test.js
 │  │  ├─ history_test.js
 │  │  ├─ page_test.js
@@ -133,7 +134,18 @@ Then open `http://localhost:8765/index.html` in your browser.
 │  │  └─ settings_test.js
 │  └─ run_all.js
 ├─ tools/
-│  └─ serve.js
+│  ├─ serve.js
+│  └─ stage_desktop.js
+├─ src-tauri/
+│  ├─ capabilities/
+│  │  └─ default.json
+│  ├─ icons/
+│  ├─ src/
+│  │  └─ main.rs
+│  ├─ app-icon.svg
+│  ├─ build.rs
+│  ├─ Cargo.toml
+│  └─ tauri.conf.json
 ├─ vendor/
 │  ├─ tailwindcss-play-3.4.17.js
 │  ├─ lucide-1.79.0.min.js
@@ -151,7 +163,29 @@ Then open `http://localhost:8765/index.html` in your browser.
 node tests/run_all.js
 ```
 
-Expected result: `8 files, 0 failed`.
+Expected result: `9 files, 0 failed`.
+
+## Desktop app (Windows, Tauri v2)
+
+1. Install [Rust](https://rustup.rs/) and the Tauri CLI:
+
+   ```powershell
+   cargo install tauri-cli --version "^2" --locked
+   ```
+
+2. Run the desktop app in development mode:
+
+   ```powershell
+   cargo tauri dev
+   ```
+
+3. Build the Windows NSIS installer:
+
+   ```powershell
+   cargo tauri build
+   ```
+
+   Expected result: the installer `.exe` is written to `src-tauri\target\release\bundle\nsis\`. `config.js` is never bundled into the desktop app, so enter your API keys in **API settings**.
 
 For browser testing over http (when `file://` is blocked), run `node tools/serve.js` and open `http://127.0.0.1:8765/claude.html`. It never serves `config.js`. In Antigravity, allow `127.0.0.1:8765` under Settings → Browser → Browser Actuation Rules → Execute URLs.
 

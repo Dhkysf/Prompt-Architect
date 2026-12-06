@@ -10,3 +10,6 @@ desktop.ini
 *.zip
 AUDIT.md
 .codegraph/
+src-tauri/target/
+src-tauri/dist/
+src-tauri/gen/schemas/

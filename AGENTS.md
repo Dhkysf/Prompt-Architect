@@ -52,6 +52,7 @@ Owner: a beginner on Windows who uses the app personally. The repo is **public**
 │  │  └─ harness.js        Shared VM harness, HTML script loader, and DOM/localStorage/fetch/clock stubs
 │  ├─ unit/
 │  │  ├─ copy_test.js      Node unit test for copy label timer and clipboard fallback
+│  │  ├─ desktop_test.js   Node unit test for Tauri external-link handler, staging script, and config
 │  │  ├─ fetch_test.js     Node unit test for rate limits, non-JSON, Base URL & provider casing
 │  │  ├─ history_test.js   Node unit test for per-page prompt history, XSS safety, and storage errors
 │  │  ├─ page_test.js      Node unit test for page controller, golden compiled output, and toggles
@@ -61,7 +62,18 @@ Owner: a beginner on Windows who uses the app personally. The repo is **public**
 │  │  └─ settings_test.js  Node unit test for settings priority, Remember/Forget & localhost errors
 │  └─ run_all.js           Test runner executing all tests/unit/*_test.js files
 ├─ tools/
-│  └─ serve.js             Dev-only static server on 127.0.0.1:8765 for browser tests (never serves config.js)
+│  ├─ serve.js             Dev-only static server on 127.0.0.1:8765 for browser tests (never serves config.js)
+│  └─ stage_desktop.js     Stages allowlisted HTML/CSS/JS/vendor assets into gitignored src-tauri/dist/
+├─ src-tauri/              Tauri v2 Windows desktop wrapper (cargo tauri dev / cargo tauri build)
+│  ├─ capabilities/
+│  │  └─ default.json
+│  ├─ icons/
+│  ├─ src/
+│  │  └─ main.rs
+│  ├─ app-icon.svg
+│  ├─ build.rs
+│  ├─ Cargo.toml
+│  └─ tauri.conf.json
 ├─ vendor/
 │  ├─ tailwindcss-play-3.4.17.js
 │  ├─ lucide-1.79.0.min.js

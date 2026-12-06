@@ -4,6 +4,8 @@ const path = require("path");
 
 const { ROOT: root, PAGES } = require("../helpers/harness");
 const skipDirs = new Set([".git", ".codegraph", "node_modules"]);
+const skipRelDirs = new Set(["src-tauri/target", "src-tauri/dist", "src-tauri/gen"]);
+const binaryExts = new Set([".png", ".ico", ".icns"]);
 let failed = 0;
 
 function walk(dir) {
@@ -11,7 +13,7 @@ function walk(dir) {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
         const full = path.join(dir, entry.name);
         if (entry.isDirectory()) {
-            if (!skipDirs.has(entry.name)) out.push(...walk(full));
+            if (!skipDirs.has(entry.name) && !skipRelDirs.has(rel(full))) out.push(...walk(full));
         } else if (entry.isFile()) {
             if (dir === root && entry.name.toLowerCase() === "config.js") continue;
             out.push(full);
@@ -46,6 +48,7 @@ report(`HTML files found (${actualHtml.length})`, htmlProblems);
 const keyRe = /AIza[0-9A-Za-z_-]{35}|sk-or-v1-[0-9a-f]{20,}|sk-ant-[A-Za-z0-9_-]{20,}|sk-proj-[A-Za-z0-9_-]{20,}|gsk_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{32,}/;
 const keyProblems = [];
 for (const file of files) {
+    if (binaryExts.has(path.extname(file).toLowerCase())) continue;
     const lines = fs.readFileSync(file, "utf8").split("\n");
     for (let i = 0; i < lines.length; i++) {
         if (keyRe.test(lines[i])) keyProblems.push(`${rel(file)}:${i + 1}`);
@@ -80,13 +83,14 @@ for (const html of htmlFiles) {
 }
 report("local script/link/a files exist", refProblems);
 
-// 4. .gitignore has config.js and .codegraph/
+// 4. .gitignore has config.js, .codegraph/, src-tauri/target/, and src-tauri/dist/
 const gitignoreLines = new Set(
     fs.readFileSync(path.join(root, ".gitignore"), "utf8").split(/\r?\n/).map(l => l.trim())
 );
-const ignoreProblems = ["config.js", ".codegraph/"].filter(line => !gitignoreLines.has(line))
+const ignoreProblems = ["config.js", ".codegraph/", "src-tauri/target/", "src-tauri/dist/"]
+    .filter(line => !gitignoreLines.has(line))
     .map(line => `missing ${line}`);
-report(".gitignore has config.js and .codegraph/", ignoreProblems);
+report(".gitignore has config.js, .codegraph/, src-tauri/target/, and src-tauri/dist/", ignoreProblems);
 
 // 5. No innerHTML / outerHTML / insertAdjacentHTML in js/
 const htmlAssignRe = /\b(?:innerHTML|outerHTML|insertAdjacentHTML)\b/;
