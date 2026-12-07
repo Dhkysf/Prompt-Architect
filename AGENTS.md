@@ -49,6 +49,7 @@ Owner: a beginner on Windows who uses the app personally. The repo is **public**
 │     └─ gpt.js        GPT-5.1 page: data-only PA.initPage({...}) config
 ├─ tests/
 │  ├─ helpers/
+│  │  ├─ desktop_crates.json
 │  │  └─ harness.js        Shared VM harness, HTML script loader, and DOM/localStorage/fetch/clock stubs
 │  ├─ unit/
 │  │  ├─ contrast_test.js  Node unit test for WCAG AA contrast ratios on all 3 editor pages
@@ -74,6 +75,8 @@ Owner: a beginner on Windows who uses the app personally. The repo is **public**
 │  │  ├─ http.rs
 │  │  ├─ main.rs
 │  │  └─ secrets.rs
+│  ├─ about.hbs
+│  ├─ about.toml
 │  ├─ app-icon.svg
 │  ├─ build.rs
 │  ├─ Cargo.lock
@@ -90,6 +93,7 @@ Owner: a beginner on Windows who uses the app personally. The repo is **public**
 ├─ AUDIT.md
 ├─ LICENSE
 ├─ README.md
+├─ THIRD-PARTY-LICENSES.txt
 └─ AGENTS.md
 ```
 
@@ -163,6 +167,14 @@ Run these and report the results in your reply:
 4. Browser check: first try `file://`. If it is refused (`ERR_DISALLOWED_URL`), start `node tools/serve.js` in the background (on Windows it needs `fs.realpath.native`, which some sandboxes block with EPERM; run it outside the sandbox then) and open `http://127.0.0.1:8765/claude.html`, `http://127.0.0.1:8765/gemini.html`, and `http://127.0.0.1:8765/gpt.html`, run the same checks, then stop the server. Check for no console errors (only the expected 404 for `config.js` is allowed), that the example loads, that editing a field updates the compiled prompt, that the format toggle and Copy work, and that clicking Architect with no key shows the "add your API key" banner instead of sending a request. Never open or print the real `config.js`, and never add another way to serve it.
 
 Do not create throwaway test scripts inside the repo. Use a temp folder or delete them before committing.
+
+### Release checklist (third-party licenses)
+
+When `src-tauri/Cargo.lock` or `vendor/` changes, regenerate `THIRD-PARTY-LICENSES.txt` and update `tests/helpers/desktop_crates.json`:
+
+```powershell
+cargo about generate --config src-tauri/about.toml --manifest-path src-tauri/Cargo.toml --output-file THIRD-PARTY-LICENSES.txt src-tauri/about.hbs
+```
 
 ## 7. Git and commits
 

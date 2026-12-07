@@ -6,6 +6,21 @@ A static, zero-build web app that turns a rough prompt idea into a structured Ma
 - **`gemini.html`** — 3-zone / 6-part Gemini prompt anatomy (`Role`, `Constraints`, `Output Format`, `Context`, `Task`, `Final Instruction`), compiled as XML Tags or Markdown.
 - **`gpt.html`** — 8-layer GPT-5.1 prompt anatomy (`Role`, `Primary Objective`, `Scope`, `Tone`, `Structure`, `Tool Usage`, `Verbosity & Details`, `Interaction & Closing`), compiled as Clean Text or Markdown.
 
+## Download (Windows)
+
+Download `Prompt Architect_0.1.0_x64-setup.exe` from [GitHub Releases](https://github.com/Dhkysf/Prompt-Architect/releases/latest).
+
+- **Unsigned installer (SmartScreen):** The installer is not code-signed, so Windows Defender SmartScreen will show *"Windows protected your PC"*. Verify the SHA-256 checksum first, then click **More info → Run anyway**.
+- **Verify SHA-256:**
+
+  ```powershell
+  Get-FileHash .\"Prompt Architect_0.1.0_x64-setup.exe" -Algorithm SHA256
+  ```
+
+  Expected result: compare the printed `Hash` value with the SHA-256 checksum in the GitHub release notes.
+- **WebView2:** Preinstalled on Windows 11 and most Windows 10 PCs. If missing, the installer downloads it automatically and needs an internet connection once.
+- **Per-user install:** Installs into `%LOCALAPPDATA%\Prompt Architect\` with no administrator rights needed, placing [LICENSE](LICENSE) and [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt) next to `prompt-architect.exe`.
+
 ## Quick start (Windows)
 
 1. Download or clone this repository.
@@ -121,6 +136,7 @@ Then open `http://localhost:8765/index.html` in your browser.
 │  └─ themes/
 ├─ tests/
 │  ├─ helpers/
+│  │  ├─ desktop_crates.json
 │  │  └─ harness.js
 │  ├─ unit/
 │  │  ├─ contrast_test.js
@@ -146,6 +162,8 @@ Then open `http://localhost:8765/index.html` in your browser.
 │  │  ├─ http.rs
 │  │  ├─ main.rs
 │  │  └─ secrets.rs
+│  ├─ about.hbs
+│  ├─ about.toml
 │  ├─ app-icon.svg
 │  ├─ build.rs
 │  ├─ Cargo.lock
@@ -160,7 +178,8 @@ Then open `http://localhost:8765/index.html` in your browser.
 ├─ .gitignore
 ├─ AGENTS.md
 ├─ LICENSE
-└─ README.md
+├─ README.md
+└─ THIRD-PARTY-LICENSES.txt
 ```
 
 ## Run the tests
@@ -196,9 +215,11 @@ Expected result: `10 files, 0 failed`.
 - **9router without `serve.js`:** In the desktop app, AI requests are sent from Rust (`reqwest`) with no browser `Origin` header, so 9router works out of the box without running `node tools/serve.js`. (The plain web version opened by double-clicking `file://` still needs `node tools/serve.js` for 9router.)
 - **Windows Credential Manager:** Ticking **Remember** in the desktop app stores API keys in **Windows Credential Manager** instead of `localStorage`, one entry per provider named `<provider>.com.promptarchitect.desktop` (for example `gemini.com.promptarchitect.desktop`). Any key previously saved in `localStorage` is migrated to Credential Manager on startup and removed from `localStorage`.
 - **Removing saved keys:** Click **Forget key** in the app, or open **Credential Manager → Windows Credentials → Generic Credentials** and delete the `*.com.promptarchitect.desktop` entries. To list them: `cmdkey /list | Select-String promptarchitect`.
+- **Known limitations:** UI styles are generated at runtime using the vendored Tailwind Play script; a precompiled static stylesheet is planned for a future release.
+- **Regenerate third-party licenses:** Install `cargo install cargo-about --locked --features cli` and run `cargo about generate --config src-tauri/about.toml --manifest-path src-tauri/Cargo.toml --output-file THIRD-PARTY-LICENSES.txt src-tauri/about.hbs`.
 
 For browser testing over http (when `file://` is blocked), run `node tools/serve.js` and open `http://127.0.0.1:8765/claude.html`. It never serves `config.js`. In Antigravity, allow `127.0.0.1:8765` under Settings → Browser → Browser Actuation Rules → Execute URLs.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Vendored files in `vendor/` keep their own licenses (Tailwind CSS: MIT, Lucide: ISC).
+MIT, see [LICENSE](LICENSE). Third-party notices for bundled Rust crates and vendored scripts (Tailwind CSS: MIT, Lucide: ISC) are in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).
