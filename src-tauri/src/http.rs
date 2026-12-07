@@ -55,17 +55,50 @@ impl HttpError {
     }
 }
 
-pub struct HttpClient(pub reqwest::Client);
+pub struct HttpClient {
+    proxied: reqwest::Client,
+    direct: reqwest::Client,
+}
 
 impl HttpClient {
     #[allow(deprecated)]
     pub fn new() -> Self {
         let _ = rustls::crypto::ring::default_provider().install_default();
-        let client = reqwest::Client::builder()
+        let proxied = reqwest::Client::builder()
             .redirect(Policy::none())
             .build()
             .expect("failed to build HTTP client");
-        Self(client)
+        let direct = reqwest::Client::builder()
+            .redirect(Policy::none())
+            .no_proxy()
+            .build()
+            .expect("failed to build direct HTTP client");
+        Self { proxied, direct }
+    }
+
+    fn client_for(&self, url: &Url) -> &reqwest::Client {
+        if url.scheme() == "http" {
+            &self.direct
+        } else {
+            &self.proxied
+        }
+    }
+
+    #[cfg(test)]
+    #[allow(deprecated)]
+    fn with_proxy_for_test(proxy_url: &str) -> Self {
+        let _ = rustls::crypto::ring::default_provider().install_default();
+        let proxied = reqwest::Client::builder()
+            .redirect(Policy::none())
+            .proxy(reqwest::Proxy::all(proxy_url).expect("invalid test proxy URL"))
+            .build()
+            .expect("failed to build proxied test HTTP client");
+        let direct = reqwest::Client::builder()
+            .redirect(Policy::none())
+            .no_proxy()
+            .build()
+            .expect("failed to build direct HTTP client");
+        Self { proxied, direct }
     }
 }
 
@@ -176,7 +209,7 @@ fn build_headers(headers: Option<HashMap<String, String>>) -> Result<HeaderMap, 
 }
 
 pub async fn send_request(
-    client: &reqwest::Client,
+    client: &HttpClient,
     url: &str,
     method: &str,
     headers: Option<HashMap<String, String>>,
@@ -190,6 +223,7 @@ pub async fn send_request(
     let timeout = Duration::from_millis(clamp_timeout_ms(timeout_ms));
 
     let mut builder = client
+        .client_for(&parsed_url)
         .request(req_method.clone(), parsed_url)
         .headers(header_map)
         .timeout(timeout);
@@ -258,7 +292,7 @@ pub async fn http_request(
     timeout_ms: Option<u64>,
 ) -> Result<HttpResponse, HttpError> {
     send_request(
-        &state.0,
+        &state,
         &url,
         &method,
         headers,
@@ -391,7 +425,7 @@ mod tests {
         let mut h1 = HashMap::new();
         h1.insert("x-api-key".into(), "secret-xapi".into());
         let r1 = send_request(
-            &client.0,
+            &client,
             &url,
             "POST",
             Some(h1),
@@ -406,7 +440,7 @@ mod tests {
         let mut h2 = HashMap::new();
         h2.insert("Authorization".into(), "Bearer secret-bearer".into());
         let r2 = send_request(
-            &client.0,
+            &client,
             &url,
             "POST",
             Some(h2),
@@ -418,7 +452,7 @@ mod tests {
         .unwrap();
         assert_eq!(r2.status, 200);
 
-        let r3 = send_request(&client.0, &url, "GET", None, None, None, MAX_RESPONSE_BYTES)
+        let r3 = send_request(&client, &url, "GET", None, None, None, MAX_RESPONSE_BYTES)
             .await
             .unwrap();
         assert_eq!(r3.status, 302);
@@ -453,14 +487,61 @@ mod tests {
         let client = HttpClient::new();
         let url = format!("http://127.0.0.1:{}/cap", addr.port());
 
-        let ok = send_request(&client.0, &url, "GET", None, None, None, 10)
+        let ok = send_request(&client, &url, "GET", None, None, None, 10)
             .await
             .unwrap();
         assert_eq!(ok.body, "1234567890");
 
-        let err = send_request(&client.0, &url, "GET", None, None, None, 10)
+        let err = send_request(&client, &url, "GET", None, None, None, 10)
             .await
             .unwrap_err();
         assert_eq!(err.kind, "too_large");
+    }
+
+    #[tokio::test]
+    async fn loopback_http_bypasses_proxy() {
+        let echo_listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let echo_addr = echo_listener.local_addr().unwrap();
+
+        let spy_listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let spy_addr = spy_listener.local_addr().unwrap();
+        let spy_hits = Arc::new(AtomicUsize::new(0));
+        let spy_hits_srv = Arc::clone(&spy_hits);
+
+        tokio::spawn(async move {
+            if let Ok((mut sock, _)) = echo_listener.accept().await {
+                let _ = read_http_request(&mut sock).await;
+                let resp = "HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok";
+                let _ = sock.write_all(resp.as_bytes()).await;
+            }
+        });
+
+        tokio::spawn(async move {
+            while let Ok((mut sock, _)) = spy_listener.accept().await {
+                spy_hits_srv.fetch_add(1, Ordering::SeqCst);
+                let _ = read_http_request(&mut sock).await;
+                let resp = "HTTP/1.1 502 Bad Gateway\r\nContent-Length: 5\r\nConnection: close\r\n\r\nproxy";
+                let _ = sock.write_all(resp.as_bytes()).await;
+            }
+        });
+
+        let proxy_url = format!("http://127.0.0.1:{}", spy_addr.port());
+        let client = HttpClient::with_proxy_for_test(&proxy_url);
+        let echo_url = format!("http://127.0.0.1:{}/v1/chat/completions", echo_addr.port());
+
+        let resp = send_request(
+            &client,
+            &echo_url,
+            "GET",
+            None,
+            None,
+            None,
+            MAX_RESPONSE_BYTES,
+        )
+        .await
+        .unwrap();
+        assert_eq!(resp.status, 200);
+        assert_eq!(resp.body, "ok");
+        assert_eq!(spy_hits.load(Ordering::SeqCst), 0);
     }
 }
