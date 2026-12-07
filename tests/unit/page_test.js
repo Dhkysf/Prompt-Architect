@@ -318,7 +318,7 @@ const cases = [
         assert.strictEqual(h.elements.compiledOutput.textContent, GOLDEN_GPT_MARKDOWN);
         assert.strictEqual(h.elements.charCountLabel.textContent, `${GOLDEN_GPT_MARKDOWN.length.toLocaleString()} chars · ~${Math.ceil(GOLDEN_GPT_MARKDOWN.length / 4).toLocaleString()} tokens`);
     }],
-    ["format toggle preserves extra classes and updates aria-pressed on both pages", () => {
+    ["format toggle preserves extra classes and updates aria-pressed on all 3 pages", () => {
         const hc = createPageHarness("claude");
         hc.elements.formatCleanBtn.classList.add("cursor-pointer", "focus-visible:ring-2");
         hc.elements.formatXmlBtn.classList.add("cursor-pointer", "focus-visible:ring-2");

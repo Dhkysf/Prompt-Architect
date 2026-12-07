@@ -12,4 +12,4 @@ These files are downloaded verbatim and never edited.
 1. Download the new pinned version from two independent sources where available (for example, unpkg and jsDelivr).
 2. Compute and compare the `sha384` hash of both downloads to confirm they match byte-for-byte.
 3. Save the file into `vendor/` with its version in the filename (never edit vendored files).
-4. Update the table above and the `<script src>` paths in both HTML files in the same commit.
+4. Update the table above and the `<script src>` paths in the 3 editor pages in the same commit.

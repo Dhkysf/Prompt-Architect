@@ -123,6 +123,7 @@ Then open `http://localhost:8765/index.html` in your browser.
 │  ├─ helpers/
 │  │  └─ harness.js
 │  ├─ unit/
+│  │  ├─ contrast_test.js
 │  │  ├─ copy_test.js
 │  │  ├─ desktop_test.js
 │  │  ├─ fetch_test.js
@@ -134,7 +135,8 @@ Then open `http://localhost:8765/index.html` in your browser.
 │  │  └─ settings_test.js
 │  └─ run_all.js
 ├─ tools/
-│  ├─ serve.js
+│  │  ├─ assets.js
+│  │  ├─ serve.js
 │  └─ stage_desktop.js
 ├─ src-tauri/
 │  ├─ capabilities/
@@ -146,6 +148,7 @@ Then open `http://localhost:8765/index.html` in your browser.
 │  │  └─ secrets.rs
 │  ├─ app-icon.svg
 │  ├─ build.rs
+│  ├─ Cargo.lock
 │  ├─ Cargo.toml
 │  └─ tauri.conf.json
 ├─ vendor/
@@ -156,6 +159,7 @@ Then open `http://localhost:8765/index.html` in your browser.
 ├─ .gitattributes
 ├─ .gitignore
 ├─ AGENTS.md
+├─ LICENSE
 └─ README.md
 ```
 
@@ -165,7 +169,7 @@ Then open `http://localhost:8765/index.html` in your browser.
 node tests/run_all.js
 ```
 
-Expected result: `9 files, 0 failed`.
+Expected result: `10 files, 0 failed`.
 
 ## Desktop app (Windows, Tauri v2)
 

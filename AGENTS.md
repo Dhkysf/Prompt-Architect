@@ -40,7 +40,7 @@ Owner: a beginner on Windows who uses the app personally. The repo is **public**
 │  │  ├─ ui.js         initIcons, showStatus, hideStatus, copyText
 │  │  ├─ net.js        secret extraction/sanitizing, rate-limit wait, non-JSON errors, fetchWithRetry
 │  │  ├─ parse.js      parseJsonResponse, coerceFieldValue, validateStructuredResponse
-│  │  ├─ providers.js  Gemini & OpenAI-compatible calls, resolveRequestSettings, testConnection, generateStructuredPrompt
+│  │  ├─ providers.js  Gemini, Anthropic & OpenAI-compatible calls, resolveRequestSettings, testConnection, generateStructuredPrompt
 │  │  ├─ history.js    per-page prompt history storage, snapshot & render factory
 │  │  └─ page.js       PA.initPage controller and window.* globals
 │  └─ pages/
@@ -51,6 +51,7 @@ Owner: a beginner on Windows who uses the app personally. The repo is **public**
 │  ├─ helpers/
 │  │  └─ harness.js        Shared VM harness, HTML script loader, and DOM/localStorage/fetch/clock stubs
 │  ├─ unit/
+│  │  ├─ contrast_test.js  Node unit test for WCAG AA contrast ratios on all 3 editor pages
 │  │  ├─ copy_test.js      Node unit test for copy label timer and clipboard fallback
 │  │  ├─ desktop_test.js   Node unit test for Tauri external-link handler, staging script, and config
 │  │  ├─ fetch_test.js     Node unit test for rate limits, non-JSON, Base URL & provider casing
@@ -75,6 +76,7 @@ Owner: a beginner on Windows who uses the app personally. The repo is **public**
 │  │  └─ secrets.rs
 │  ├─ app-icon.svg
 │  ├─ build.rs
+│  ├─ Cargo.lock
 │  ├─ Cargo.toml
 │  └─ tauri.conf.json
 ├─ vendor/
@@ -86,6 +88,7 @@ Owner: a beginner on Windows who uses the app personally. The repo is **public**
 ├─ .gitattributes
 ├─ .gitignore
 ├─ AUDIT.md
+├─ LICENSE
 ├─ README.md
 └─ AGENTS.md
 ```
@@ -130,7 +133,7 @@ The app must work when the owner double-clicks the HTML file (`file://`):
 The owner starts prompts with `/ponytail` (skill from `DietrichGebert/ponytail`). Apply its rules to **every** coding task in this repo, even if the prompt does not start with `/ponytail`:
 
 - Before writing, check in this order: does it need to exist → already in this codebase (`window.PA`, existing helpers) → browser/platform feature → minimum code that works.
-- Shortest *complete* diff: finish every caller and both pages. No speculative options, wrappers or "for later" code.
+- Shortest *complete* diff: finish every caller and all 3 editor pages. No speculative options, wrappers or "for later" code.
 - Never cut validation, error handling, security (section 3) or accessibility.
 - End your reply with 1–2 lines: what you skipped or did not check, and any risk the owner must know.
 - If the `/ponytail-review` skill is installed, run it on your diff before committing non-trivial changes.
@@ -144,7 +147,7 @@ If codegraph tools (`codegraph_*` MCP tools) are available:
 - Re-index after you add, move or rename files.
 - If codegraph creates an index folder inside the repo, make sure it is in `.gitignore`. Never commit it.
 
-If codegraph is not available, fall back to reading the files. This repo is small (2 HTML files + 3 JS files). Do not invent codegraph output.
+If codegraph is not available, fall back to reading the files. This repo is small (4 HTML files, 13 app JS files, and 3 Rust files). Do not invent codegraph output.
 
 ## 6. Verification (before every commit)
 
@@ -192,7 +195,7 @@ Types:
 - `test`: tests or self-checks only
 - `revert`: revert an earlier commit
 
-Scopes (optional, use when the change is limited to one area): `claude`, `gemini`, `common`, `config`, `readme`, `agents`.
+Scopes (optional, use when the change is limited to one area): `claude`, `gemini`, `gpt`, `common`, `desktop`, `config`, `readme`, `agents`.
 
 Examples:
 
@@ -210,7 +213,6 @@ docs(agents): document codegraph usage
 - Every new config field goes in `config.example.js` (placeholder/default), in `README.md`, and gets a safe fallback in `js/core/settings.js`. All in the same commit.
 - Keep `README.md` beginner-friendly for Windows: one PowerShell block per step, with the expected result.
 - Update the layout tree in this file when files are added, moved or removed.
-- Do not add a LICENSE. The owner will choose one.
 
 ## 9. Talking to the owner
 
