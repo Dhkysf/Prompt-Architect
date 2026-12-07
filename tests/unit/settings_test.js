@@ -419,6 +419,35 @@ const cases = [
         h.setResponder(async () => geminiOk());
         await h.runGenerate();
         assert.strictEqual(h.fetchRequests[0].options.headers["x-goog-api-key"], "old-gem-only");
+    }],
+    ["malformed localStorage settings never throw in initApiSettings or getActiveSettings", () => {
+        const malformed = [
+            "null",
+            "[]",
+            "123",
+            "\"x\"",
+            '{"geminiApiKey":123}',
+            '{"geminiModel":{}}',
+            '{"customBaseUrl":42}',
+            '{"provider":5}'
+        ];
+        for (const raw of malformed) {
+            const h = createHarness({ config: undefined });
+            h.storage[STORAGE_KEY] = raw;
+            h.window.PA.initApiSettings("claude");
+            const s = h.window.PA._.getActiveSettings();
+            assert.strictEqual(s.provider, "gemini");
+            assert.strictEqual(s.apiKey, "");
+            assert.strictEqual(s.model, "gemini-3-flash-preview");
+            assert.strictEqual(s.baseUrl, "http://localhost:20128/v1");
+        }
+
+        const hMixed = createHarness({ config: undefined });
+        hMixed.storage[STORAGE_KEY] = '{"provider":5,"geminiModel":"valid-m","unknownField":"x"}';
+        hMixed.window.PA.initApiSettings("claude");
+        const sMixed = hMixed.window.PA._.getActiveSettings();
+        assert.strictEqual(sMixed.provider, "gemini");
+        assert.strictEqual(sMixed.model, "valid-m");
     }]
 ];
 

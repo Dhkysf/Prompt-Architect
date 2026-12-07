@@ -156,7 +156,18 @@
     function readSavedSettings() {
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
-            return raw ? JSON.parse(raw) : {};
+            if (!raw) return {};
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+                return {};
+            }
+            const clean = {};
+            for (const key of Object.keys(DEFAULT_CONFIG)) {
+                if (Object.prototype.hasOwnProperty.call(parsed, key) && typeof parsed[key] === "string") {
+                    clean[key] = parsed[key];
+                }
+            }
+            return clean;
         } catch (_) {
             return {};
         }
