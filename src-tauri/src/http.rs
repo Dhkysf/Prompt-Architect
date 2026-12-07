@@ -201,6 +201,9 @@ fn build_headers(headers: Option<HashMap<String, String>>) -> Result<HeaderMap, 
         }
         let name = HeaderName::from_bytes(k.as_bytes())
             .map_err(|_| HttpError::blocked("Invalid request header name."))?;
+        if map.contains_key(&name) {
+            return Err(HttpError::blocked("Duplicate request header name."));
+        }
         let value = HeaderValue::from_str(&v)
             .map_err(|_| HttpError::blocked("Invalid request header value."))?;
         map.insert(name, value);
@@ -543,5 +546,14 @@ mod tests {
         assert_eq!(resp.status, 200);
         assert_eq!(resp.body, "ok");
         assert_eq!(spy_hits.load(Ordering::SeqCst), 0);
+    }
+
+    #[test]
+    fn build_headers_rejects_case_insensitive_duplicates() {
+        let mut h = HashMap::new();
+        h.insert("Authorization".into(), "Bearer a".into());
+        h.insert("authorization".into(), "Bearer b".into());
+        let err = build_headers(Some(h)).unwrap_err();
+        assert_eq!(err.kind, "blocked");
     }
 }
