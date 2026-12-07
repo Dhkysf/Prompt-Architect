@@ -2,9 +2,9 @@ tailwind.config = {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Inter', 'sans-serif'],
-                serif: ['Newsreader', 'serif'],
-                mono: ['JetBrains Mono', 'monospace'],
+                sans: ['Inter', 'Segoe UI', 'system-ui', 'sans-serif'],
+                serif: ['Newsreader', 'Georgia', 'serif'],
+                mono: ['JetBrains Mono', 'Consolas', 'Cascadia Mono', 'monospace'],
             },
             colors: {
                 claude: {

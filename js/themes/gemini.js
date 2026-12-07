@@ -2,9 +2,9 @@ tailwind.config = {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Inter', 'sans-serif'],
-                display: ['Plus Jakarta Sans', 'sans-serif'],
-                mono: ['JetBrains Mono', 'monospace'],
+                sans: ['Inter', 'Segoe UI', 'system-ui', 'sans-serif'],
+                display: ['Plus Jakarta Sans', 'Segoe UI', 'system-ui', 'sans-serif'],
+                mono: ['JetBrains Mono', 'Consolas', 'Cascadia Mono', 'monospace'],
             },
             colors: {
                 gemini: {

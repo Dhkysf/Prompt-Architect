@@ -2,8 +2,8 @@ tailwind.config = {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Inter', 'sans-serif'],
-                mono: ['JetBrains Mono', 'monospace'],
+                sans: ['Inter', 'Segoe UI', 'system-ui', 'sans-serif'],
+                mono: ['JetBrains Mono', 'Consolas', 'Cascadia Mono', 'monospace'],
             },
             colors: {
                 gpt: {
