@@ -448,6 +448,28 @@ const cases = [
         const sMixed = hMixed.window.PA._.getActiveSettings();
         assert.strictEqual(sMixed.provider, "gemini");
         assert.strictEqual(sMixed.model, "valid-m");
+    }],
+    ["web copy unchanged: Remember label, key placeholder, and missing key/model banners keep browser/config.js wording", async () => {
+        const h = createHarness({
+            config: { provider: "gemini", geminiApiKey: "", openaiApiKey: "k-openai", openaiModel: "" }
+        });
+        h.window.PA.initApiSettings("claude");
+
+        assert.strictEqual(h.elements["pa-remember-label"].textContent, "Remember on this browser");
+        assert.strictEqual(h.elements["pa-api-key"].placeholder, "Paste API key (or set in config.js)");
+
+        await h.runGenerate();
+        assert.strictEqual(h.elements.statusMessage.textContent, "Add your API key in API settings or config.js");
+
+        h.elements["pa-provider"].value = "openai";
+        h.elements["pa-provider"].dispatch("change");
+        await h.runGenerate();
+        assert.strictEqual(h.elements.statusMessage.textContent, "Please enter a model name in API settings or config.js.");
+
+        h.elements["pa-provider"].value = "custom";
+        h.elements["pa-provider"].dispatch("change");
+        await h.runGenerate();
+        assert.strictEqual(h.elements.statusMessage.textContent, "Please enter a model name in API settings or config.js.");
     }]
 ];
 

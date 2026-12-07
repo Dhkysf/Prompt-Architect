@@ -110,6 +110,7 @@ function createHarness({ config, saved = null } = {}) {
         "pa-base-url": makeElement(""),
         "pa-key-header": makeElement("x-api-key"),
         "pa-remember": makeElement(""),
+        "pa-remember-label": Object.assign(makeElement(""), { textContent: "Remember on this browser" }),
         "pa-test-btn": Object.assign(makeElement(""), { textContent: "Test connection" }),
         "pa-forget-btn": makeElement(""),
         "pa-key-link": makeElement(""),

@@ -438,6 +438,55 @@ const cases = [
         assert.strictEqual(h.window.PA._.getActiveSettings().apiKey, "");
         assert.strictEqual(h.elements["pa-api-key"].value, "");
         assert.strictEqual(keyring.gemini, undefined);
+    }],
+    ["desktop copy: Remember label, key placeholder, missing key/model banners, and localhost error omit web/config.js/CORS wording", async () => {
+        const h = createHarness({
+            config: { provider: "gemini", geminiApiKey: "", openaiApiKey: "k-openai", openaiModel: "" }
+        });
+        h.window.__TAURI__ = {
+            core: {
+                invoke: async (cmd) => {
+                    if (cmd === "secrets_load") return {};
+                    if (cmd === "http_request") {
+                        throw { kind: "network", message: "connection refused" };
+                    }
+                    return null;
+                }
+            }
+        };
+
+        h.window.PA.initApiSettings("claude");
+        await h.window.PA._.waitForSettingsReady();
+
+        assert.strictEqual(h.elements["pa-remember-label"].textContent, "Remember on this device (Windows Credential Manager)");
+        assert.strictEqual(h.elements["pa-api-key"].placeholder, "Paste API key");
+        assert.strictEqual(h.elements["pa-api-key"].placeholder.includes("config.js"), false);
+
+        await h.runGenerate();
+        assert.strictEqual(h.elements.statusMessage.textContent, "Add your API key in API settings");
+
+        h.elements["pa-provider"].value = "openai";
+        h.elements["pa-provider"].dispatch("change");
+        await h.runGenerate();
+        assert.strictEqual(h.elements.statusMessage.textContent, "Please enter a model name in API settings.");
+
+        h.elements["pa-provider"].value = "custom";
+        h.elements["pa-provider"].dispatch("change");
+        await h.runGenerate();
+        assert.strictEqual(h.elements.statusMessage.textContent, "Please enter a model name in API settings.");
+
+        h.elements["pa-model"].value = "m";
+        h.elements["pa-model"].dispatch("input");
+        let caught = null;
+        try {
+            await h.runGenerate();
+        } catch (err) {
+            caught = err;
+        }
+        assert.ok(caught);
+        assert.strictEqual(caught.message, "Cannot reach http://localhost:20128/v1. Is 9router (or your local gateway) running?");
+        assert.strictEqual(caught.message.includes("CORS"), false);
+        assert.strictEqual(caught.message.includes("F12"), false);
     }]
 ];
 

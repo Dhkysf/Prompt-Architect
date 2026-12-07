@@ -33,6 +33,9 @@
             }, providerLabel || PA._.PROVIDER_META.custom.label, maxRetries);
         } catch (err) {
             if (err instanceof TypeError && PA._.isLocalhostUrl(cleanBaseUrl)) {
+                if (PA._.isDesktopApp && PA._.isDesktopApp()) {
+                    throw new Error(`Cannot reach ${cleanBaseUrl}. Is 9router (or your local gateway) running?`);
+                }
                 if (window.location && window.location.protocol === "file:") {
                     throw new Error("9router blocks pages opened as a file (Origin: null). Start node tools/serve.js and open http://localhost:8765/index.html, then enter your keys in API settings.");
                 }
@@ -190,6 +193,7 @@
     function resolveRequestSettings(themePrefix) {
         const { provider, apiKey, model, baseUrl, customKeyHeader } = PA._.getActiveSettings();
         const meta = PA._.PROVIDER_META[provider];
+        const desktop = Boolean(PA._.isDesktopApp && PA._.isDesktopApp());
 
         if (provider === "custom") {
             const validBaseUrl = PA._.validateCustomBaseUrl(baseUrl);
@@ -198,20 +202,20 @@
                 return null;
             }
             if (!model) {
-                PA.showStatus("Please enter a model name in API settings or config.js.", "error", themePrefix);
+                PA.showStatus(desktop ? "Please enter a model name in API settings." : "Please enter a model name in API settings or config.js.", "error", themePrefix);
                 return null;
             }
             return { provider, kind: meta.kind, apiKey, keyHeader: customKeyHeader, jsonMode: meta.jsonMode, model, baseUrl: validBaseUrl, providerLabel: meta.label };
         }
 
         if (!apiKey) {
-            PA.showStatus("Add your API key in API settings or config.js", "error", themePrefix);
+            PA.showStatus(desktop ? "Add your API key in API settings" : "Add your API key in API settings or config.js", "error", themePrefix);
             return null;
         }
 
         const resolvedModel = model || meta.defaultModel || "";
         if (!resolvedModel) {
-            PA.showStatus("Please enter a model name in API settings or config.js.", "error", themePrefix);
+            PA.showStatus(desktop ? "Please enter a model name in API settings." : "Please enter a model name in API settings or config.js.", "error", themePrefix);
             return null;
         }
 

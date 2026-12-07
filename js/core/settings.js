@@ -128,6 +128,10 @@
         return Object.assign({}, DEFAULT_CONFIG, window.PA_CONFIG || {});
     }
 
+    function isDesktopApp() {
+        return typeof window !== "undefined" && Boolean(window.__TAURI__);
+    }
+
     function getTauriInvoke() {
         const tauri = typeof window !== "undefined" ? window.__TAURI__ : null;
         return (tauri && tauri.core && typeof tauri.core.invoke === "function")
@@ -225,6 +229,7 @@
         const baseUrlEl = document.getElementById('pa-base-url');
         const keyHeaderEl = document.getElementById('pa-key-header');
         const rememberEl = document.getElementById('pa-remember');
+        const rememberLabelEl = document.getElementById('pa-remember-label');
         const forgetBtn = document.getElementById('pa-forget-btn');
         const keyLinkEl = document.getElementById('pa-key-link');
         const hintEl = document.getElementById('pa-settings-hint');
@@ -263,6 +268,9 @@
         rememberEl.checked = isDesktop
             ? (Object.keys(stripSecretKeys(saved)).length > 0 || hasLegacyKeyProp)
             : Object.keys(saved).length > 0;
+        if (rememberLabelEl && isDesktopApp()) {
+            rememberLabelEl.textContent = "Remember on this device (Windows Credential Manager)";
+        }
         providerEl.value = uiState.provider;
 
         function syncInputsFromState() {
@@ -274,10 +282,13 @@
             const kf = keyField(p);
             const mf = modelField(p);
 
+            const desktop = isDesktopApp();
             keyEl.value = uiState[kf] || "";
-            keyEl.placeholder = (!uiState[kf] && (cfg[kf] || "").trim())
+            keyEl.placeholder = (!desktop && !uiState[kf] && (cfg[kf] || "").trim())
                 ? "Using key from config.js"
-                : (p === "custom" ? "API key (optional for local gateways)" : "Paste API key (or set in config.js)");
+                : (p === "custom"
+                    ? "API key (optional for local gateways)"
+                    : (desktop ? "Paste API key" : "Paste API key (or set in config.js)"));
 
             modelEl.value = uiState[mf] || cfg[mf] || "";
             modelEl.placeholder = meta.modelPlaceholder;
@@ -523,6 +534,7 @@
     PA._.PROVIDER_META = PROVIDER_META;
     PA._.validateCustomBaseUrl = validateCustomBaseUrl;
     PA._.isLocalhostUrl = isLocalhostUrl;
+    PA._.isDesktopApp = isDesktopApp;
     PA._.getHostFromUrl = getHostFromUrl;
     PA._.getActiveSettings = getActiveSettings;
     PA._.waitForSettingsReady = () => keyringChain;
