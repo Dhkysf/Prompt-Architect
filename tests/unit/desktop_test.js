@@ -143,13 +143,18 @@ const cases = [
             fs.mkdirSync(path.join(outDir, "stale"), { recursive: true });
 
             for (const page of ["index.html", "claude.html", "gemini.html", "gpt.html"]) {
-                fs.writeFileSync(path.join(fakeRepo, page), '<html><script src="js/core/ui.js"></script></html>');
+                fs.writeFileSync(
+                    path.join(fakeRepo, page),
+                    '<html><link rel="stylesheet" href="css/app.css"><script src="js/core/ui.js"></script><script src="vendor/lucide.js"></script></html>'
+                );
             }
             fs.writeFileSync(path.join(fakeRepo, "prototype.html"), "<html></html>");
             fs.writeFileSync(path.join(fakeRepo, "config.js"), "window.PA_CONFIG={geminiApiKey:'secret'};");
             fs.writeFileSync(path.join(fakeRepo, ".env"), "SECRET=1");
             fs.writeFileSync(path.join(fakeRepo, "css", "app.css"), "body{}");
             fs.writeFileSync(path.join(fakeRepo, "js", "core", "ui.js"), "console.log(1);");
+            fs.writeFileSync(path.join(fakeRepo, "js", "secret.local.js"), "console.log('secret');");
+            fs.writeFileSync(path.join(fakeRepo, "js", "scratch.js"), "console.log('scratch');");
             fs.writeFileSync(path.join(fakeRepo, "vendor", "lucide.js"), "console.log(2);");
             fs.writeFileSync(path.join(fakeRepo, "vendor", "README.md"), "# readme");
             fs.writeFileSync(path.join(outDir, "stale", "old.txt"), "stale");
@@ -161,6 +166,8 @@ const cases = [
             assert.strictEqual(fs.existsSync(path.join(outDir, "prototype.html")), false);
             assert.strictEqual(fs.existsSync(path.join(outDir, "css", "app.css")), true);
             assert.strictEqual(fs.existsSync(path.join(outDir, "js", "core", "ui.js")), true);
+            assert.strictEqual(fs.existsSync(path.join(outDir, "js", "secret.local.js")), false);
+            assert.strictEqual(fs.existsSync(path.join(outDir, "js", "scratch.js")), false);
             assert.strictEqual(fs.existsSync(path.join(outDir, "vendor", "lucide.js")), true);
             assert.strictEqual(fs.existsSync(path.join(outDir, "config.js")), false);
             assert.strictEqual(fs.existsSync(path.join(outDir, ".env")), false);
@@ -169,6 +176,12 @@ const cases = [
 
             // Missing referenced asset fails loudly
             fs.writeFileSync(path.join(fakeRepo, "claude.html"), '<html><script src="js/missing.js"></script></html>');
+            assert.throws(() => {
+                execFileSync(process.execPath, [path.join(ROOT, "tools", "stage_desktop.js"), fakeRepo, outDir], { stdio: "pipe" });
+            });
+
+            // Forbidden asset reference (*.local.js) fails loudly
+            fs.writeFileSync(path.join(fakeRepo, "claude.html"), '<html><script src="js/secret.local.js"></script></html>');
             assert.throws(() => {
                 execFileSync(process.execPath, [path.join(ROOT, "tools", "stage_desktop.js"), fakeRepo, outDir], { stdio: "pipe" });
             });

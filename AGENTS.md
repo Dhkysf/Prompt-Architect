@@ -62,6 +62,7 @@ Owner: a beginner on Windows who uses the app personally. The repo is **public**
 │  │  └─ settings_test.js  Node unit test for settings priority, Remember/Forget & localhost errors
 │  └─ run_all.js           Test runner executing all tests/unit/*_test.js files
 ├─ tools/
+│  ├─ assets.js            Shared strict asset allowlist for stage_desktop.js and serve.js
 │  ├─ serve.js             Dev-only static server on 127.0.0.1:8765 for browser tests (never serves config.js)
 │  └─ stage_desktop.js     Stages allowlisted HTML/CSS/JS/vendor assets into gitignored src-tauri/dist/
 ├─ src-tauri/              Tauri v2 Windows desktop wrapper (cargo tauri dev / cargo tauri build)
