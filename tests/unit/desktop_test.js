@@ -487,6 +487,43 @@ const cases = [
         assert.strictEqual(caught.message, "Cannot reach http://localhost:20128/v1. Is 9router (or your local gateway) running?");
         assert.strictEqual(caught.message.includes("CORS"), false);
         assert.strictEqual(caught.message.includes("F12"), false);
+    }],
+    ["desktop bundle includes THIRD-PARTY-LICENSES.txt, LICENSE, NSIS licenseFile, and matching 0.1.0 versions", () => {
+        const noticesPath = path.join(ROOT, "THIRD-PARTY-LICENSES.txt");
+        assert.ok(fs.existsSync(noticesPath), "THIRD-PARTY-LICENSES.txt must exist at repo root");
+        const notices = fs.readFileSync(noticesPath, "utf8");
+        assert.ok(notices.includes("Tailwind CSS"), "THIRD-PARTY-LICENSES.txt must include Tailwind CSS");
+        assert.ok(notices.includes("Tailwind Labs"), "THIRD-PARTY-LICENSES.txt must include Tailwind Labs copyright");
+        assert.ok(notices.includes("Lucide"), "THIRD-PARTY-LICENSES.txt must include Lucide");
+        assert.ok(notices.includes("Cole Bemis"), "THIRD-PARTY-LICENSES.txt must include Cole Bemis copyright");
+
+        const cratesPath = path.join(ROOT, "tests", "helpers", "desktop_crates.json");
+        assert.ok(fs.existsSync(cratesPath), "tests/helpers/desktop_crates.json must exist");
+        const crates = JSON.parse(fs.readFileSync(cratesPath, "utf8"));
+        assert.ok(Array.isArray(crates) && crates.length > 0, "desktop_crates.json must be a non-empty array");
+
+        const lockText = fs.readFileSync(path.join(ROOT, "src-tauri", "Cargo.lock"), "utf8");
+        const lockNames = new Set(Array.from(lockText.matchAll(/^name = "([^"]+)"/gm), m => m[1]));
+        for (const name of crates) {
+            assert.ok(lockNames.has(name), `Crate ${name} in desktop_crates.json must exist in Cargo.lock`);
+            const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            assert.match(notices, new RegExp(`^  - ${escaped} `, "m"), `THIRD-PARTY-LICENSES.txt must list ${name}`);
+        }
+
+        const conf = JSON.parse(fs.readFileSync(path.join(ROOT, "src-tauri", "tauri.conf.json"), "utf8"));
+        assert.strictEqual(conf.bundle.licenseFile, "../LICENSE");
+        assert.deepStrictEqual(conf.bundle.resources, {
+            "../LICENSE": "LICENSE",
+            "../THIRD-PARTY-LICENSES.txt": "THIRD-PARTY-LICENSES.txt"
+        });
+        assert.ok(fs.existsSync(path.resolve(ROOT, "src-tauri", "../LICENSE")));
+        assert.ok(fs.existsSync(path.resolve(ROOT, "src-tauri", "../THIRD-PARTY-LICENSES.txt")));
+
+        assert.strictEqual(conf.version, "0.1.0");
+        const cargoToml = fs.readFileSync(path.join(ROOT, "src-tauri", "Cargo.toml"), "utf8");
+        assert.match(cargoToml, /^version = "0\.1\.0"$/m);
+        const readme = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
+        assert.ok(readme.includes("Prompt Architect_0.1.0_x64-setup.exe"), "README.md must reference Prompt Architect_0.1.0_x64-setup.exe");
     }]
 ];
 
