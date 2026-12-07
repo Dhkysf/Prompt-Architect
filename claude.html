@@ -23,7 +23,7 @@
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <!-- Claude-inspired Sunburst SVG Icon -->
-                <svg class="w-7 h-7 text-claude-accent shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <svg aria-hidden="true" class="w-7 h-7 text-claude-accent shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                     <line x1="12" y1="2" x2="12" y2="22"></line>
                     <line x1="2" y1="12" x2="22" y2="12"></line>
                     <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
@@ -45,7 +45,7 @@
                     <a href="gemini.html" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-claude-surface hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition whitespace-nowrap">Gemini</a>
                     <a href="gpt.html" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-claude-surface hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition whitespace-nowrap">GPT-5.1</a>
                 </nav>
-                <button data-action="load-example" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-claude-surface hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition flex items-center gap-1.5 cursor-pointer" title="Load the exact SaaS Go-To-Market example from the blueprint">
+                <button type="button" data-action="load-example" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-claude-surface hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition flex items-center gap-1.5 cursor-pointer" title="Load the exact SaaS Go-To-Market example from the blueprint">
                     <i data-lucide="sparkles" class="w-3.5 h-3.5 text-claude-accent"></i>
                     <span class="hidden sm:inline">Load Blueprint Example</span>
                     <span class="sm:hidden">Example</span>
@@ -175,18 +175,19 @@
                 <div class="mt-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="text-xs text-claude-muted mr-1">Try:</span>
-                        <button data-action="quick-idea" data-idea="Build a full-stack SaaS MVP architecture using Next.js and Supabase in 4 weeks" class="text-xs px-2.5 py-1.5 rounded-lg bg-claude-bg hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition text-left cursor-pointer">
+                        <button type="button" data-action="quick-idea" data-idea="Build a full-stack SaaS MVP architecture using Next.js and Supabase in 4 weeks" class="text-xs px-2.5 py-1.5 rounded-lg bg-claude-bg hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition text-left cursor-pointer">
                             SaaS MVP Architecture
                         </button>
-                        <button data-action="quick-idea" data-idea="Write a cold outreach email sequence for B2B enterprise HR directors" class="text-xs px-2.5 py-1.5 rounded-lg bg-claude-bg hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition text-left cursor-pointer">
+                        <button type="button" data-action="quick-idea" data-idea="Write a cold outreach email sequence for B2B enterprise HR directors" class="text-xs px-2.5 py-1.5 rounded-lg bg-claude-bg hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition text-left cursor-pointer">
                             B2B Cold Outreach
                         </button>
-                        <button data-action="quick-idea" data-idea="Design a 30-day beginner hypertrophy workout and high-protein meal plan" class="text-xs px-2.5 py-1.5 rounded-lg bg-claude-bg hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition text-left cursor-pointer">
+                        <button type="button" data-action="quick-idea" data-idea="Design a 30-day beginner hypertrophy workout and high-protein meal plan" class="text-xs px-2.5 py-1.5 rounded-lg bg-claude-bg hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition text-left cursor-pointer">
                             Fitness & Meal Plan
                         </button>
                     </div>
 
                     <button 
+                        type="button"
                         id="generateBtn" 
                         data-action="architect" 
                         class="px-6 py-3 rounded-xl bg-[#b05336] hover:bg-[#b85c3e] active:scale-[0.99] text-white font-medium text-sm sm:text-base shadow-lg shadow-claude-accent/20 transition flex items-center justify-center gap-2 shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
@@ -219,7 +220,7 @@
                         <span>Prompt Anatomy</span>
                         <span class="text-xs font-sans font-normal px-2 py-0.5 rounded-full bg-claude-surface border border-claude-border text-claude-muted">Editable</span>
                     </h2>
-                    <button data-action="clear-all" class="text-xs text-claude-muted hover:text-claude-text transition flex items-center gap-1 cursor-pointer">
+                    <button type="button" data-action="clear-all" class="text-xs text-claude-muted hover:text-claude-text transition flex items-center gap-1 cursor-pointer">
                         <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
                         Clear
                     </button>
@@ -383,6 +384,7 @@
                         </div>
                         <div class="flex items-center gap-2">
                             <button 
+                                type="button"
                                 id="copyBtn"
                                 data-action="copy-prompt" 
                                 class="px-3 py-1.5 rounded-lg bg-claude-accent/15 hover:bg-claude-accent/25 border border-claude-accent/40 text-claude-accentText text-xs font-medium transition flex items-center gap-1.5 cursor-pointer"
@@ -403,7 +405,7 @@
                     </div>
 
                     <!-- Preview Body -->
-                    <div class="p-5 max-h-[600px] overflow-y-auto">
+                    <div tabindex="0" role="region" aria-label="Compiled prompt preview" class="p-5 max-h-[600px] overflow-y-auto">
                         <pre id="compiledOutput" class="font-mono text-xs sm:text-[13px] leading-relaxed text-claude-text whitespace-pre-wrap break-words selection:bg-claude-accent/30">Your architected master prompt will appear here once generated or edited...</pre>
                     </div>
 

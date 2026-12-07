@@ -23,7 +23,7 @@
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <!-- Gemini 4-Point Sparkle SVG Icon -->
-                <svg class="w-7 h-7 shrink-0" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg aria-hidden="true" class="w-7 h-7 shrink-0" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M14 2C14 8.62742 19.3726 14 26 14C19.3726 14 14 19.3726 14 26C14 19.3726 8.62742 14 2 14C8.62742 14 14 8.62742 14 2Z" fill="url(#gemini_spark_grad)"/>
                     <defs>
                         <linearGradient id="gemini_spark_grad" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
@@ -45,7 +45,7 @@
                     <a href="claude.html" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-gemini-surface hover:bg-gemini-surfaceHover border border-gemini-border text-gemini-muted hover:text-gemini-text transition whitespace-nowrap">Claude</a>
                     <a href="gpt.html" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-gemini-surface hover:bg-gemini-surfaceHover border border-gemini-border text-gemini-muted hover:text-gemini-text transition whitespace-nowrap">GPT-5.1</a>
                 </nav>
-                <button data-action="load-example" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-gemini-surface hover:bg-gemini-surfaceHover border border-gemini-border text-gemini-muted hover:text-gemini-text transition flex items-center gap-1.5 cursor-pointer" title="Load the exact SaaS Go-To-Market blueprint from the image">
+                <button type="button" data-action="load-example" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-gemini-surface hover:bg-gemini-surfaceHover border border-gemini-border text-gemini-muted hover:text-gemini-text transition flex items-center gap-1.5 cursor-pointer" title="Load the exact SaaS Go-To-Market blueprint from the image">
                     <i data-lucide="sparkles" class="w-3.5 h-3.5 text-gemini-blue"></i>
                     <span class="hidden sm:inline">Load Blueprint Example</span>
                     <span class="sm:hidden">Example</span>
@@ -175,18 +175,19 @@
                 <div class="mt-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="text-xs text-gemini-muted mr-1">Try:</span>
-                        <button data-action="quick-idea" data-idea="Review my Python FastAPI codebase for security vulnerabilities and latency bottlenecks" class="text-xs px-2.5 py-1.5 rounded-lg bg-gemini-bg hover:bg-gemini-surfaceHover border border-gemini-border text-gemini-muted hover:text-gemini-text transition text-left cursor-pointer">
+                        <button type="button" data-action="quick-idea" data-idea="Review my Python FastAPI codebase for security vulnerabilities and latency bottlenecks" class="text-xs px-2.5 py-1.5 rounded-lg bg-gemini-bg hover:bg-gemini-surfaceHover border border-gemini-border text-gemini-muted hover:text-gemini-text transition text-left cursor-pointer">
                             Code Security Audit
                         </button>
-                        <button data-action="quick-idea" data-idea="Analyze Q3 customer churn transcripts and propose 5 high-ROI retention experiments" class="text-xs px-2.5 py-1.5 rounded-lg bg-gemini-bg hover:bg-gemini-surfaceHover border border-gemini-border text-gemini-muted hover:text-gemini-text transition text-left cursor-pointer">
+                        <button type="button" data-action="quick-idea" data-idea="Analyze Q3 customer churn transcripts and propose 5 high-ROI retention experiments" class="text-xs px-2.5 py-1.5 rounded-lg bg-gemini-bg hover:bg-gemini-surfaceHover border border-gemini-border text-gemini-muted hover:text-gemini-text transition text-left cursor-pointer">
                             Churn Transcript Analysis
                         </button>
-                        <button data-action="quick-idea" data-idea="Create a technical PRD for an offline-first mobile note-taking app with AI search" class="text-xs px-2.5 py-1.5 rounded-lg bg-gemini-bg hover:bg-gemini-surfaceHover border border-gemini-border text-gemini-muted hover:text-gemini-text transition text-left cursor-pointer">
+                        <button type="button" data-action="quick-idea" data-idea="Create a technical PRD for an offline-first mobile note-taking app with AI search" class="text-xs px-2.5 py-1.5 rounded-lg bg-gemini-bg hover:bg-gemini-surfaceHover border border-gemini-border text-gemini-muted hover:text-gemini-text transition text-left cursor-pointer">
                             Technical PRD
                         </button>
                     </div>
 
                     <button 
+                        type="button"
                         id="generateBtn" 
                         data-action="architect" 
                         class="px-6 py-3 rounded-xl gemini-gradient-btn active:scale-[0.99] text-white font-medium text-sm sm:text-base shadow-lg shadow-gemini-blue/20 transition flex items-center justify-center gap-2 shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
@@ -219,7 +220,7 @@
                         <span>Gemini Prompt Structure</span>
                         <span class="text-xs font-sans font-normal px-2 py-0.5 rounded-full bg-gemini-surface border border-gemini-border text-gemini-muted">Editable</span>
                     </h2>
-                    <button data-action="clear-all" class="text-xs text-gemini-muted hover:text-gemini-text transition flex items-center gap-1 cursor-pointer">
+                    <button type="button" data-action="clear-all" class="text-xs text-gemini-muted hover:text-gemini-text transition flex items-center gap-1 cursor-pointer">
                         <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
                         Clear
                     </button>
@@ -416,6 +417,7 @@
                         </div>
                         <div class="flex items-center gap-2">
                             <button 
+                                type="button"
                                 id="copyBtn"
                                 data-action="copy-prompt" 
                                 class="px-3 py-1.5 rounded-lg bg-gemini-blue/15 hover:bg-gemini-blue/25 border border-gemini-blue/40 text-gemini-blueText text-xs font-medium transition flex items-center gap-1.5 cursor-pointer"
@@ -436,7 +438,7 @@
                     </div>
 
                     <!-- Preview Body -->
-                    <div class="p-5 max-h-[620px] overflow-y-auto">
+                    <div tabindex="0" role="region" aria-label="Compiled prompt preview" class="p-5 max-h-[620px] overflow-y-auto">
                         <pre id="compiledOutput" class="font-mono text-xs sm:text-[13px] leading-relaxed text-gemini-text whitespace-pre-wrap break-words selection:bg-gemini-blue/30">Your architected Gemini prompt will appear here once generated or edited...</pre>
                     </div>
 

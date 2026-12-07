@@ -138,4 +138,18 @@ for (const file of htmlFiles) {
 }
 report("no inline on*= event handlers in HTML", inlineHandlerProblems);
 
+// 8. Every <button> in HTML has an explicit type=
+const buttonTagRe = /<button\b([^>]*)>/gi;
+const buttonTypeProblems = [];
+for (const file of htmlFiles) {
+    const text = fs.readFileSync(file, "utf8");
+    for (const m of text.matchAll(buttonTagRe)) {
+        if (!/\btype\s*=\s*["'][^"']+["']/i.test(m[1])) {
+            const line = text.slice(0, m.index).split("\n").length;
+            buttonTypeProblems.push(`${rel(file)}:${line}`);
+        }
+    }
+}
+report("every <button> in HTML has explicit type=", buttonTypeProblems);
+
 process.exit(failed ? 1 : 0);
