@@ -523,7 +523,7 @@ const cases = [
         const cargoToml = fs.readFileSync(path.join(ROOT, "src-tauri", "Cargo.toml"), "utf8");
         assert.match(cargoToml, /^version = "0\.1\.0"$/m);
         const readme = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
-        assert.ok(readme.includes("Prompt Architect_0.1.0_x64-setup.exe"), "README.md must reference Prompt Architect_0.1.0_x64-setup.exe");
+        assert.ok(readme.includes("Prompt-Architect_0.1.0_x64-setup.exe"), "README.md must reference Prompt Architect_0.1.0_x64-setup.exe");
     }]
 ];
 

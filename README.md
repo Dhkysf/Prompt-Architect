@@ -8,13 +8,13 @@ A static, zero-build web app that turns a rough prompt idea into a structured Ma
 
 ## Download (Windows)
 
-Download `Prompt Architect_0.1.0_x64-setup.exe` from [GitHub Releases](https://github.com/Dhkysf/Prompt-Architect/releases/latest).
+Download `Prompt-Architect_0.1.0_x64-setup.exe` from [GitHub Releases](https://github.com/Dhkysf/Prompt-Architect/releases/latest).
 
 - **Unsigned installer (SmartScreen):** The installer is not code-signed, so Windows Defender SmartScreen will show *"Windows protected your PC"*. Verify the SHA-256 checksum first, then click **More info → Run anyway**.
 - **Verify SHA-256:**
 
   ```powershell
-  Get-FileHash .\"Prompt Architect_0.1.0_x64-setup.exe" -Algorithm SHA256
+  Get-FileHash .\"Prompt-Architect_0.1.0_x64-setup.exe" -Algorithm SHA256
   ```
 
   Expected result: compare the printed `Hash` value with the SHA-256 checksum in the GitHub release notes.
