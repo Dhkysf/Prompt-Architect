@@ -157,6 +157,28 @@ const cases = [
             /did not return JSON/
         );
         assert.strictEqual(h.fetchRequests.length, 1);
+    }],
+    ["prose before JSON containing braces still extracts required JSON object", async () => {
+        const res = await callWith(
+            "gemini",
+            geminiReply([{ text: 'Note: {example} then {"role":"R","task":"T"}' }]),
+            ["role", "task"]
+        );
+        assert.deepEqual(res, { role: "R", task: "T" });
+
+        const resJsonInProse = await callWith(
+            "gemini",
+            geminiReply([{ text: 'Example: {"other": 1} Actual: {"role":"Use {x}","task":"T"}' }]),
+            ["role", "task"]
+        );
+        assert.deepEqual(resJsonInProse, { role: "Use {x}", task: "T" });
+
+        const resUnclosed = await callWith(
+            "gemini",
+            geminiReply([{ text: 'Note: { oops {"role":"R","task":"T"}' }]),
+            ["role", "task"]
+        );
+        assert.deepEqual(resUnclosed, { role: "R", task: "T" });
     }]
 ];
 

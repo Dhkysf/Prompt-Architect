@@ -33,13 +33,14 @@
             }, providerLabel || PA._.PROVIDER_META.custom.label, maxRetries);
         } catch (err) {
             if (err instanceof TypeError && PA._.isLocalhostUrl(cleanBaseUrl)) {
+                const displayUrl = PA._.formatUrlOriginPath ? PA._.formatUrlOriginPath(cleanBaseUrl) : cleanBaseUrl;
                 if (PA._.isDesktopApp && PA._.isDesktopApp()) {
-                    throw new Error(`Cannot reach ${cleanBaseUrl}. Is 9router (or your local gateway) running?`);
+                    throw new Error(`Cannot reach ${displayUrl}. Is 9router (or your local gateway) running?`);
                 }
                 if (window.location && window.location.protocol === "file:") {
                     throw new Error("9router blocks pages opened as a file (Origin: null). Start node tools/serve.js and open http://localhost:8765/index.html, then enter your keys in API settings.");
                 }
-                throw new Error(`Cannot reach ${cleanBaseUrl}. Is 9router running? If it is, the browser blocked the request (CORS or local network permission): press F12 → Console for the exact reason.`);
+                throw new Error(`Cannot reach ${displayUrl}. Is 9router running? If it is, the browser blocked the request (CORS or local network permission): press F12 → Console for the exact reason.`);
             }
             throw err;
         }
@@ -145,7 +146,15 @@
 
         const result = await postOpenAICompat({ baseUrl, apiKey, keyHeader, payload, providerLabel });
 
-        const content = result?.choices?.[0]?.message?.content;
+        const choice = result?.choices?.[0];
+        const refusal = choice?.message?.refusal;
+        if (typeof refusal === "string" && refusal.trim()) {
+            throw new Error(`The model refused the request: ${PA._.sanitizeErrorMessage(refusal)}`);
+        }
+        if (choice?.finish_reason === "length") {
+            throw new Error("The reply was cut off. Try again or shorten your idea.");
+        }
+        const content = choice?.message?.content;
         if (typeof content !== "string" || !content.trim()) {
             throw new Error("Received an empty response from the AI model.");
         }
@@ -262,16 +271,18 @@
                     maxRetries: 0
                 });
             } else {
+                const tokenLimit = req.provider === "openai"
+                    ? { max_completion_tokens: 1 }
+                    : { max_tokens: 1 };
                 await postOpenAICompat({
                     baseUrl: req.baseUrl,
                     apiKey: req.apiKey,
                     keyHeader: req.keyHeader,
-                    payload: {
+                    payload: Object.assign({
                         model: req.model,
                         stream: false,
-                        messages: [{ role: "user", content: "ping" }],
-                        max_tokens: 1
-                    },
+                        messages: [{ role: "user", content: "ping" }]
+                    }, tokenLimit),
                     providerLabel: req.providerLabel,
                     maxRetries: 0
                 });

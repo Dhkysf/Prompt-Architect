@@ -53,9 +53,23 @@
             if ((parsed.protocol !== "http:" && parsed.protocol !== "https:") || !parsed.hostname) {
                 return null;
             }
-            return trimmed.replace(/\/+$/, "");
+            const authority = trimmed.slice(parsed.protocol.length + 2).split(/[/?#]/)[0];
+            if (parsed.username || parsed.password || parsed.search || parsed.hash ||
+                authority.includes("@") || trimmed.includes("?") || trimmed.includes("#")) {
+                return null;
+            }
+            return `${parsed.origin}${parsed.pathname}`.replace(/\/+$/, "");
         } catch (_) {
             return null;
+        }
+    }
+
+    function formatUrlOriginPath(rawUrl) {
+        try {
+            const parsed = new URL(rawUrl);
+            return `${parsed.origin}${parsed.pathname}`.replace(/\/+$/, "");
+        } catch (_) {
+            return getHostFromUrl(rawUrl);
         }
     }
 
@@ -533,6 +547,7 @@
     PA._.DEFAULT_CONFIG = DEFAULT_CONFIG;
     PA._.PROVIDER_META = PROVIDER_META;
     PA._.validateCustomBaseUrl = validateCustomBaseUrl;
+    PA._.formatUrlOriginPath = formatUrlOriginPath;
     PA._.isLocalhostUrl = isLocalhostUrl;
     PA._.isDesktopApp = isDesktopApp;
     PA._.getHostFromUrl = getHostFromUrl;

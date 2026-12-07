@@ -682,6 +682,79 @@ const cases = [
                 }
             }
         }
+    }],
+    ["customBaseUrl rejects userinfo, query, and hash; echoed URLs are origin + path only", async () => {
+        const badUrls = [
+            "http://user:pass@localhost:20128/v1",
+            "http://@localhost:20128/v1",
+            "http://localhost:20128/v1?key=secret",
+            "http://localhost:20128/v1?",
+            "http://localhost:20128/v1#frag",
+            "http://localhost:20128/v1#"
+        ];
+        for (const badUrl of badUrls) {
+            const h = createHarness({ provider: "custom", customBaseUrl: badUrl, customModel: "m" });
+            const res = await h.runGenerate();
+            assert.strictEqual(res, null);
+            assert.strictEqual(h.fetchRequests.length, 0);
+            assert.match(
+                h.elements.statusMessage.textContent,
+                /Base URL must start with http:\/\/ or https:\/\//
+            );
+        }
+    }],
+    ["callOpenAICompat surfaces refusal and finish_reason length as clear errors", async () => {
+        const hRefusal = createHarness({ provider: "openai", openaiApiKey: "test-openai-key", openaiModel: "gpt-4o-mini" });
+        hRefusal.setResponder(async () => makeResponse({
+            ok: true,
+            status: 200,
+            jsonBody: { choices: [{ message: { content: null, refusal: "I cannot assist with that." } }] }
+        }));
+        await assert.rejects(
+            () => hRefusal.runGenerate(),
+            /refused.*I cannot assist with that\./i
+        );
+        assert.strictEqual(hRefusal.fetchRequests.length, 1);
+
+        for (const partial of ['{"role":"R"', ""]) {
+            const hLen = createHarness({ provider: "openai", openaiApiKey: "test-openai-key", openaiModel: "gpt-4o-mini" });
+            hLen.setResponder(async () => makeResponse({
+                ok: true,
+                status: 200,
+                jsonBody: { choices: [{ finish_reason: "length", message: { content: partial } }] }
+            }));
+            await assert.rejects(
+                () => hLen.runGenerate(),
+                /The reply was cut off\. Try again or shorten your idea\./
+            );
+            assert.strictEqual(hLen.fetchRequests.length, 1);
+        }
+    }],
+    ["testConnection: openai uses max_completion_tokens; other OpenAI-compat use max_tokens", async () => {
+        const hOpenAi = createHarness({ provider: "openai", openaiApiKey: "test-openai-key", openaiModel: "o3-mini" });
+        hOpenAi.window.PA.initApiSettings("claude");
+        hOpenAi.setResponder(async () => makeResponse({
+            ok: true,
+            status: 200,
+            jsonBody: { choices: [{ finish_reason: "length", message: { content: "" } }] }
+        }));
+        const okOpenAi = await hOpenAi.window.PA.testConnection("claude");
+        assert.strictEqual(okOpenAi, true);
+        const openAiBody = JSON.parse(hOpenAi.fetchRequests[0].options.body);
+        assert.strictEqual(openAiBody.max_completion_tokens, 1);
+        assert.strictEqual(openAiBody.max_tokens, undefined);
+        assert.strictEqual(hOpenAi.elements.statusMessage.textContent, "Connected to OpenAI (o3-mini)");
+
+        for (const [provider, extra] of [["openrouter", {}], ["custom", { customModel: "m" }]]) {
+            const hOther = createHarness(Object.assign({ provider }, extra));
+            hOther.window.PA.initApiSettings("claude");
+            hOther.setResponder(async () => openAiOk());
+            const okOther = await hOther.window.PA.testConnection("claude");
+            assert.strictEqual(okOther, true);
+            const otherBody = JSON.parse(hOther.fetchRequests[0].options.body);
+            assert.strictEqual(otherBody.max_tokens, 1);
+            assert.strictEqual(otherBody.max_completion_tokens, undefined);
+        }
     }]
 ];
 
