@@ -200,7 +200,31 @@ const cases = [
         }
         const openUrlPerm = cap.permissions.find(p => typeof p === "object" && p.identifier === "opener:allow-open-url");
         assert.ok(openUrlPerm, "Expected opener:allow-open-url permission");
-        assert.deepStrictEqual(openUrlPerm.allow, [{ url: "https://*" }]);
+        assert.strictEqual(openUrlPerm.allow.some(entry => entry.url === "https://*"), false, "Must not allow wildcard https://*");
+    }],
+    ["opener capability allows exactly PROVIDER_META keyUrl origins and nothing else", () => {
+        const ctx = vm.createContext({
+            window: {},
+            URL,
+            Promise,
+            localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} }
+        });
+        ctx.window.window = ctx.window;
+        loadScripts(ctx, ["js/core/settings.js"]);
+        const meta = ctx.window.PA._.PROVIDER_META;
+        const expectedOrigins = new Set(
+            Object.values(meta)
+                .map(m => m.keyUrl)
+                .filter(Boolean)
+                .map(u => `https://${new URL(u).host}/*`)
+        );
+
+        const cap = JSON.parse(fs.readFileSync(path.join(ROOT, "src-tauri", "capabilities", "default.json"), "utf8"));
+        const openUrlPerm = cap.permissions.find(p => typeof p === "object" && p.identifier === "opener:allow-open-url");
+        assert.ok(openUrlPerm, "Expected opener:allow-open-url permission");
+        const actualOrigins = openUrlPerm.allow.map(entry => entry.url);
+        assert.strictEqual(actualOrigins.length, expectedOrigins.size, "Allowlist count must match PROVIDER_META keyUrl count");
+        assert.deepStrictEqual(new Set(actualOrigins), expectedOrigins);
     }],
     ["desktop keyring: Remember/Forget use secret_set/secret_delete and never store keys in localStorage", async () => {
         const keyring = {};
