@@ -361,6 +361,83 @@ const cases = [
         const res429 = await h.runGenerate();
         assert.deepEqual(res429, { role: "R", task: "T" });
         assert.strictEqual(call429, 2);
+    }],
+    ["desktop keyring race: Forget during in-flight secret_set clears active key and keyring", async () => {
+        const keyring = {};
+        let resolveSet;
+        const h = createHarness({ config: { provider: "gemini" } });
+        h.window.__TAURI__ = {
+            core: {
+                invoke: async (cmd, args) => {
+                    if (cmd === "secrets_load") return Object.assign({}, keyring);
+                    if (cmd === "secret_set") {
+                        return await new Promise((resolve) => {
+                            resolveSet = () => {
+                                keyring[args.id] = args.key;
+                                resolve(null);
+                            };
+                        });
+                    }
+                    if (cmd === "secret_delete") {
+                        delete keyring[args.id];
+                        return null;
+                    }
+                    throw new Error(`Unexpected command: ${cmd}`);
+                }
+            }
+        };
+
+        h.window.PA.initApiSettings("claude");
+        await h.window.PA._.waitForSettingsReady();
+
+        h.elements["pa-remember"].checked = true;
+        h.elements["pa-remember"].dispatch("change");
+        h.elements["pa-api-key"].value = "secret-key-xyz";
+        h.elements["pa-api-key"].dispatch("input");
+        await Promise.resolve();
+
+        h.elements["pa-forget-btn"].dispatch("click");
+        resolveSet();
+        await h.window.PA._.waitForSettingsReady();
+
+        assert.strictEqual(h.window.PA._.getActiveSettings().apiKey, "");
+        assert.strictEqual(h.elements["pa-api-key"].value, "");
+        assert.strictEqual(h.elements["pa-remember"].checked, false);
+        assert.strictEqual(keyring.gemini, undefined);
+    }],
+    ["desktop keyring race: uncheck Remember during in-flight secrets_load keeps Remember unchecked and loads no key", async () => {
+        const keyring = { gemini: "loaded-after-uncheck" };
+        let resolveLoad;
+        const h = createHarness({ config: { provider: "gemini" } });
+        h.window.__TAURI__ = {
+            core: {
+                invoke: async (cmd, args) => {
+                    if (cmd === "secrets_load") {
+                        return await new Promise((resolve) => {
+                            resolveLoad = () => resolve(Object.assign({}, keyring));
+                        });
+                    }
+                    if (cmd === "secret_delete") {
+                        delete keyring[args.id];
+                        return null;
+                    }
+                    throw new Error(`Unexpected command: ${cmd}`);
+                }
+            }
+        };
+
+        h.window.PA.initApiSettings("claude");
+        await Promise.resolve();
+        h.elements["pa-remember"].checked = false;
+        h.elements["pa-remember"].dispatch("change");
+
+        resolveLoad();
+        await h.window.PA._.waitForSettingsReady();
+
+        assert.strictEqual(h.elements["pa-remember"].checked, false);
+        assert.strictEqual(h.window.PA._.getActiveSettings().apiKey, "");
+        assert.strictEqual(h.elements["pa-api-key"].value, "");
+        assert.strictEqual(keyring.gemini, undefined);
     }]
 ];
 

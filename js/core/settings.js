@@ -315,12 +315,16 @@
             }
             if (invoke && syncKeys) {
                 const idsToSync = syncKeys === "all" ? Object.keys(PROVIDER_META) : [syncKeys];
+                const epoch = forgetEpoch;
                 enqueueKeyring(async () => {
+                    if (forgetEpoch !== epoch) return;
                     for (const id of idsToSync) {
+                        if (forgetEpoch !== epoch) return;
                         const kf = keyField(id);
                         const val = (uiState[kf] || "").trim();
                         if (val) {
                             await invoke("secret_set", { id, key: val });
+                            if (forgetEpoch !== epoch) return;
                             keyringKeys[kf] = val;
                         } else if (keyringKeys[kf]) {
                             await invoke("secret_delete", { id });
@@ -328,7 +332,9 @@
                         }
                     }
                 }).catch(() => {
-                    PA.showStatus("Could not save API key to Windows Credential Manager.", "warning", themePrefix);
+                    if (forgetEpoch === epoch) {
+                        PA.showStatus("Could not save API key to Windows Credential Manager.", "warning", themePrefix);
+                    }
                 });
             }
         }
@@ -405,6 +411,7 @@
             if (rememberEl.checked) {
                 persistIfRemembered("all");
             } else {
+                forgetEpoch += 1;
                 clearSavedSettings();
                 const invoke = getTauriInvoke();
                 if (invoke) {
@@ -414,6 +421,7 @@
                     enqueueKeyring(async () => {
                         for (const id of Object.keys(PROVIDER_META)) {
                             await invoke("secret_delete", { id });
+                            delete keyringKeys[keyField(id)];
                         }
                     }).catch(() => {});
                 }
@@ -436,6 +444,7 @@
                 enqueueKeyring(async () => {
                     for (const id of Object.keys(PROVIDER_META)) {
                         await invoke("secret_delete", { id });
+                        delete keyringKeys[keyField(id)];
                     }
                 }).catch(() => {});
             }
@@ -455,7 +464,9 @@
                 try {
                     loaded = (await invoke("secrets_load", { ids: Object.keys(PROVIDER_META) })) || {};
                 } catch (_) {
-                    PA.showStatus("Could not load saved API keys from Windows Credential Manager.", "warning", themePrefix);
+                    if (forgetEpoch === startEpoch) {
+                        PA.showStatus("Could not load saved API keys from Windows Credential Manager.", "warning", themePrefix);
+                    }
                 }
 
                 if (forgetEpoch !== startEpoch) return;
@@ -463,6 +474,7 @@
                     for (const [id, val] of Object.entries(legacyKeys)) {
                         if (!loaded[id]) {
                             await invoke("secret_set", { id, key: val });
+                            if (forgetEpoch !== startEpoch) return;
                             loaded[id] = val;
                         }
                     }
