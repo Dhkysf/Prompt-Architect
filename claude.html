@@ -86,7 +86,7 @@
                     <div>
                         <label for="pa-api-key" class="block text-xs text-claude-muted mb-1">API key</label>
                         <div class="relative">
-                            <input id="pa-api-key" type="password" autocomplete="off" placeholder="Paste API key (or set in config.js)" class="w-full bg-claude-bg border border-claude-border rounded-lg pl-3 pr-9 py-2 text-sm text-claude-text placeholder-claude-muted/60 focus:outline-none focus:border-claude-accent focus-visible:ring-2 focus-visible:ring-claude-accent">
+                            <input id="pa-api-key" type="password" autocomplete="off" placeholder="Paste API key (or set in config.js)" class="w-full bg-claude-bg border border-claude-border rounded-lg pl-3 pr-9 py-2 text-sm text-claude-text placeholder-claude-muted focus:outline-none focus:border-claude-accent focus-visible:ring-2 focus-visible:ring-claude-accent">
                             <button type="button" id="pa-key-toggle" aria-label="Show API key" aria-pressed="false" class="absolute inset-y-0 right-0 px-2.5 flex items-center text-claude-muted hover:text-claude-text transition cursor-pointer">
                                 <i id="pa-key-toggle-icon" data-lucide="eye" class="w-4 h-4"></i>
                             </button>
@@ -95,14 +95,14 @@
                     </div>
                     <div>
                         <label for="pa-model" class="block text-xs text-claude-muted mb-1">Model</label>
-                        <input id="pa-model" type="text" placeholder="gemini-3-flash-preview" class="w-full bg-claude-bg border border-claude-border rounded-lg px-3 py-2 text-sm text-claude-text placeholder-claude-muted/60 focus:outline-none focus:border-claude-accent focus-visible:ring-2 focus-visible:ring-claude-accent">
+                        <input id="pa-model" type="text" placeholder="gemini-3-flash-preview" class="w-full bg-claude-bg border border-claude-border rounded-lg px-3 py-2 text-sm text-claude-text placeholder-claude-muted focus:outline-none focus:border-claude-accent focus-visible:ring-2 focus-visible:ring-claude-accent">
                     </div>
                 </div>
                 <div id="pa-base-url-wrap" class="hidden">
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                         <div class="md:col-span-2">
                             <label for="pa-base-url" class="block text-xs text-claude-muted mb-1">Base URL</label>
-                            <input id="pa-base-url" type="url" placeholder="http://localhost:20128/v1" class="w-full bg-claude-bg border border-claude-border rounded-lg px-3 py-2 text-sm text-claude-text placeholder-claude-muted/60 focus:outline-none focus:border-claude-accent focus-visible:ring-2 focus-visible:ring-claude-accent">
+                            <input id="pa-base-url" type="url" placeholder="http://localhost:20128/v1" class="w-full bg-claude-bg border border-claude-border rounded-lg px-3 py-2 text-sm text-claude-text placeholder-claude-muted focus:outline-none focus:border-claude-accent focus-visible:ring-2 focus-visible:ring-claude-accent">
                         </div>
                         <div>
                             <label for="pa-key-header" class="block text-xs text-claude-muted mb-1">Send key as</label>
@@ -166,7 +166,7 @@
                     <textarea 
                         id="simplePromptInput" 
                         rows="3" 
-                        class="w-full bg-claude-bg border border-claude-border rounded-xl p-4 text-claude-text placeholder-claude-muted/60 focus:outline-none focus:border-claude-accent focus:ring-1 focus:ring-claude-accent focus-visible:ring-2 transition resize-none text-sm sm:text-base"
+                        class="w-full bg-claude-bg border border-claude-border rounded-xl p-4 text-claude-text placeholder-claude-muted focus:outline-none focus:border-claude-accent focus:ring-1 focus:ring-claude-accent focus-visible:ring-2 transition resize-none text-sm sm:text-base"
                         placeholder="e.g., Create a 90-day go-to-market launch plan for my new AI task manager startup with a small team and tight budget..."
                     ></textarea>
                 </div>
@@ -240,7 +240,7 @@
                                 id="field-role" 
                                 rows="3" 
                                 data-action="update-prompt"
-                                class="w-full bg-transparent text-claude-text text-sm leading-relaxed focus:outline-none resize-y placeholder-claude-muted/40"
+                                class="w-full bg-transparent text-claude-text text-sm leading-relaxed focus:outline-none resize-y placeholder-claude-muted"
                                 placeholder="Act as a senior [expert role] with deep expertise in [domain]. Prioritize [core principle] over [secondary concern]."
                             ></textarea>
                         </div>
@@ -262,7 +262,7 @@
                                 id="field-task" 
                                 rows="3" 
                                 data-action="update-prompt"
-                                class="w-full bg-transparent text-claude-text text-sm leading-relaxed focus:outline-none resize-y placeholder-claude-muted/40"
+                                class="w-full bg-transparent text-claude-text text-sm leading-relaxed focus:outline-none resize-y placeholder-claude-muted"
                                 placeholder="Build a [concrete deliverable] for [target audience]. Validate [key assumption], end with a [final artifact]."
                             ></textarea>
                         </div>
@@ -284,7 +284,7 @@
                                 id="field-context" 
                                 rows="4" 
                                 data-action="update-prompt"
-                                class="w-full bg-transparent text-claude-text text-sm leading-relaxed focus:outline-none resize-y placeholder-claude-muted/40"
+                                class="w-full bg-transparent text-claude-text text-sm leading-relaxed focus:outline-none resize-y placeholder-claude-muted"
                                 placeholder="Here's what I know:&#10;-Subject/Product: ...&#10;-Constraints/Team: ...&#10;-Resources: ...&#10;-Key Risks: ..."
                             ></textarea>
                         </div>
@@ -306,7 +306,7 @@
                                 id="field-reasoning" 
                                 rows="3" 
                                 data-action="update-prompt"
-                                class="w-full bg-transparent text-claude-text text-sm leading-relaxed focus:outline-none resize-y placeholder-claude-muted/40"
+                                class="w-full bg-transparent text-claude-text text-sm leading-relaxed focus:outline-none resize-y placeholder-claude-muted"
                                 placeholder="The goal is a crisp, [quality standard] output. By locking in [key clarity] upfront and defending each step, the output will be truly actionable."
                             ></textarea>
                         </div>
@@ -328,7 +328,7 @@
                                 id="field-stop" 
                                 rows="4" 
                                 data-action="update-prompt"
-                                class="w-full bg-transparent text-claude-text text-sm leading-relaxed focus:outline-none resize-y placeholder-claude-muted/40"
+                                class="w-full bg-transparent text-claude-text text-sm leading-relaxed focus:outline-none resize-y placeholder-claude-muted"
                                 placeholder="Only stop when:&#10;-Criterion 1...&#10;-Criterion 2...&#10;-Final verification gate..."
                             ></textarea>
                         </div>
@@ -350,7 +350,7 @@
                                 id="field-output" 
                                 rows="4" 
                                 data-action="update-prompt"
-                                class="w-full bg-transparent text-claude-text text-sm leading-relaxed focus:outline-none resize-y placeholder-claude-muted/40"
+                                class="w-full bg-transparent text-claude-text text-sm leading-relaxed focus:outline-none resize-y placeholder-claude-muted"
                                 placeholder="Present as [format]. For each item include:&#10;-Field 1: ...&#10;-Field 2: ...&#10;-Rationale + Deliverable: ..."
                             ></textarea>
                         </div>

@@ -86,7 +86,7 @@
                     <div>
                         <label for="pa-api-key" class="block text-xs text-gemini-muted mb-1">API key</label>
                         <div class="relative">
-                            <input id="pa-api-key" type="password" autocomplete="off" placeholder="Paste API key (or set in config.js)" class="w-full bg-gemini-bg border border-gemini-border rounded-lg pl-3 pr-9 py-2 text-sm text-gemini-text placeholder-gemini-muted/60 focus:outline-none focus:border-gemini-blue focus-visible:ring-2 focus-visible:ring-gemini-blue">
+                            <input id="pa-api-key" type="password" autocomplete="off" placeholder="Paste API key (or set in config.js)" class="w-full bg-gemini-bg border border-gemini-border rounded-lg pl-3 pr-9 py-2 text-sm text-gemini-text placeholder-gemini-muted focus:outline-none focus:border-gemini-blue focus-visible:ring-2 focus-visible:ring-gemini-blue">
                             <button type="button" id="pa-key-toggle" aria-label="Show API key" aria-pressed="false" class="absolute inset-y-0 right-0 px-2.5 flex items-center text-gemini-muted hover:text-gemini-text transition cursor-pointer">
                                 <i id="pa-key-toggle-icon" data-lucide="eye" class="w-4 h-4"></i>
                             </button>
@@ -95,14 +95,14 @@
                     </div>
                     <div>
                         <label for="pa-model" class="block text-xs text-gemini-muted mb-1">Model</label>
-                        <input id="pa-model" type="text" placeholder="gemini-3-flash-preview" class="w-full bg-gemini-bg border border-gemini-border rounded-lg px-3 py-2 text-sm text-gemini-text placeholder-gemini-muted/60 focus:outline-none focus:border-gemini-blue focus-visible:ring-2 focus-visible:ring-gemini-blue">
+                        <input id="pa-model" type="text" placeholder="gemini-3-flash-preview" class="w-full bg-gemini-bg border border-gemini-border rounded-lg px-3 py-2 text-sm text-gemini-text placeholder-gemini-muted focus:outline-none focus:border-gemini-blue focus-visible:ring-2 focus-visible:ring-gemini-blue">
                     </div>
                 </div>
                 <div id="pa-base-url-wrap" class="hidden">
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                         <div class="md:col-span-2">
                             <label for="pa-base-url" class="block text-xs text-gemini-muted mb-1">Base URL</label>
-                            <input id="pa-base-url" type="url" placeholder="http://localhost:20128/v1" class="w-full bg-gemini-bg border border-gemini-border rounded-lg px-3 py-2 text-sm text-gemini-text placeholder-gemini-muted/60 focus:outline-none focus:border-gemini-blue focus-visible:ring-2 focus-visible:ring-gemini-blue">
+                            <input id="pa-base-url" type="url" placeholder="http://localhost:20128/v1" class="w-full bg-gemini-bg border border-gemini-border rounded-lg px-3 py-2 text-sm text-gemini-text placeholder-gemini-muted focus:outline-none focus:border-gemini-blue focus-visible:ring-2 focus-visible:ring-gemini-blue">
                         </div>
                         <div>
                             <label for="pa-key-header" class="block text-xs text-gemini-muted mb-1">Send key as</label>
@@ -166,7 +166,7 @@
                     <textarea 
                         id="simplePromptInput" 
                         rows="3" 
-                        class="w-full bg-gemini-bg border border-gemini-border rounded-xl p-4 text-gemini-text placeholder-gemini-muted/60 focus:outline-none focus:border-gemini-blue focus:ring-1 focus:ring-gemini-blue focus-visible:ring-2 transition resize-none text-sm sm:text-base"
+                        class="w-full bg-gemini-bg border border-gemini-border rounded-xl p-4 text-gemini-text placeholder-gemini-muted focus:outline-none focus:border-gemini-blue focus:ring-1 focus:ring-gemini-blue focus-visible:ring-2 transition resize-none text-sm sm:text-base"
                         placeholder="e.g., Build a 90-day launch plan for my AI task manager for founders with a 2-person team and lean budget..."
                     ></textarea>
                 </div>
@@ -239,8 +239,8 @@
                             <div class="w-1 rounded-full bg-gemini-blue shrink-0"></div>
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-center justify-between gap-2 mb-1.5">
-                                    <label for="field-role" class="text-xs font-semibold uppercase tracking-wider text-gemini-blue">
-                                        Role <span class="font-mono text-[11px] opacity-75 lowercase ml-1">&lt;role&gt;</span>
+                                    <label for="field-role" class="text-xs font-semibold uppercase tracking-wider text-gemini-blueText">
+                                        Role <span class="font-mono text-[11px] text-gemini-muted lowercase ml-1">&lt;role&gt;</span>
                                     </label>
                                     <span class="text-[11px] text-gemini-muted">Who Gemini is. Short, specific.</span>
                                 </div>
@@ -248,7 +248,7 @@
                                     id="field-role" 
                                     rows="3" 
                                     data-action="update-prompt"
-                                    class="w-full bg-transparent text-gemini-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gemini-muted/40"
+                                    class="w-full bg-transparent text-gemini-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gemini-muted"
                                     placeholder="You are a senior [expert role] for [domain]. You are precise, analytical, and prioritize [X] over [Y]."
                                 ></textarea>
                             </div>
@@ -262,7 +262,7 @@
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-center justify-between gap-2 mb-1.5">
                                     <label for="field-constraints" class="text-xs font-semibold uppercase tracking-wider text-gemini-purpleText">
-                                        Constraints <span class="font-mono text-[11px] opacity-75 lowercase ml-1">&lt;constraints&gt;</span>
+                                        Constraints <span class="font-mono text-[11px] text-gemini-muted lowercase ml-1">&lt;constraints&gt;</span>
                                     </label>
                                     <span class="text-[11px] text-gemini-muted">Do's & don'ts, tone, how to handle gaps.</span>
                                 </div>
@@ -270,7 +270,7 @@
                                     id="field-constraints" 
                                     rows="4" 
                                     data-action="update-prompt"
-                                    class="w-full bg-transparent text-gemini-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gemini-muted/40"
+                                    class="w-full bg-transparent text-gemini-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gemini-muted"
                                     placeholder="- Verbosity: medium. Tone: direct, practical.&#10;- Hard boundary / budget / tech limit.&#10;- If critical info is missing, ask once. Otherwise state your assumptions."
                                 ></textarea>
                             </div>
@@ -283,8 +283,8 @@
                             <div class="w-1 rounded-full bg-gemini-pink shrink-0"></div>
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-center justify-between gap-2 mb-1.5">
-                                    <label for="field-output" class="text-xs font-semibold uppercase tracking-wider text-gemini-pink">
-                                        Output Format <span class="font-mono text-[11px] opacity-75 lowercase ml-1">&lt;output_format&gt;</span>
+                                    <label for="field-output" class="text-xs font-semibold uppercase tracking-wider text-gemini-pinkText">
+                                        Output Format <span class="font-mono text-[11px] text-gemini-muted lowercase ml-1">&lt;output_format&gt;</span>
                                     </label>
                                     <span class="text-[11px] text-gemini-muted">Exact shape of the answer.</span>
                                 </div>
@@ -292,7 +292,7 @@
                                     id="field-output" 
                                     rows="3" 
                                     data-action="update-prompt"
-                                    class="w-full bg-transparent text-gemini-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gemini-muted/40"
+                                    class="w-full bg-transparent text-gemini-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gemini-muted"
                                     placeholder="Structured format. For each item:&#10;Field 1 · Field 2 · Risk/Criteria · Deliverable.&#10;End with a clear decision gate or summary."
                                 ></textarea>
                             </div>
@@ -315,7 +315,7 @@
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-center justify-between gap-2 mb-1.5">
                                     <label for="field-context" class="text-xs font-semibold uppercase tracking-wider text-gemini-green">
-                                        Context <span class="font-mono text-[11px] opacity-75 lowercase ml-1">&lt;context&gt;</span>
+                                        Context <span class="font-mono text-[11px] text-gemini-muted lowercase ml-1">&lt;context&gt;</span>
                                     </label>
                                     <span class="text-[11px] text-gemini-muted">Long material goes here, before the question.</span>
                                 </div>
@@ -323,7 +323,7 @@
                                     id="field-context" 
                                     rows="4" 
                                     data-action="update-prompt"
-                                    class="w-full bg-transparent text-gemini-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gemini-muted/40"
+                                    class="w-full bg-transparent text-gemini-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gemini-muted"
                                     placeholder="Subject/Product: ...&#10;Team/Resources: ...&#10;Key risks: ...&#10;[paste reference docs, data, or code here]"
                                 ></textarea>
                             </div>
@@ -346,7 +346,7 @@
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-center justify-between gap-2 mb-1.5">
                                     <label for="field-task" class="text-xs font-semibold uppercase tracking-wider text-gemini-yellow">
-                                        Task <span class="font-mono text-[11px] opacity-75 lowercase ml-1">&lt;task&gt;</span>
+                                        Task <span class="font-mono text-[11px] text-gemini-muted lowercase ml-1">&lt;task&gt;</span>
                                     </label>
                                     <span class="text-[11px] text-gemini-muted">One clear request.</span>
                                 </div>
@@ -354,7 +354,7 @@
                                     id="field-task" 
                                     rows="2" 
                                     data-action="update-prompt"
-                                    class="w-full bg-transparent text-gemini-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gemini-muted/40"
+                                    class="w-full bg-transparent text-gemini-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gemini-muted"
                                     placeholder="Build a [concrete deliverable] for this [context]. Validate [key assumption] first, then make it ready to execute."
                                 ></textarea>
                             </div>
@@ -368,7 +368,7 @@
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-center justify-between gap-2 mb-1.5">
                                     <label for="field-final" class="text-xs font-semibold uppercase tracking-wider text-gemini-cyan">
-                                        Final Instruction <span class="font-mono text-[11px] opacity-75 lowercase ml-1">&lt;final_instruction&gt;</span>
+                                        Final Instruction <span class="font-mono text-[11px] text-gemini-muted lowercase ml-1">&lt;final_instruction&gt;</span>
                                     </label>
                                     <span class="text-[11px] text-gemini-muted">Anchor + stop condition, at the very end.</span>
                                 </div>
@@ -376,7 +376,7 @@
                                     id="field-final" 
                                     rows="3" 
                                     data-action="update-prompt"
-                                    class="w-full bg-transparent text-gemini-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gemini-muted/40"
+                                    class="w-full bg-transparent text-gemini-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gemini-muted"
                                     placeholder="Based on the context above: plan first, check every action against the constraints, then answer. Done when: [specific stop criteria]."
                                 ></textarea>
                             </div>
@@ -457,7 +457,7 @@
                 <div class="bg-gemini-surface/50 border border-gemini-border/70 rounded-xl p-4 text-xs text-gemini-muted leading-relaxed flex items-start gap-3">
                     <i data-lucide="layers" class="w-4 h-4 text-gemini-purple shrink-0 mt-0.5"></i>
                     <p>
-                        <strong class="text-gemini-text font-medium">API / AI Studio Tip:</strong> When using the Gemini API, you can place <code class="text-gemini-blue">&lt;role&gt;</code>, <code class="text-gemini-purpleText">&lt;constraints&gt;</code>, and <code class="text-gemini-pink">&lt;output_format&gt;</code> into <code class="text-gemini-text">systemInstruction</code>, and pass <code class="text-gemini-green">&lt;context&gt;</code> + <code class="text-gemini-yellow">&lt;task&gt;</code> + <code class="text-gemini-cyan">&lt;final_instruction&gt;</code> as the user message.
+                        <strong class="text-gemini-text font-medium">API / AI Studio Tip:</strong> When using the Gemini API, you can place <code class="text-gemini-blueText">&lt;role&gt;</code>, <code class="text-gemini-purpleText">&lt;constraints&gt;</code>, and <code class="text-gemini-pinkText">&lt;output_format&gt;</code> into <code class="text-gemini-text">systemInstruction</code>, and pass <code class="text-gemini-green">&lt;context&gt;</code> + <code class="text-gemini-yellow">&lt;task&gt;</code> + <code class="text-gemini-cyan">&lt;final_instruction&gt;</code> as the user message.
                     </p>
                 </div>
             </div>

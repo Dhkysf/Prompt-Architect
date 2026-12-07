@@ -19,6 +19,7 @@ tailwind.config = {
                     purple: '#9b72cb',
                     purpleText: '#a982d6',
                     pink: '#d96570',
+                    pinkText: '#e07781',
                     green: '#34a853',
                     yellow: '#fbbc04',
                     cyan: '#4fd1c5',

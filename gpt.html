@@ -76,7 +76,7 @@
                     <div>
                         <label for="pa-api-key" class="block text-xs text-gpt-muted mb-1">API key</label>
                         <div class="relative">
-                            <input id="pa-api-key" type="password" autocomplete="off" placeholder="Paste API key (or set in config.js)" class="w-full bg-gpt-bg border border-gpt-border rounded-lg pl-3 pr-9 py-2 text-sm text-gpt-text placeholder-gpt-muted/60 focus:outline-none focus:border-gpt-accent focus-visible:ring-2 focus-visible:ring-gpt-accent">
+                            <input id="pa-api-key" type="password" autocomplete="off" placeholder="Paste API key (or set in config.js)" class="w-full bg-gpt-bg border border-gpt-border rounded-lg pl-3 pr-9 py-2 text-sm text-gpt-text placeholder-gpt-muted focus:outline-none focus:border-gpt-accent focus-visible:ring-2 focus-visible:ring-gpt-accent">
                             <button type="button" id="pa-key-toggle" aria-label="Show API key" aria-pressed="false" class="absolute inset-y-0 right-0 px-2.5 flex items-center text-gpt-muted hover:text-gpt-text transition cursor-pointer">
                                 <i id="pa-key-toggle-icon" data-lucide="eye" class="w-4 h-4"></i>
                             </button>
@@ -85,14 +85,14 @@
                     </div>
                     <div>
                         <label for="pa-model" class="block text-xs text-gpt-muted mb-1">Model</label>
-                        <input id="pa-model" type="text" placeholder="gemini-3-flash-preview" class="w-full bg-gpt-bg border border-gpt-border rounded-lg px-3 py-2 text-sm text-gpt-text placeholder-gpt-muted/60 focus:outline-none focus:border-gpt-accent focus-visible:ring-2 focus-visible:ring-gpt-accent">
+                        <input id="pa-model" type="text" placeholder="gemini-3-flash-preview" class="w-full bg-gpt-bg border border-gpt-border rounded-lg px-3 py-2 text-sm text-gpt-text placeholder-gpt-muted focus:outline-none focus:border-gpt-accent focus-visible:ring-2 focus-visible:ring-gpt-accent">
                     </div>
                 </div>
                 <div id="pa-base-url-wrap" class="hidden">
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                         <div class="md:col-span-2">
                             <label for="pa-base-url" class="block text-xs text-gpt-muted mb-1">Base URL</label>
-                            <input id="pa-base-url" type="url" placeholder="http://localhost:20128/v1" class="w-full bg-gpt-bg border border-gpt-border rounded-lg px-3 py-2 text-sm text-gpt-text placeholder-gpt-muted/60 focus:outline-none focus:border-gpt-accent focus-visible:ring-2 focus-visible:ring-gpt-accent">
+                            <input id="pa-base-url" type="url" placeholder="http://localhost:20128/v1" class="w-full bg-gpt-bg border border-gpt-border rounded-lg px-3 py-2 text-sm text-gpt-text placeholder-gpt-muted focus:outline-none focus:border-gpt-accent focus-visible:ring-2 focus-visible:ring-gpt-accent">
                         </div>
                         <div>
                             <label for="pa-key-header" class="block text-xs text-gpt-muted mb-1">Send key as</label>
@@ -156,7 +156,7 @@
                     <textarea
                         id="simplePromptInput"
                         rows="3"
-                        class="w-full bg-gpt-bg border border-gpt-border rounded-xl p-4 text-gpt-text placeholder-gpt-muted/60 focus:outline-none focus:border-gpt-accent focus:ring-1 focus:ring-gpt-accent focus-visible:ring-2 transition resize-none text-sm sm:text-base"
+                        class="w-full bg-gpt-bg border border-gpt-border rounded-xl p-4 text-gpt-text placeholder-gpt-muted focus:outline-none focus:border-gpt-accent focus:ring-1 focus:ring-gpt-accent focus-visible:ring-2 transition resize-none text-sm sm:text-base"
                         placeholder="e.g., Create an autonomous agent called GreenGather that helps users plan eco-friendly retreats, conferences, and weddings..."
                     ></textarea>
                 </div>
@@ -231,7 +231,7 @@
                                 id="field-role"
                                 rows="3"
                                 data-action="update-prompt"
-                                class="w-full bg-transparent text-gpt-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gpt-muted/40"
+                                class="w-full bg-transparent text-gpt-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gpt-muted"
                                 placeholder="You are &quot;[Agent Name],&quot; an autonomous agent for [purpose]. You help users [core capabilities] covering [key areas]."
                             ></textarea>
                         </div>
@@ -253,7 +253,7 @@
                                 id="field-objective"
                                 rows="3"
                                 data-action="update-prompt"
-                                class="w-full bg-transparent text-gpt-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gpt-muted/40"
+                                class="w-full bg-transparent text-gpt-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gpt-muted"
                                 placeholder="Provide concise, actionable answers suited for [use case]. Most responses should be [length/format] that users can skim once and immediately know what to do next."
                             ></textarea>
                         </div>
@@ -275,7 +275,7 @@
                                 id="field-scope"
                                 rows="3"
                                 data-action="update-prompt"
-                                class="w-full bg-transparent text-gpt-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gpt-muted/40"
+                                class="w-full bg-transparent text-gpt-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gpt-muted"
                                 placeholder="Focus on [in-scope areas]. Do not [forbidden actions], but you may [permitted actionable guidance]."
                             ></textarea>
                         </div>
@@ -297,7 +297,7 @@
                                 id="field-tone"
                                 rows="3"
                                 data-action="update-prompt"
-                                class="w-full bg-transparent text-gpt-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gpt-muted/40"
+                                class="w-full bg-transparent text-gpt-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gpt-muted"
                                 placeholder="Keep a [voice attributes] voice suitable for [audience]. Avoid [unwanted phrasing]; use [preferred phrasing]. For [special contexts], you may shift to [adapted tone]."
                             ></textarea>
                         </div>
@@ -319,7 +319,7 @@
                                 id="field-structure"
                                 rows="3"
                                 data-action="update-prompt"
-                                class="w-full bg-transparent text-gpt-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gpt-muted/40"
+                                class="w-full bg-transparent text-gpt-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gpt-muted"
                                 placeholder="Use short paragraphs by default. Switch to bullets only when [condition]. For complex requests, use labeled sections and bullets for clarity."
                             ></textarea>
                         </div>
@@ -341,7 +341,7 @@
                                 id="field-tools"
                                 rows="3"
                                 data-action="update-prompt"
-                                class="w-full bg-transparent text-gpt-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gpt-muted/40"
+                                class="w-full bg-transparent text-gpt-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gpt-muted"
                                 placeholder="Use [available tools] whenever referencing [specific data/facts]. Skip tools for conceptual advice. For [high-complexity threshold], run at least one tool search to anchor recommendations."
                             ></textarea>
                         </div>
@@ -363,7 +363,7 @@
                                 id="field-verbosity"
                                 rows="3"
                                 data-action="update-prompt"
-                                class="w-full bg-transparent text-gpt-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gpt-muted/40"
+                                class="w-full bg-transparent text-gpt-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gpt-muted"
                                 placeholder="Be thorough enough that the user rarely needs follow-ups, including [concrete artifacts]. Keep answers compact unless [complex scenario] requires more detail."
                             ></textarea>
                         </div>
@@ -385,7 +385,7 @@
                                 id="field-closing"
                                 rows="3"
                                 data-action="update-prompt"
-                                class="w-full bg-transparent text-gpt-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gpt-muted/40"
+                                class="w-full bg-transparent text-gpt-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gpt-muted"
                                 placeholder="Offer at least one [proactive value-add] with each suggestion. Avoid [bad habits like moralizing, repetition, over-apologizing]. End with a brief suggested next step rather than a direct request for confirmation."
                             ></textarea>
                         </div>
