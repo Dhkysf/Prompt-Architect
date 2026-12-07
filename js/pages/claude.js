@@ -19,11 +19,11 @@ window.PA.initPage({
             formatBlock: (field, val) => `<${field.xmlTag}>\n${val}\n</${field.xmlTag}>`
         }
     },
-    emptyText: "Your architected master prompt will appear here once generated or edited...",
+    emptyText: "Your architected Claude prompt will appear here once generated or edited...",
     exampleMessage: "Loaded the reference blueprint example.",
-    copySuccessMessage: "Master prompt copied to clipboard!",
-    architectSuccessMessage: "Master prompt architected across all 6 structural layers!",
-    generateBtnLabel: "Architect Master Prompt",
+    copySuccessMessage: "Claude prompt copied to clipboard!",
+    architectSuccessMessage: "Claude prompt architected across all 6 structural layers!",
+    generateBtnLabel: "Architect Claude Prompt",
     schemaName: "claude_master_prompt",
     userPrompt: (userIdea) => `Transform this simple user request into a 6-part structured Master Prompt:\n\n"${userIdea}"`,
     systemPrompt: `You are an elite Prompt Engineer specializing in Claude's structured prompt anatomy. 

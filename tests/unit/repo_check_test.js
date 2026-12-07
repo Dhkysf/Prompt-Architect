@@ -1,6 +1,7 @@
 // Replaces the git grep checks from AGENTS.md section 6 so they run without git.
 const fs = require("fs");
 const path = require("path");
+const vm = require("vm");
 
 const { ROOT: root, PAGES } = require("../helpers/harness");
 const skipDirs = new Set([".git", ".codegraph", "node_modules"]);
@@ -151,5 +152,27 @@ for (const file of htmlFiles) {
     }
 }
 report("every <button> in HTML has explicit type=", buttonTypeProblems);
+
+// 9. No user-visible "Master Prompt" / "master prompt" in editor HTML or page UI config
+const masterPromptRe = /master\s+prompt/i;
+const masterProblems = [];
+const ignoredPageConfigKeys = new Set(["systemPrompt", "userPrompt", "schemaName"]);
+for (const [page, file] of Object.entries(PAGES)) {
+    const htmlLines = fs.readFileSync(path.join(root, file), "utf8").split("\n");
+    for (let i = 0; i < htmlLines.length; i++) {
+        if (masterPromptRe.test(htmlLines[i])) masterProblems.push(`${file}:${i + 1}`);
+    }
+    let captured = null;
+    const pageRel = `js/pages/${page}.js`;
+    const code = fs.readFileSync(path.join(root, pageRel), "utf8");
+    vm.runInNewContext(code, { window: { PA: { initPage(cfg) { captured = cfg; } } } });
+    for (const [key, val] of Object.entries(captured || {})) {
+        if (ignoredPageConfigKeys.has(key)) continue;
+        if (typeof val === "string" && masterPromptRe.test(val)) {
+            masterProblems.push(`${pageRel}: ${key}`);
+        }
+    }
+}
+report('no "Master Prompt" in editor HTML or page UI config', masterProblems);
 
 process.exit(failed ? 1 : 0);

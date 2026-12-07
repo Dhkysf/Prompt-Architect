@@ -85,7 +85,7 @@ function walkNodes(node, out = []) {
 
 function createHistoryHarness(pageName = "claude", { config, saved = null, initialHistoryRaw = null } = {}) {
     const btnLabels = {
-        claude: "Architect Master Prompt",
+        claude: "Architect Claude Prompt",
         gemini: "Architect Gemini Prompt",
         gpt: "Architect GPT-5.1 Prompt"
     };
@@ -421,7 +421,7 @@ const cases = [
         await h.window.architectPrompt();
 
         assert.strictEqual(h.elements["field-role"].value, "Role OK");
-        assert.strictEqual(h.elements.statusMessage.textContent, "Master prompt architected across all 6 structural layers!");
+        assert.strictEqual(h.elements.statusMessage.textContent, "Claude prompt architected across all 6 structural layers!");
 
         h.window.PA.hideStatus();
         h.window.loadExampleData();

@@ -55,9 +55,14 @@ function makePageElement(initialValue = "", initialClasses = "") {
 
 function createPageHarness(pageName) {
     const btnLabels = {
-        claude: "Architect Master Prompt",
+        claude: "Architect Claude Prompt",
         gemini: "Architect Gemini Prompt",
         gpt: "Architect GPT-5.1 Prompt"
+    };
+    const copyBtnLabels = {
+        claude: "Copy Claude Prompt",
+        gemini: "Copy Gemini Prompt",
+        gpt: "Copy GPT-5.1 Prompt"
     };
     const elements = {
         "pa-provider": makePageElement("gemini"),
@@ -77,7 +82,7 @@ function createPageHarness(pageName) {
         "generateBtn": makePageElement(""),
         "generateBtnText": makePageElement(btnLabels[pageName]),
         "copyBtn": makePageElement(""),
-        "copyBtnText": makePageElement("Copy Master Prompt"),
+        "copyBtnText": makePageElement(copyBtnLabels[pageName]),
         "clipboardFallback": makePageElement("")
     };
 
@@ -363,11 +368,11 @@ const cases = [
         assert.strictEqual(h.copiedTexts.length, 0);
         assert.strictEqual(h.elements.statusMessage.textContent, "Nothing to copy yet. Generate or enter a prompt first.");
 
-        h.elements["field-role"].value = "Your architected master prompt custom text";
+        h.elements["field-role"].value = "Your architected Claude prompt custom text";
         h.window.updateCombinedPrompt();
         await h.window.copyMasterPrompt();
         assert.strictEqual(h.copiedTexts.length, 1);
-        assert.strictEqual(h.copiedTexts[0], "Your architected master prompt custom text");
+        assert.strictEqual(h.copiedTexts[0], "Your architected Claude prompt custom text");
     }],
     ["Ctrl+Enter calls stubbed PA.generateStructuredPrompt once and fills fields", async () => {
         const h = createPageHarness("claude");
@@ -592,6 +597,47 @@ const cases = [
             assert.strictEqual(h.createdAnchors.length, 1);
             h.dispatchDoc("click", { target: makeActionTarget("hide-status") });
             assert.strictEqual(h.elements.statusBanner.classList.contains("hidden"), true);
+        }
+    }],
+    ["page-specific emptyText, copySuccessMessage, architectSuccessMessage, and generateBtnLabel on all 3 pages", async () => {
+        const expected = {
+            claude: {
+                emptyText: "Your architected Claude prompt will appear here once generated or edited...",
+                copyMsg: "Claude prompt copied to clipboard!",
+                architectMsg: "Claude prompt architected across all 6 structural layers!",
+                btnLabel: "Architect Claude Prompt",
+                stub: { role: "R", task: "T", context: "C", reasoning: "Re", stopConditions: "S", output: "O" }
+            },
+            gemini: {
+                emptyText: "Your architected Gemini prompt will appear here once generated or edited...",
+                copyMsg: "Gemini prompt copied to clipboard!",
+                architectMsg: "Gemini prompt architected across all 3 structural zones!",
+                btnLabel: "Architect Gemini Prompt",
+                stub: { role: "R", constraints: "Co", outputFormat: "O", context: "C", task: "T", finalInstruction: "F" }
+            },
+            gpt: {
+                emptyText: "Your architected GPT-5.1 prompt will appear here once generated or edited...",
+                copyMsg: "GPT-5.1 prompt copied to clipboard!",
+                architectMsg: "GPT-5.1 prompt architected across all 8 layers!",
+                btnLabel: "Architect GPT-5.1 Prompt",
+                stub: { role: "R", objective: "Ob", scope: "Sc", tone: "To", structure: "St", tools: "Tl", verbosity: "V", closing: "Cl" }
+            }
+        };
+        for (const [page, exp] of Object.entries(expected)) {
+            const h = createPageHarness(page);
+            h.triggerDomReady();
+            h.window.clearAllFields();
+            assert.strictEqual(h.elements.compiledOutput.textContent, exp.emptyText);
+
+            h.elements.simplePromptInput.value = "Build something";
+            h.window.PA.generateStructuredPrompt = async () => exp.stub;
+            await h.window.architectPrompt();
+            assert.strictEqual(h.elements.statusMessage.textContent, exp.architectMsg);
+            assert.strictEqual(h.elements.generateBtnText.textContent, exp.btnLabel);
+
+            await h.window.copyMasterPrompt();
+            await new Promise(r => setImmediate(r));
+            assert.strictEqual(h.elements.statusMessage.textContent, exp.copyMsg);
         }
     }]
 ];

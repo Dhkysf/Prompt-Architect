@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Prompt Architect — Structured Master Prompt Builder</title>
+    <title>Claude Prompt Architect — Structured Claude Prompt Builder</title>
     <!-- Tailwind CSS -->
     <script src="vendor/tailwindcss-play-3.4.17.js"></script>
     <script src="js/themes/claude.js"></script>
@@ -35,7 +35,7 @@
                 </svg>
                 <div>
                     <h1 class="font-serif text-xl sm:text-2xl font-medium tracking-tight text-claude-text">
-                        The Anatomy of a Master Prompt
+                        The Anatomy of a Claude Prompt
                     </h1>
                 </div>
             </div>
@@ -193,7 +193,7 @@
                         class="px-6 py-3 rounded-xl bg-[#b05336] hover:bg-[#b85c3e] active:scale-[0.99] text-white font-medium text-sm sm:text-base shadow-lg shadow-claude-accent/20 transition flex items-center justify-center gap-2 shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         <i data-lucide="wand-2" class="w-4 h-4"></i>
-                        <span id="generateBtnText">Architect Master Prompt</span>
+                        <span id="generateBtnText">Architect Claude Prompt</span>
                     </button>
                 </div>
             </div>
@@ -210,7 +210,7 @@
             </button>
         </div>
 
-        <!-- Two-Column Workspace: Left = 6-Part Anatomy Editor, Right = Assembled Master Prompt -->
+        <!-- Two-Column Workspace: Left = 6-Part Anatomy Editor, Right = Assembled Claude Prompt -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
             
             <!-- Left Column: The 6-Part Anatomy Breakdown (7 cols on lg) -->
@@ -359,10 +359,10 @@
                 </div>
             </div>
 
-            <!-- Right Column: Compiled Master Prompt Ready to Copy (5 cols on lg) -->
+            <!-- Right Column: Compiled Claude Prompt Ready to Copy (5 cols on lg) -->
             <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
                 <div class="flex items-center justify-between px-1">
-                    <h2 class="font-serif text-lg sm:text-xl text-claude-text">Compiled Master Prompt</h2>
+                    <h2 class="font-serif text-lg sm:text-xl text-claude-text">Compiled Claude Prompt</h2>
                     <div class="flex items-center gap-1.5 bg-claude-surface border border-claude-border rounded-lg p-1">
                         <button type="button" id="formatCleanBtn" aria-pressed="true" data-action="set-format" data-format="clean" class="text-xs px-2.5 py-1 rounded-md bg-claude-surfaceHover text-claude-text font-medium transition cursor-pointer">
                             Clean Text
@@ -390,7 +390,7 @@
                                 class="px-3 py-1.5 rounded-lg bg-claude-accent/15 hover:bg-claude-accent/25 border border-claude-accent/40 text-claude-accentText text-xs font-medium transition flex items-center gap-1.5 cursor-pointer"
                             >
                                 <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                                <span id="copyBtnText">Copy Master Prompt</span>
+                                <span id="copyBtnText">Copy Claude Prompt</span>
                             </button>
                             <button 
                                 type="button"
@@ -406,7 +406,7 @@
 
                     <!-- Preview Body -->
                     <div tabindex="0" role="region" aria-label="Compiled prompt preview" class="p-5 max-h-[600px] overflow-y-auto">
-                        <pre id="compiledOutput" class="font-mono text-xs sm:text-[13px] leading-relaxed text-claude-text whitespace-pre-wrap break-words selection:bg-claude-accent/30">Your architected master prompt will appear here once generated or edited...</pre>
+                        <pre id="compiledOutput" class="font-mono text-xs sm:text-[13px] leading-relaxed text-claude-text whitespace-pre-wrap break-words selection:bg-claude-accent/30">Your architected Claude prompt will appear here once generated or edited...</pre>
                     </div>
 
                     <!-- Color Legend Footer -->
