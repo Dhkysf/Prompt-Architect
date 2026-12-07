@@ -344,6 +344,10 @@ mod tests {
             "http://127.0.0.2/v1",
             "http://localhost./v1",
             "http://2130706433/v1",
+            "http://0x7f.1/v1",
+            "http://017700000001/v1",
+            "http://localhost%2e/v1",
+            "http://[::ffff:127.0.0.1]/v1",
             "http://localhost@evil.com/v1",
             "http://user:pass@localhost:20128/v1",
             "http://@localhost:20128/v1",
@@ -555,5 +559,85 @@ mod tests {
         h.insert("authorization".into(), "Bearer b".into());
         let err = build_headers(Some(h)).unwrap_err();
         assert_eq!(err.kind, "blocked");
+    }
+
+    #[test]
+    fn build_headers_rejects_crlf_values() {
+        for bad in ["abc\r\nX-Injected: 1", "a\nb"] {
+            let mut h = HashMap::new();
+            h.insert("x-api-key".into(), bad.into());
+            let err = build_headers(Some(h)).unwrap_err();
+            assert_eq!(err.kind, "blocked");
+        }
+    }
+
+    #[tokio::test]
+    async fn send_request_strips_origin_and_host_headers() {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+
+        tokio::spawn(async move {
+            if let Ok((mut sock, _)) = listener.accept().await {
+                let raw = read_http_request(&mut sock).await;
+                let lower = raw.to_ascii_lowercase();
+                assert!(
+                    !lower.contains("\norigin:"),
+                    "Origin must be stripped: {raw}"
+                );
+                assert!(
+                    !lower.contains("evil.example"),
+                    "Host must be stripped: {raw}"
+                );
+                assert!(lower.contains(&format!("\nhost: 127.0.0.1:{}", addr.port())));
+                let resp = "HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok";
+                let _ = sock.write_all(resp.as_bytes()).await;
+            }
+        });
+
+        let client = HttpClient::new();
+        let url = format!("http://127.0.0.1:{}/v1/test", addr.port());
+        let mut h = HashMap::new();
+        h.insert("Origin".into(), "https://evil.example".into());
+        h.insert("Host".into(), "evil.example".into());
+
+        let resp = send_request(
+            &client,
+            &url,
+            "GET",
+            Some(h),
+            None,
+            None,
+            MAX_RESPONSE_BYTES,
+        )
+        .await
+        .unwrap();
+        assert_eq!(resp.status, 200);
+    }
+
+    #[tokio::test]
+    async fn send_request_times_out_when_server_never_answers() {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+
+        tokio::spawn(async move {
+            if let Ok((_sock, _)) = listener.accept().await {
+                tokio::time::sleep(Duration::from_secs(5)).await;
+            }
+        });
+
+        let client = HttpClient::new();
+        let url = format!("http://127.0.0.1:{}/slow", addr.port());
+        let err = send_request(
+            &client,
+            &url,
+            "GET",
+            None,
+            None,
+            Some(1),
+            MAX_RESPONSE_BYTES,
+        )
+        .await
+        .unwrap_err();
+        assert_eq!(err.kind, "timeout");
     }
 }
