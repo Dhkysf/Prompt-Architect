@@ -150,13 +150,13 @@ const cases = [
             for (const page of ["index.html", "claude.html", "gemini.html", "gpt.html"]) {
                 fs.writeFileSync(
                     path.join(fakeRepo, page),
-                    '<html><link rel="stylesheet" href="css/app.css"><script src="js/core/ui.js"></script><script src="vendor/lucide.js"></script></html>'
+                    '<html><link rel="stylesheet" href="css/ui.css"><script src="js/core/ui.js"></script><script src="vendor/lucide.js"></script></html>'
                 );
             }
             fs.writeFileSync(path.join(fakeRepo, "prototype.html"), "<html></html>");
             fs.writeFileSync(path.join(fakeRepo, "config.js"), "window.PA_CONFIG={geminiApiKey:'secret'};");
             fs.writeFileSync(path.join(fakeRepo, ".env"), "SECRET=1");
-            fs.writeFileSync(path.join(fakeRepo, "css", "app.css"), "body{}");
+            fs.writeFileSync(path.join(fakeRepo, "css", "ui.css"), "body{}");
             fs.writeFileSync(path.join(fakeRepo, "js", "core", "ui.js"), "console.log(1);");
             fs.writeFileSync(path.join(fakeRepo, "js", "secret.local.js"), "console.log('secret');");
             fs.writeFileSync(path.join(fakeRepo, "js", "scratch.js"), "console.log('scratch');");
@@ -169,7 +169,7 @@ const cases = [
 
             assert.strictEqual(fs.existsSync(path.join(outDir, "index.html")), true);
             assert.strictEqual(fs.existsSync(path.join(outDir, "prototype.html")), false);
-            assert.strictEqual(fs.existsSync(path.join(outDir, "css", "app.css")), true);
+            assert.strictEqual(fs.existsSync(path.join(outDir, "css", "ui.css")), true);
             assert.strictEqual(fs.existsSync(path.join(outDir, "js", "core", "ui.js")), true);
             assert.strictEqual(fs.existsSync(path.join(outDir, "js", "secret.local.js")), false);
             assert.strictEqual(fs.existsSync(path.join(outDir, "js", "scratch.js")), false);
@@ -204,9 +204,12 @@ const cases = [
         assert.strictEqual(typeof csp, "string");
         assert.ok(csp.includes("connect-src 'self' ipc: http://ipc.localhost;"));
         assert.strictEqual(csp.includes("script-src-attr"), false);
-        assert.ok(csp.includes("https://fonts.googleapis.com"));
-        assert.ok(csp.includes("https://fonts.gstatic.com"));
-        assert.ok(conf.app.security.dangerousDisableAssetCspModification.includes("style-src"));
+        assert.ok(csp.includes("style-src 'self';"));
+        assert.ok(csp.includes("font-src 'self';"));
+        assert.strictEqual(csp.includes("'unsafe-inline'"), false);
+        assert.strictEqual(csp.includes("fonts.googleapis.com"), false);
+        assert.strictEqual(csp.includes("fonts.gstatic.com"), false);
+        assert.strictEqual(conf.app.security.dangerousDisableAssetCspModification, undefined);
 
         const cap = JSON.parse(fs.readFileSync(path.join(ROOT, "src-tauri", "capabilities", "default.json"), "utf8"));
         const permIds = cap.permissions.map(p => (typeof p === "string" ? p : p.identifier));
@@ -497,8 +500,8 @@ const cases = [
         const noticesPath = path.join(ROOT, "THIRD-PARTY-LICENSES.txt");
         assert.ok(fs.existsSync(noticesPath), "THIRD-PARTY-LICENSES.txt must exist at repo root");
         const notices = fs.readFileSync(noticesPath, "utf8");
-        assert.ok(notices.includes("Tailwind CSS"), "THIRD-PARTY-LICENSES.txt must include Tailwind CSS");
-        assert.ok(notices.includes("Tailwind Labs"), "THIRD-PARTY-LICENSES.txt must include Tailwind Labs copyright");
+        assert.strictEqual(notices.includes("Tailwind CSS"), false, "THIRD-PARTY-LICENSES.txt must not include Tailwind CSS");
+        assert.strictEqual(notices.includes("Tailwind Labs"), false, "THIRD-PARTY-LICENSES.txt must not include Tailwind Labs copyright");
         assert.ok(notices.includes("Lucide"), "THIRD-PARTY-LICENSES.txt must include Lucide");
         assert.ok(notices.includes("Cole Bemis"), "THIRD-PARTY-LICENSES.txt must include Cole Bemis copyright");
         assert.ok(notices.includes("Newsreader"), "THIRD-PARTY-LICENSES.txt must include Newsreader");
@@ -573,6 +576,10 @@ const cases = [
                 "vendor/lucide-1.79.0.min.js"
             ].sort();
             assert.deepStrictEqual(actual, expected);
+            assert.strictEqual(actual.includes("vendor/tailwindcss-play-3.4.17.js"), false);
+            assert.strictEqual(actual.includes("css/legacy-state.css"), false);
+            assert.strictEqual(actual.includes("css/app.css"), false);
+            assert.strictEqual(actual.some(f => f.startsWith("js/themes/")), false);
         } finally {
             fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5 });
         }

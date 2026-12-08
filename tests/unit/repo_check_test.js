@@ -61,13 +61,11 @@ report("no API keys in tracked files", keyProblems);
 // 2. No CDN URLs in HTML (and no Google Fonts)
 const cdnRe = /cdn\.tailwindcss\.com|unpkg\.com|jsdelivr\.net/;
 const gfontsRe = /fonts\.googleapis\.com|fonts\.gstatic\.com/;
-const noGfonts = new Set(["index.html", "claude.html", "gemini.html", "gpt.html"]);
 const cdnProblems = [];
 for (const file of htmlFiles) {
     const lines = fs.readFileSync(file, "utf8").split("\n");
-    const checkGfonts = noGfonts.has(rel(file));
     for (let i = 0; i < lines.length; i++) {
-        if (cdnRe.test(lines[i]) || (checkGfonts && gfontsRe.test(lines[i]))) {
+        if (cdnRe.test(lines[i]) || gfontsRe.test(lines[i])) {
             cdnProblems.push(`${rel(file)}:${i + 1}`);
         }
     }
@@ -229,21 +227,53 @@ for (const file of htmlFiles) {
 }
 report("no duplicate id attributes in HTML", dupIdProblems);
 
-// 12. Rebuilt editor pages use dark design system (no Tailwind, theme JS, Google Fonts, or style=)
+// 12. No style= in HTML, no inline styles in js/, no deleted legacy files, no Tailwind/legacy refs
 const dsProblems = [];
-for (const page of ["claude", "gemini", "gpt"]) {
-    const file = `${page}.html`;
-    const text = fs.readFileSync(path.join(root, file), "utf8");
-    if (/tailwindcss-play/.test(text)) dsProblems.push(`${file}: loads tailwindcss-play`);
-    if (new RegExp(`js/themes/${page}\\.js`).test(text)) dsProblems.push(`${file}: loads js/themes/${page}.js`);
-    if (gfontsRe.test(text)) dsProblems.push(`${file}: loads Google Fonts`);
+for (const file of htmlFiles) {
+    const text = fs.readFileSync(file, "utf8");
     for (const m of text.matchAll(tagRe)) {
         if (/\sstyle\s*=/i.test(m[0])) {
             const line = text.slice(0, m.index).split("\n").length;
-            dsProblems.push(`${file}:${line}: inline style= attribute`);
+            dsProblems.push(`${rel(file)}:${line}: inline style= attribute`);
         }
     }
 }
-report("rebuilt editor pages use dark design system (no Tailwind, theme JS, Google Fonts, or style=)", dsProblems);
+const jsInlineStyleRe = /\.style\b|setAttribute\s*\(\s*["']style["']/;
+for (const file of jsFiles) {
+    const lines = fs.readFileSync(file, "utf8").split("\n");
+    for (let i = 0; i < lines.length; i++) {
+        if (jsInlineStyleRe.test(lines[i])) {
+            dsProblems.push(`${rel(file)}:${i + 1}: inline style write in js/`);
+        }
+    }
+}
+for (const deletedRel of ["vendor/tailwindcss-play-3.4.17.js", "js/themes", "css/legacy-state.css", "css/app.css"]) {
+    if (fs.existsSync(path.join(root, deletedRel))) {
+        dsProblems.push(`deleted legacy path still exists: ${deletedRel}`);
+    }
+}
+const legacyRefRe = /tailwind|js\/themes|legacy-state|fonts\.googleapis|fonts\.gstatic/i;
+const legacySkipFiles = new Set([
+    "AUDIT.md",
+    "docs/DECISIONS.md",
+    "docs/PROGRESS.md",
+    "tests/unit/repo_check_test.js",
+    "tests/unit/desktop_test.js",
+    "tests/unit/ui_contract_test.js",
+    "tests/unit/page_test.js",
+    "tests/unit/history_test.js"
+]);
+for (const file of files) {
+    if (binaryExts.has(path.extname(file).toLowerCase())) continue;
+    const r = rel(file);
+    if (legacySkipFiles.has(r) || r.startsWith(".agents/skills/modern-web-guidance/")) continue;
+    const lines = fs.readFileSync(file, "utf8").split("\n");
+    for (let i = 0; i < lines.length; i++) {
+        if (legacyRefRe.test(lines[i])) {
+            dsProblems.push(`${r}:${i + 1}: legacy reference`);
+        }
+    }
+}
+report("no style=, no inline styles in js/, no deleted legacy files or Tailwind refs", dsProblems);
 
 process.exit(failed ? 1 : 0);
