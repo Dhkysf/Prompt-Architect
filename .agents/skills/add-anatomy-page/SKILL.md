@@ -25,7 +25,7 @@ Adding a page = `<page>.html` + `css/themes/<page>.css` + `js/pages/<page>.js` +
 3. UI-state contract: use `data-tone`, `data-empty`, `data-loading`, `aria-pressed`, `hidden`, `data-has-key`, and `.history-item*` classes, with no inline styles (enforced by `tests/unit/ui_contract_test.js` and `tests/unit/repo_check_test.js`).
 4. `js/pages/<page>.js`: Data-only `PA.initPage({...})` config (history key `pa_history_v1_<theme>` is automatic).
 5. `index.html` & `js/pages/index.js`: Add the landing page card and keyboard shortcut.
-6. All editor HTML files (`claude.html`, `gemini.html`, `gpt.html`, `<page>.html`): Update navbar page-switcher tabs.
+6. All editor HTML files (`claude.html`, `gemini.html`, `gpt.html`, `<page>.html`): Update navbar page-switcher tabs, and add `pa-link-<page>` (`view-transition-name`) in `css/index.css` + `css/ui.css`, matching selectors in `css/transitions.css`, and an entry in `PAGE_ORDER` in `js/core/transitions.js`.
 7. `tools/assets.js`: Add `<page>.html` to `ALLOWED_HTML`.
 8. `tests/helpers/harness.js`: Add `<page>: "<page>.html"` to `PAGES` (also feeds `repo_check_test.js` `expectedHtml`).
 9. `tests/unit/page_test.js`: Add page harness elements and golden compiled-output snapshots.

@@ -35,10 +35,12 @@ description: Full repository directory tree and HTML script load order for Promp
 │  │  ├─ gemini.css                       Gemini CSS custom-property tokens
 │  │  └─ gpt.css                          GPT-5.1 CSS custom-property tokens
 │  ├─ index.css                           landing page CSS rules
+│  ├─ transitions.css                     shared cross-document View Transitions CSS
 │  └─ ui.css                              shared dark design system components
 ├─ js/
 │  ├─ core/
 │  │  ├─ settings.js   storage key, DEFAULT_CONFIG, PROVIDER_META, settings & API settings panel
+│  │  ├─ transitions.js  directional cross-document View Transition types (loaded in <head>)
 │  │  ├─ ui.js         initIcons, showStatus, hideStatus, copyText, desktop external-link handler
 │  │  ├─ net.js        secret extraction/sanitizing, rate-limit wait, non-JSON errors, fetchWithRetry
 │  │  ├─ parse.js      parseJsonResponse, coerceFieldValue, validateStructuredResponse
@@ -67,6 +69,7 @@ description: Full repository directory tree and HTML script load order for Promp
 │  │  ├─ serve_test.js     Dev server never serves config.js or its Windows name aliases
 │  │  ├─ settings_test.js  Settings priority, Remember/Forget & localhost errors
 │  │  ├─ terrain_test.js   Deterministic terrain SVG, slope, and center-band clearance
+│  │  ├─ transitions_test.js  Directional View Transition type mapping and pageswap/pagereveal
 │  │  └─ ui_contract_test.js  Attribute-driven UI-state contract & no utility classes in js/
 │  └─ run_all.js           Test runner executing all tests/unit/*_test.js files
 ├─ tools/
@@ -90,4 +93,4 @@ description: Full repository directory tree and HTML script load order for Promp
 ├─ .gitattributes, .gitignore, AUDIT.md (git-ignored), LICENSE, README.md, THIRD-PARTY-LICENSES.txt, AGENTS.md
 ```
 
-Script load order in all editor HTML files: `config.js` → `js/core/settings.js` → `js/core/ui.js` → `js/core/net.js` → `js/core/parse.js` → `js/core/providers.js` → `js/core/history.js` → `js/core/page.js` → `js/pages/<page>.js`.
+Script load order in all editor HTML files: `js/core/transitions.js` (in `<head>`) → `config.js` → `js/core/settings.js` → `js/core/ui.js` → `js/core/net.js` → `js/core/parse.js` → `js/core/providers.js` → `js/core/history.js` → `js/core/page.js` → `js/pages/<page>.js`.
