@@ -73,6 +73,10 @@ for (const req of ["--glass-nav", "--glass-card", "--glass-card-focus", "--glass
 }
 assert.ok(glassTokens["--glass-panel"].alpha >= 0.96, `Expected --glass-panel alpha >= 0.96, got ${glassTokens["--glass-panel"].alpha}`);
 
+const zoneBgMatch = uiCss.match(/\.pa-zone\s*\{[^}]*\bbackground\s*:\s*rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*([0-9.]+)\s*\)/);
+assert.ok(zoneBgMatch, "Missing .pa-zone rgba() background in css/ui.css");
+const zoneBgVal = { rgb: [Number(zoneBgMatch[1]), Number(zoneBgMatch[2]), Number(zoneBgMatch[3])], alpha: Number(zoneBgMatch[4]) };
+
 function rgbToHex([r, g, b]) {
     return "#" + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
 }
@@ -103,6 +107,10 @@ for (const page of ["claude", "gemini", "gpt"]) {
         for (const [sName, sHex] of surfaces) {
             check(page, `ds:${fg}`, themeTokens[fg], 1, sName, sHex, 4.5);
         }
+    }
+    if (page === "gemini") {
+        const zoneHex = rgbToHex(blend(zoneBgVal.rgb, bgRgb, zoneBgVal.alpha));
+        check(page, "ds:.pa-zone-num (--accent-text)", themeTokens["--accent-text"], 1, "ds:.pa-zone", zoneHex, 4.5);
     }
 }
 

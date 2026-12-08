@@ -318,4 +318,17 @@ if (!fs.existsSync(readmePath)) {
 }
 report("README.md relative images and links exist (img.shields.io allowed for remote badges)", readmeProblems);
 
+// 14. No circled-digit characters (U+2460-U+2473) in HTML
+const circledDigitRe = /[\u2460-\u2473]/;
+const circledDigitProblems = [];
+for (const file of htmlFiles) {
+    const lines = fs.readFileSync(file, "utf8").split("\n");
+    for (let i = 0; i < lines.length; i++) {
+        if (circledDigitRe.test(lines[i])) {
+            circledDigitProblems.push(`${rel(file)}:${i + 1}`);
+        }
+    }
+}
+report("no circled-digit characters (U+2460-U+2473) in HTML", circledDigitProblems);
+
 process.exit(failed ? 1 : 0);
