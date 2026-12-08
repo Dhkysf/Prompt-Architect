@@ -1,0 +1,162 @@
+/* Cross-document View Transitions (shared across index.html and all editor pages) */
+@view-transition {
+    navigation: auto;
+}
+
+@keyframes pa-vt-fade-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes pa-vt-fade-in-up {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+}
+
+@keyframes pa-vt-home-out {
+    to {
+        opacity: 0;
+        transform: translateY(6px) scale(0.985);
+    }
+}
+
+@keyframes pa-vt-home-in {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+}
+
+@keyframes pa-vt-slide-out-left {
+    to {
+        opacity: 0;
+        transform: translateX(-10px);
+    }
+}
+
+@keyframes pa-vt-slide-in-right {
+    from {
+        opacity: 0;
+        transform: translateX(10px);
+    }
+}
+
+@keyframes pa-vt-slide-out-right {
+    to {
+        opacity: 0;
+        transform: translateX(10px);
+    }
+}
+
+@keyframes pa-vt-slide-in-left {
+    from {
+        opacity: 0;
+        transform: translateX(-10px);
+    }
+}
+
+::view-transition-group(*) {
+    animation-duration: 220ms;
+    animation-timing-function: ease-out;
+}
+
+::view-transition-old(root) {
+    animation: 180ms ease-out both pa-vt-fade-out;
+}
+
+::view-transition-new(root) {
+    animation: 220ms ease-out both pa-vt-fade-in-up;
+}
+
+html:active-view-transition-type(enter)::view-transition-old(root) {
+    animation: 180ms ease-out both pa-vt-fade-out;
+}
+
+html:active-view-transition-type(enter)::view-transition-new(root) {
+    animation: 220ms ease-out both pa-vt-fade-in-up;
+}
+
+html:active-view-transition-type(home)::view-transition-old(root) {
+    animation: 200ms ease-out both pa-vt-home-out;
+}
+
+html:active-view-transition-type(home)::view-transition-new(root) {
+    animation: 240ms ease-out both pa-vt-home-in;
+}
+
+html:active-view-transition-type(forward)::view-transition-old(root) {
+    animation: 180ms ease-out both pa-vt-slide-out-left;
+}
+
+html:active-view-transition-type(forward)::view-transition-new(root) {
+    animation: 220ms ease-out both pa-vt-slide-in-right;
+}
+
+html:active-view-transition-type(backward)::view-transition-old(root) {
+    animation: 180ms ease-out both pa-vt-slide-out-right;
+}
+
+html:active-view-transition-type(backward)::view-transition-new(root) {
+    animation: 220ms ease-out both pa-vt-slide-in-left;
+}
+
+::view-transition-group(pa-nav) {
+    z-index: 10;
+}
+
+::view-transition-group(pa-tab-indicator) {
+    z-index: 11;
+}
+
+::view-transition-group(pa-brand),
+::view-transition-group(pa-link-claude),
+::view-transition-group(pa-link-gemini),
+::view-transition-group(pa-link-gpt) {
+    z-index: 12;
+}
+
+::view-transition-old(pa-brand),
+::view-transition-new(pa-brand) {
+    height: 100%;
+    object-fit: none;
+    object-position: left center;
+}
+
+::view-transition-old(pa-link-claude),
+::view-transition-new(pa-link-claude),
+::view-transition-old(pa-link-gemini),
+::view-transition-new(pa-link-gemini),
+::view-transition-old(pa-link-gpt),
+::view-transition-new(pa-link-gpt) {
+    height: 100%;
+    object-fit: none;
+    object-position: center;
+}
+
+::view-transition-old(pa-hero-title),
+::view-transition-new(pa-hero-title) {
+    height: 100%;
+    object-fit: none;
+    object-position: center top;
+}
+
+::view-transition-old(pa-tab-indicator),
+::view-transition-new(pa-tab-indicator) {
+    width: 100%;
+    height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition {
+        navigation: none;
+    }
+
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+}

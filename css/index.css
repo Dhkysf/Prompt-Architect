@@ -192,6 +192,10 @@ body {
     color: var(--text);
 }
 
+.nav-links a[href="claude.html"] { view-transition-name: pa-link-claude; }
+.nav-links a[href="gemini.html"] { view-transition-name: pa-link-gemini; }
+.nav-links a[href="gpt.html"] { view-transition-name: pa-link-gpt; }
+
 /* Pill CTA + glowing violet/indigo orb */
 .pill-cta {
     display: inline-flex;
@@ -818,64 +822,5 @@ body {
     .kbd-hint,
     .provider-row li {
         border: 1px solid ButtonText;
-    }
-}
-
-/* Cross-document View Transitions */
-@view-transition {
-    navigation: auto;
-}
-
-@keyframes pa-vt-fade-out {
-    to {
-        opacity: 0;
-    }
-}
-
-@keyframes pa-vt-fade-in-up {
-    from {
-        opacity: 0;
-        transform: translateY(6px);
-    }
-}
-
-::view-transition-group(*) {
-    animation-duration: 220ms;
-    animation-timing-function: ease-out;
-}
-
-::view-transition-old(root) {
-    animation: 180ms ease-out both pa-vt-fade-out;
-}
-
-::view-transition-new(root) {
-    animation: 220ms ease-out both pa-vt-fade-in-up;
-}
-
-::view-transition-group(pa-nav) {
-    z-index: 10;
-}
-
-::view-transition-group(pa-brand),
-::view-transition-group(pa-tab-indicator) {
-    z-index: 11;
-}
-
-::view-transition-old(pa-brand),
-::view-transition-new(pa-brand) {
-    height: 100%;
-    object-fit: none;
-    object-position: left center;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    @view-transition {
-        navigation: none;
-    }
-
-    ::view-transition-group(*),
-    ::view-transition-old(*),
-    ::view-transition-new(*) {
-        animation: none;
     }
 }
