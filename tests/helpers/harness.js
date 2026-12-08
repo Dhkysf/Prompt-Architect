@@ -21,7 +21,7 @@ function readPageScriptList(theme) {
         const raw = m[1];
         if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(raw)) continue;
         const clean = raw.split(/[?#]/)[0];
-        if (clean.startsWith("vendor/") || clean.startsWith("js/themes/") || path.basename(clean).toLowerCase() === "config.js") continue;
+        if (clean.startsWith("vendor/") || path.basename(clean).toLowerCase() === "config.js") continue;
         out.push(clean);
     }
     return out;

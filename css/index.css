@@ -621,7 +621,7 @@ body {
     opacity: 1;
 }
 
-/* Exact section colors from js/themes/*.js */
+/* Exact section colors from css/themes/*.css */
 .fp-bar--claude-role { --bar-color: #3b82f6; }
 .fp-bar--claude-task { --bar-color: #d97757; }
 .fp-bar--claude-context { --bar-color: #14b8a6; }
