@@ -5001,8 +5001,9 @@ MIT License (MIT)
 ================================================================================
 
 Used by:
-  - prompt-architect 0.1.0 (https://crates.io/crates/prompt-architect/0.1.0)
-  - prompt-architect 0.1.0 (https://crates.io/crates/prompt-architect/0.1.0)
+  - prompt-architect 0.2.0 (https://crates.io/crates/prompt-architect/0.2.0)
+  - prompt-architect 0.2.0 (https://crates.io/crates/prompt-architect/0.2.0)
+  - prompt-architect 0.2.0 (https://crates.io/crates/prompt-architect/0.2.0)
 
 MIT License
 

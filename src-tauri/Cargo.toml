@@ -1,8 +1,9 @@
 [package]
 name = "prompt-architect"
-version = "0.1.0"
+version = "0.2.0"
 description = "Structured Master Prompt Builder"
 edition = "2021"
+license = "MIT"
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }

@@ -10,6 +10,7 @@ description: Step-by-step manual release checklist for building and publishing a
   - `src-tauri/tauri.conf.json` (`version`)
   - `src-tauri/Cargo.toml` (`version`)
   - `README.md` (Download section installer filename)
+  - `index.html` (footer version)
   - `tests/unit/desktop_test.js` (version assertions and `Prompt-Architect_<ver>_x64-setup.exe`)
 
 ## 2. Regenerate third-party licenses (when `Cargo.lock` or `vendor/` changed)
@@ -41,6 +42,10 @@ Get-FileHash .\Prompt-Architect_<ver>_x64-setup.exe -Algorithm SHA256
 - **Remember** / **Forget key** work and `cmdkey /list | Select-String promptarchitect` reflects saved/removed entries.
 - **Download** (`.md`) and **Copy** work.
 - **"Get a key"** opens the default browser.
+- Page transitions are smooth (`index` ↔ editors, tabs, Back) and off when Windows "Animation effects" is off.
+- Icons render and the API-key eye toggle swaps icons.
+- The DevTools console shows zero CSP errors on all 4 pages.
+- Installing over the previous version keeps saved keys (Credential Manager) and settings.
 
 ## 6. Tag and release (owner pushes)
 - Commit release changes, then tag:

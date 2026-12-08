@@ -497,7 +497,7 @@ const cases = [
         assert.strictEqual(caught.message.includes("CORS"), false);
         assert.strictEqual(caught.message.includes("F12"), false);
     }],
-    ["desktop bundle includes THIRD-PARTY-LICENSES.txt, LICENSE, NSIS licenseFile, and matching 0.1.0 versions", () => {
+    ["desktop bundle includes THIRD-PARTY-LICENSES.txt, LICENSE, NSIS licenseFile, and matching 0.2.0 versions", () => {
         const noticesPath = path.join(ROOT, "THIRD-PARTY-LICENSES.txt");
         assert.ok(fs.existsSync(noticesPath), "THIRD-PARTY-LICENSES.txt must exist at repo root");
         const notices = fs.readFileSync(noticesPath, "utf8");
@@ -530,11 +530,11 @@ const cases = [
         assert.ok(fs.existsSync(path.resolve(ROOT, "src-tauri", "../LICENSE")));
         assert.ok(fs.existsSync(path.resolve(ROOT, "src-tauri", "../THIRD-PARTY-LICENSES.txt")));
 
-        assert.strictEqual(conf.version, "0.1.0");
+        assert.strictEqual(conf.version, "0.2.0");
         const cargoToml = fs.readFileSync(path.join(ROOT, "src-tauri", "Cargo.toml"), "utf8");
-        assert.match(cargoToml, /^version = "0\.1\.0"$/m);
+        assert.match(cargoToml, /^version = "0\.2\.0"$/m);
         const readme = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
-        assert.ok(readme.includes("Prompt-Architect_0.1.0_x64-setup.exe"), "README.md must reference Prompt Architect_0.1.0_x64-setup.exe");
+        assert.ok(readme.includes("Prompt-Architect_0.2.0_x64-setup.exe"), "README.md must reference Prompt-Architect_0.2.0_x64-setup.exe");
     }],
     ["tools/stage_desktop.js on real repo stages exact expected files including new index assets", () => {
         const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "pa-real-stage-"));
