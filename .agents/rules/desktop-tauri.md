@@ -29,7 +29,7 @@ description: Tauri v2 desktop wrapper rules covering Rust HTTP client, URL/proxy
 ## CSP rationale (`src-tauri/tauri.conf.json`)
 - `script-src-attr 'unsafe-inline'` is removed (no inline handlers; use `data-action`).
 - `connect-src` is tightened to `'self' ipc: http://ipc.localhost` (requests go through Rust).
-- `dangerousDisableAssetCspModification: ["style-src"]` is kept only because Tauri injecting hashes into `style-src` disables `'unsafe-inline'`, which breaks Tailwind Play's runtime `<style>` injection.
+- `style-src 'self'` and `font-src 'self'` are enforced strictly (no `'unsafe-inline'`, no Google Fonts hosts, and no `dangerousDisableAssetCspModification`); all stylesheets and fonts are local static assets.
 
 ## Asset staging (`tools/assets.js`, `tools/stage_desktop.js`)
 - Both `tools/stage_desktop.js` and `tools/serve.js` share the strict allowlist in `tools/assets.js`.

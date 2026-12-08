@@ -19,7 +19,7 @@ The app must work when the owner double-clicks the HTML file (`file://`):
 - Shared logic goes in `js/core/` (one file per job, each an IIFE): public API stays on `window.PA`, private cross-file internals go on `window.PA._` (never bare globals), and cross-file calls resolve at call time. Page-specific logic goes in `js/pages/`. If you change shared UI (for example the API settings panel), update **all** editor pages so they stay in sync.
 - Keep the UI language English. Keep each page's colors and layout.
 - No third-party scripts from CDNs. Vendored scripts live in `vendor/`, are never edited, and are upgraded only via `vendor/README.md`.
-- No inline CSS/JS in HTML; theme colors live in `js/themes/`.
+- No inline CSS/JS/style=; UI in `css/ui.css`, tokens in `css/themes/`, state via attributes.
 - No inline `on*=` event handlers in HTML; use `data-action` attributes with delegated listeners in `js/core/page.js` (enforced by `tests/unit/repo_check_test.js`).
 
 ## 3. Secrets (public repo)
@@ -56,7 +56,7 @@ If `codegraph_*` MCP tools are available:
 
 Run these and report the results in your reply:
 
-1. `node --check` on every file in `js/core/*.js`, `js/pages/*.js`, and `js/themes/*.js`. If Node is not installed, skip it and say so.
+1. `node --check` on `js/core/*.js` and `js/pages/*.js` (if Node is missing, skip and say so).
 2. `node tests/run_all.js` (all cases must pass). New logic in `js/core/` gets a case in the matching `tests/unit/*_test.js` file in the same commit.
 3. Run when git works, from the repo root with `git -C "<repo root>" ...`:
    - `git -C "<repo root>" diff --cached | Select-String -Pattern "AIza[0-9A-Za-z_-]{35}|sk-or-v1-[0-9a-f]{20,}|sk-ant-[A-Za-z0-9_-]{20,}|sk-proj-[A-Za-z0-9_-]{20,}|gsk_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{32,}"` must print nothing.

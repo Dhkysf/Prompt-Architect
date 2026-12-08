@@ -4,7 +4,6 @@ These files are downloaded verbatim and never edited.
 
 | File | Library | Version | Source URL | SHA-384 | License |
 |------|---------|---------|------------|---------|---------|
-| `tailwindcss-play-3.4.17.js` | Tailwind CSS Play CDN | 3.4.17 | `https://cdn.tailwindcss.com/3.4.17` | `sha384-igm5BeiBt36UU4gqwWS7imYmelpTsZlQ45FZf+XBn9MuJbn4nQr7yx1yFydocC/K` | MIT |
 | `lucide-1.79.0.min.js` | Lucide (UMD) | 1.79.0 | `https://unpkg.com/lucide@1.79.0/dist/umd/lucide.min.js` (verified identical to `https://cdn.jsdelivr.net/npm/lucide@1.79.0/dist/umd/lucide.min.js`) | `sha384-BqRrWtT4teonPDtZKRNshL/rppOoqxeAHLfUcL1tSbU0Slok4OE/xVxwdLb9R2ls` | ISC |
 | `fonts/newsreader-latin-opsz-normal.woff2` | Newsreader Variable (opsz, wght, Latin) | 5.3.1 (@fontsource-variable/newsreader) | `https://cdn.jsdelivr.net/npm/@fontsource-variable/newsreader@5.3.1/files/newsreader-latin-opsz-normal.woff2` (verified identical to `https://unpkg.com/@fontsource-variable/newsreader@5.3.1/files/newsreader-latin-opsz-normal.woff2`) | `sha384-5TsIb3Y92/m28WF/gV7mdSO1juW62ueaN4e5hRZ4uC6CQV5Igadd+oBHDfLDyCX3` | SIL OFL 1.1 |
 

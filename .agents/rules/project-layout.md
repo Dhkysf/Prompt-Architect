@@ -34,15 +34,9 @@ description: Full repository directory tree and HTML script load order for Promp
 │  │  ├─ claude.css                       Claude CSS custom-property tokens
 │  │  ├─ gemini.css                       Gemini CSS custom-property tokens
 │  │  └─ gpt.css                          GPT-5.1 CSS custom-property tokens
-│  ├─ app.css                             shared CSS rules
 │  ├─ index.css                           landing page CSS rules
-│  ├─ legacy-state.css                    temporary attribute-state bridge (deleted in step 5)
 │  └─ ui.css                              shared dark design system components
 ├─ js/
-│  ├─ themes/
-│  │  ├─ claude.js                        Tailwind theme config for Claude
-│  │  ├─ gemini.js                        Tailwind theme config for Gemini
-│  │  └─ gpt.js                           Tailwind theme config for GPT-5.1
 │  ├─ core/
 │  │  ├─ settings.js   storage key, DEFAULT_CONFIG, PROVIDER_META, settings & API settings panel
 │  │  ├─ ui.js         initIcons, showStatus, hideStatus, copyText, desktop external-link handler
@@ -73,7 +67,7 @@ description: Full repository directory tree and HTML script load order for Promp
 │  │  ├─ serve_test.js     Dev server never serves config.js or its Windows name aliases
 │  │  ├─ settings_test.js  Settings priority, Remember/Forget & localhost errors
 │  │  ├─ terrain_test.js   Deterministic terrain SVG, slope, and center-band clearance
-│  │  └─ ui_contract_test.js  Attribute-driven UI-state contract & no Tailwind in js/
+│  │  └─ ui_contract_test.js  Attribute-driven UI-state contract & no utility classes in js/
 │  └─ run_all.js           Test runner executing all tests/unit/*_test.js files
 ├─ tools/
 │  ├─ assets.js            Shared strict asset allowlist for stage_desktop.js and serve.js
@@ -89,7 +83,6 @@ description: Full repository directory tree and HTML script load order for Promp
 │  ├─ about.hbs, about.toml, app-icon.svg, build.rs, Cargo.lock, Cargo.toml, tauri.conf.json
 ├─ vendor/
 │  ├─ fonts/newsreader-latin-opsz-normal.woff2
-│  ├─ tailwindcss-play-3.4.17.js
 │  ├─ lucide-1.79.0.min.js
 │  └─ README.md
 ├─ config.example.js

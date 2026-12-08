@@ -109,7 +109,7 @@ Then open `http://localhost:8765/index.html` in your browser.
 ## Security
 
 - `config.js` is listed in `.gitignore` so your local key is not committed.
-- Third-party scripts (Tailwind CSS and Lucide) are vendored and pinned in `vendor/`, so no external server can change code running alongside your API keys, and the pages work offline (except for Google Fonts, which fall back to system fonts).
+- Third-party assets (Lucide icons and Newsreader font) are vendored and pinned in `vendor/`, so no external server can change code running alongside your API keys, and all pages work offline.
 - Any key placed in browser-side JavaScript is visible to anyone who can open that page—never deploy a page with your key baked in.
 - If you host this on GitHub Pages, each visitor must enter their own key in the **API settings** panel.
 - **GitHub Pages caveat:** all project sites under `<user>.github.io` share one browser origin, so an API key saved with **Remember on this browser** (`localStorage`, stored in plain text) can be read by any other page published on that same domain. Only tick **Remember on this browser** on your own PC, or click **Forget key** after use.
@@ -125,17 +125,21 @@ Then open `http://localhost:8765/index.html` in your browser.
 ├─ gemini.html
 ├─ gpt.html
 ├─ css/
-│  ├─ app.css
-│  └─ index.css
+│  ├─ themes/
+│  │  ├─ claude.css
+│  │  ├─ gemini.css
+│  │  └─ gpt.css
+│  ├─ index.css
+│  └─ ui.css
 ├─ js/
 │  ├─ core/
-│  ├─ pages/
-│  └─ themes/
+│  └─ pages/
 ├─ tests/
 │  ├─ helpers/
 │  │  ├─ desktop_crates.json
 │  │  └─ harness.js
 │  ├─ unit/
+│  │  ├─ agents_test.js
 │  │  ├─ contrast_test.js
 │  │  ├─ copy_test.js
 │  │  ├─ desktop_test.js
@@ -145,7 +149,9 @@ Then open `http://localhost:8765/index.html` in your browser.
 │  │  ├─ parse_test.js
 │  │  ├─ repo_check_test.js
 │  │  ├─ serve_test.js
-│  │  └─ settings_test.js
+│  │  ├─ settings_test.js
+│  │  ├─ terrain_test.js
+│  │  └─ ui_contract_test.js
 │  └─ run_all.js
 ├─ tools/
 │  │  ├─ assets.js
@@ -167,7 +173,8 @@ Then open `http://localhost:8765/index.html` in your browser.
 │  ├─ Cargo.toml
 │  └─ tauri.conf.json
 ├─ vendor/
-│  ├─ tailwindcss-play-3.4.17.js
+│  ├─ fonts/
+│  │  └─ newsreader-latin-opsz-normal.woff2
 │  ├─ lucide-1.79.0.min.js
 │  └─ README.md
 ├─ config.example.js
@@ -185,7 +192,7 @@ Then open `http://localhost:8765/index.html` in your browser.
 node tests/run_all.js
 ```
 
-Expected result: `10 files, 0 failed`.
+Expected result: `13 files, 0 failed`.
 
 ## Desktop app (Windows, Tauri v2)
 
@@ -212,7 +219,6 @@ Expected result: `10 files, 0 failed`.
 - **9router without `serve.js`:** In the desktop app, AI requests are sent from Rust (`reqwest`) with no browser `Origin` header, so 9router works out of the box without running `node tools/serve.js`. (The plain web version opened by double-clicking `file://` still needs `node tools/serve.js` for 9router.)
 - **Windows Credential Manager:** Ticking **Remember** in the desktop app stores API keys in **Windows Credential Manager** instead of `localStorage`, one entry per provider named `<provider>.com.promptarchitect.desktop` (for example `gemini.com.promptarchitect.desktop`). Any key previously saved in `localStorage` is migrated to Credential Manager on startup and removed from `localStorage`.
 - **Removing saved keys:** Click **Forget key** in the app, or open **Credential Manager → Windows Credentials → Generic Credentials** and delete the `*.com.promptarchitect.desktop` entries. To list them: `cmdkey /list | Select-String promptarchitect`.
-- **Known limitations:** UI styles are generated at runtime using the vendored Tailwind Play script; a precompiled static stylesheet is planned for a future release.
 - **Regenerate third-party licenses:** Install `cargo install cargo-about --locked --features cli` and run `cargo about generate --config src-tauri/about.toml --manifest-path src-tauri/Cargo.toml --output-file THIRD-PARTY-LICENSES.txt src-tauri/about.hbs`.
 
 For browser testing over http (when `file://` is blocked), run `node tools/serve.js` and open `http://127.0.0.1:8765/claude.html`. It never serves `config.js`. In Antigravity, allow `127.0.0.1:8765` under Settings → Browser → Browser Actuation Rules → Execute URLs.
@@ -223,4 +229,4 @@ Contributor and AI agent instructions live in [AGENTS.md](AGENTS.md), with scope
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Third-party notices for bundled Rust crates and vendored scripts (Tailwind CSS: MIT, Lucide: ISC) are in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).
+MIT, see [LICENSE](LICENSE). Third-party notices for bundled Rust crates and vendored assets (Lucide: ISC, Newsreader font: SIL OFL 1.1) are in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).

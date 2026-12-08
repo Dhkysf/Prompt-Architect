@@ -16,7 +16,7 @@
 2. **Done — Claude editor page** (`claude.html` rebuilt on `css/ui.css` + `css/themes/claude.css`; removed Tailwind Play, `js/themes/claude.js`, `css/legacy-state.css`, `css/claude.css`, and Google Fonts). Polished `css/ui.css` for opaque wider navbar dropdown panels, responsive API form grid, nowrap mobile badges, and `contrast_test.js` coverage for `claude` + panel fallback.
 3. **Done — Gemini editor page** (`gemini.html` rebuilt on `css/ui.css` + `css/themes/gemini.css`; removed Tailwind Play, `js/themes/gemini.js`, `css/legacy-state.css`, `css/gemini.css`, and Google Fonts).
 4. **Done — GPT-5.1 editor page** (`gpt.html` rebuilt on `css/ui.css` + `css/themes/gpt.css`; removed Tailwind Play, `js/themes/gpt.js`, `css/legacy-state.css`, `css/gpt.css`, and Google Fonts).
-5. **Remove Tailwind Play** (`vendor/tailwindcss-play-3.4.17.js`) and enforce strict `style-src` CSP (drop `'unsafe-inline'` and `dangerousDisableAssetCspModification`).
+5. **Done — Remove Tailwind Play & tighten CSP** (deleted `vendor/tailwindcss-play-3.4.17.js`, `js/themes/`, `css/legacy-state.css`, and `css/app.css`; enforced strict `style-src 'self'; font-src 'self'` without `'unsafe-inline'` or `dangerousDisableAssetCspModification`; updated licenses, README, AGENTS, rules, skills, and tests). Editor-page redesign is complete; **`v0.2.0`** is next.
 6. Release **`v0.2.0`** using `.agents/rules/release-checklist.md`.
 
 ## Open manual checks

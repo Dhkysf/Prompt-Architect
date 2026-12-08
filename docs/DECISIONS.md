@@ -77,10 +77,10 @@ Short date-free log of key technical decisions.
 - **Why:** GitHub Releases replaces spaces with dots in uploaded filenames, and the installer is unsigned (SmartScreen).
 - **Consequences:** `README.md` and `tests/unit/desktop_test.js` reference the hyphenated filename.
 
-## ADR-16: Keep Tailwind Play for `v0.1.0`
+## ADR-16: Keep Tailwind Play for `v0.1.0` (Superseded by ADR-26)
 - **Decision:** Keep vendored `vendor/tailwindcss-play-3.4.17.js` for `v0.1.0` and defer removing it to the editor-page redesign.
 - **Why:** Preserves the zero-build editor pages for the initial release despite runtime CSS compilation and `style-src 'unsafe-inline'`.
-- **Consequences:** `dangerousDisableAssetCspModification: ["style-src"]` remains in `src-tauri/tauri.conf.json` until the redesign removes Tailwind Play.
+- **Consequences:** `dangerousDisableAssetCspModification: ["style-src"]` remained in `src-tauri/tauri.conf.json` until ADR-26 removed Tailwind Play.
 
 ## ADR-17: Original landing page with vendored Newsreader and deterministic terrain
 - **Decision:** Build `index.html` as an original design with vendored Newsreader variable font (SIL OFL 1.1), deterministic wireframe terrain (`assets/hero-terrain.svg` via `tools/gen_terrain.js`), and no Google Fonts.
@@ -123,6 +123,11 @@ Short date-free log of key technical decisions.
 - **Consequences:** `tests/unit/agents_test.js` skips git-ignored skill directories when validating committed skills.
 
 ## ADR-25: Attribute-driven UI state and shared dark design system
-- **Decision:** Drive all dynamic UI state from `js/core/` using HTML attributes (`data-tone`, `data-empty`, `data-loading`, `aria-pressed`, `hidden`, `data-has-key`) and semantic `.history-item*` classes, backed by `css/ui.css` + `css/themes/<page>.css` (with temporary `css/legacy-state.css` for current pages until Tailwind Play is removed).
+- **Decision:** Drive all dynamic UI state from `js/core/` using HTML attributes (`data-tone`, `data-empty`, `data-loading`, `aria-pressed`, `hidden`, `data-has-key`) and semantic `.history-item*` classes, backed by `css/ui.css` + `css/themes/<page>.css`.
 - **Why:** Decouples core JS from Tailwind class names so each editor page can migrate cleanly without breaking existing behaviour.
 - **Consequences:** `tests/unit/ui_contract_test.js` enforces zero Tailwind utility strings in `js/`.
+
+## ADR-26: Tailwind removed; strict style CSP
+- **Decision:** Delete `vendor/tailwindcss-play-3.4.17.js`, `js/themes/`, `css/legacy-state.css`, and `css/app.css`, and tighten `src-tauri/tauri.conf.json` CSP to `style-src 'self'; font-src 'self'` without `'unsafe-inline'` or `dangerousDisableAssetCspModification`.
+- **Why:** All three editor pages now use static `css/ui.css` + `css/themes/<page>.css` and vendored Newsreader in `vendor/fonts/`, so runtime style injection and Google Fonts are no longer needed.
+- **Consequences:** `tests/unit/repo_check_test.js` and `tests/unit/desktop_test.js` enforce zero Tailwind/legacy references, zero inline `style=` attributes, and strict desktop CSP.
