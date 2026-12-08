@@ -52,26 +52,30 @@ function r1(n) {
 
 function buildFlank({ noise, xStart, xEnd, stepX, slices, side }) {
     const out = [];
+    const steps = Math.round((xEnd - xStart) / stepX);
     for (let i = 0; i < slices; i++) {
         const t = i / (slices - 1); // 0 = back, 1 = front
-        const baseDrop = 225 + t * 235;
+        const baseDrop = 240 + t * 220;
         const peakAmp = 240 - t * 65;
         const opacity = (0.045 + t * 0.175).toFixed(3);
         const pts = [];
 
-        for (let x = xStart; x <= xEnd; x += stepX) {
-            const u = (x - xStart) / (xEnd - xStart); // 0..1 across flank
-            // Mountain envelope: tall outer edge, sloping down into central valley
-            const distFromOuter = side === "left" ? u : 1 - u;
+        // Iterate outer-to-inner so pts[last] is always the valley floor end.
+        for (let step = 0; step <= steps; step++) {
+            const distFromOuter = step / steps; // 0 = outer edge, 1 = inner valley floor
+            const x = side === "left" ? xStart + step * stepX : xEnd - step * stepX;
+            const descend = distFromOuter * distFromOuter * (3 - 2 * distFromOuter);
+            const floorBase = baseDrop + (HEIGHT - baseDrop) * descend;
             const envelope = Math.pow(Math.max(0, 1 - distFromOuter), 1.35);
             const ridge = Math.sin(distFromOuter * Math.PI * 1.45 + t * 1.1) * 0.28 + 0.72;
             const n = fbm(noise, x * 0.0055 + t * 0.45, i * 0.26);
-            const y = Math.min(HEIGHT - 4, baseDrop - envelope * ridge * peakAmp * (0.52 + n * 0.78));
+            const y = Math.min(HEIGHT, floorBase - envelope * ridge * peakAmp * (0.52 + n * 0.78));
             pts.push([r1(x), r1(y)]);
         }
 
         const lineD = pts.map(([x, y], idx) => `${idx === 0 ? "M" : "L"}${x} ${y}`).join(" ");
-        const fillD = `${lineD} L${r1(xEnd)} ${HEIGHT} L${r1(xStart)} ${HEIGHT} Z`;
+        const outerCloseX = side === "left" ? xStart - 800 : xEnd + 800;
+        const fillD = `${lineD} L${r1(outerCloseX)} ${HEIGHT} Z`;
         out.push(`<path d="${fillD}" fill="#060608"/>`);
         out.push(`<path d="${lineD}" fill="none" stroke="#ffffff" stroke-opacity="${opacity}" stroke-width="0.8"/>`);
     }
@@ -85,7 +89,7 @@ function generateTerrainSvg() {
     const leftPaths = buildFlank({
         noise: noiseLeft,
         xStart: -40,
-        xEnd: 620,
+        xEnd: 664,
         stepX: 16,
         slices: 38,
         side: "left"
@@ -93,7 +97,7 @@ function generateTerrainSvg() {
 
     const rightPaths = buildFlank({
         noise: noiseRight,
-        xStart: 980,
+        xStart: 936,
         xEnd: 1640,
         stepX: 16,
         slices: 38,

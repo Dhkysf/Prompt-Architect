@@ -64,7 +64,8 @@ Owner: a beginner on Windows who uses the app personally. The repo is **public**
 │  │  ├─ parse_test.js     Node unit test for shared response parsing & validation
 │  │  ├─ repo_check_test.js  Git-free repo checks: no API keys, no CDN URLs, no innerHTML in js/, local script/link files exist, .gitignore rules
 │  │  ├─ serve_test.js     Node test: dev server never serves config.js or its Windows name aliases
-│  │  └─ settings_test.js  Node unit test for settings priority, Remember/Forget & localhost errors
+│  │  ├─ settings_test.js  Node unit test for settings priority, Remember/Forget & localhost errors
+│  │  └─ terrain_test.js   Node unit test for deterministic terrain SVG, slope, and center-band clearance
 │  └─ run_all.js           Test runner executing all tests/unit/*_test.js files
 ├─ tools/
 │  ├─ assets.js            Shared strict asset allowlist for stage_desktop.js and serve.js

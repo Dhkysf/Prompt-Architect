@@ -290,6 +290,7 @@ body {
     position: absolute;
     inset: 0;
     z-index: -1;
+    isolation: isolate;
     pointer-events: none;
     overflow: hidden;
 }
@@ -297,6 +298,7 @@ body {
 .hero-vignette {
     position: absolute;
     inset: 0;
+    z-index: 1;
     background:
         radial-gradient(ellipse 80% 60% at 50% 25%, rgba(20, 18, 32, 0.25), transparent 70%),
         radial-gradient(ellipse 100% 85% at 50% 50%, transparent 45%, rgba(4, 4, 6, 0.85) 100%);
@@ -307,13 +309,14 @@ body {
     position: absolute;
     left: 50%;
     bottom: 0;
+    z-index: 2;
     transform: translateX(-50%);
     width: min(1160px, 130vw);
     height: clamp(230px, 36vh, 360px);
     perspective: 520px;
     overflow: hidden;
-    -webkit-mask-image: radial-gradient(ellipse 56% 86% at 50% 92%, #000 18%, rgba(0, 0, 0, 0.65) 50%, transparent 82%);
-    mask-image: radial-gradient(ellipse 56% 86% at 50% 92%, #000 18%, rgba(0, 0, 0, 0.65) 50%, transparent 82%);
+    -webkit-mask-image: radial-gradient(ellipse 52% 72% at 50% 94%, #000 12%, rgba(0, 0, 0, 0.55) 46%, transparent 78%);
+    mask-image: radial-gradient(ellipse 52% 72% at 50% 94%, #000 12%, rgba(0, 0, 0, 0.55) 46%, transparent 78%);
 }
 
 .hero-grid-glow {
@@ -325,9 +328,11 @@ body {
 
 .hero-grid-floor {
     position: absolute;
-    inset: -40% -25% -15%;
-    transform-origin: 50% 90%;
+    inset: -160% -40% -10%;
+    transform-origin: 50% 96%;
     transform: rotateX(64deg);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 35%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 35%);
     background-image:
         repeating-linear-gradient(
             90deg,
@@ -345,6 +350,7 @@ body {
     position: absolute;
     left: 50%;
     bottom: 0;
+    z-index: 3;
     transform: translateX(-50%);
     width: max(100%, 1180px);
     height: auto;
@@ -405,6 +411,7 @@ body {
     color: var(--text-secondary);
     font-size: clamp(0.95rem, 1.35vw, 1.08rem);
     line-height: 1.55;
+    text-wrap: balance;
 }
 
 .hero-actions {
@@ -444,6 +451,7 @@ body {
     color: var(--text-muted);
     font-size: 0.8125rem;
     max-width: 520px;
+    text-wrap: balance;
 }
 
 /* Below-the-fold sections */
