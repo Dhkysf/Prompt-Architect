@@ -88,7 +88,6 @@ description: Full repository directory tree and HTML script load order for Promp
 │  ├─ about.hbs, about.toml, app-icon.svg, build.rs, Cargo.lock, Cargo.toml, tauri.conf.json
 ├─ vendor/
 │  ├─ fonts/newsreader-latin-opsz-normal.woff2
-│  ├─ lucide-1.79.0.min.js
 │  ├─ lucide-icons-1.79.0.js
 │  └─ README.md
 ├─ config.example.js

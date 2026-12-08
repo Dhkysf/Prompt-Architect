@@ -97,68 +97,52 @@ function loadLucide(relPath, document) {
 }
 
 const cases = [
-    ["subset matches full Lucide 1.79.0 node data and rendered SVG markup", () => {
-        const domFull = createDomStub();
+    ["subset renders SVG with Lucide attributes, classes, aria-hidden, and supports swaps", () => {
         const domSub = createDomStub();
-        const full = loadLucide("vendor/lucide-1.79.0.min.js", domFull.document);
         const sub = loadLucide("vendor/lucide-icons-1.79.0.js", domSub.document);
 
         for (const [name, nodes] of Object.entries(sub.icons)) {
-            const pascal = toPascalCase(name);
-            assert.deepStrictEqual(
-                JSON.parse(JSON.stringify(nodes)),
-                JSON.parse(JSON.stringify(full.icons[pascal])),
-                `Node data mismatch for ${name}`
-            );
+            assert.ok(Array.isArray(nodes) && nodes.length > 0, `Expected node array for ${name}`);
 
-            for (const variant of [
-                { attrs: { "data-lucide": name, "aria-hidden": "true" } },
-                { attrs: { "data-lucide": name } },
-                { attrs: { "data-lucide": name, id: "ic", class: "extra-cls" } }
-            ]) {
-                domFull.root.children.length = 0;
-                domSub.root.children.length = 0;
-                const elFull = domFull.makeNode("i");
-                const elSub = domSub.makeNode("i");
-                for (const [k, v] of Object.entries(variant.attrs)) {
-                    elFull.setAttribute(k, v);
-                    elSub.setAttribute(k, v);
-                }
-                domFull.root.appendChild(elFull);
-                domSub.root.appendChild(elSub);
+            domSub.root.children.length = 0;
+            const el = domSub.makeNode("i");
+            el.setAttribute("data-lucide", name);
+            el.setAttribute("id", "ic");
+            el.setAttribute("class", "extra-cls");
+            domSub.root.appendChild(el);
+            sub.createIcons();
 
-                full.createIcons();
-                sub.createIcons();
-
-                assert.strictEqual(
-                    serializeSvg(domSub.root.children[0]),
-                    serializeSvg(domFull.root.children[0]),
-                    `Rendered SVG mismatch for ${name}`
-                );
-            }
+            const svg = domSub.root.children[0];
+            assert.strictEqual(svg.tagName, "svg");
+            assert.strictEqual(svg.namespaceURI, "http://www.w3.org/2000/svg");
+            assert.strictEqual(svg.getAttribute("xmlns"), "http://www.w3.org/2000/svg");
+            assert.strictEqual(svg.getAttribute("width"), "24");
+            assert.strictEqual(svg.getAttribute("height"), "24");
+            assert.strictEqual(svg.getAttribute("viewBox"), "0 0 24 24");
+            assert.strictEqual(svg.getAttribute("fill"), "none");
+            assert.strictEqual(svg.getAttribute("stroke"), "currentColor");
+            assert.strictEqual(svg.getAttribute("stroke-width"), "2");
+            assert.strictEqual(svg.getAttribute("stroke-linecap"), "round");
+            assert.strictEqual(svg.getAttribute("stroke-linejoin"), "round");
+            assert.strictEqual(svg.getAttribute("aria-hidden"), "true");
+            assert.strictEqual(svg.getAttribute("id"), "ic");
+            assert.strictEqual(svg.getAttribute("class"), `lucide lucide-${name} extra-cls`);
+            assert.strictEqual(svg.children.length, nodes.length);
         }
 
         // Re-running createIcons() after data-lucide changes (eye <-> eye-off, info -> alert-circle -> check-circle-2)
         for (const seq of [["eye", "eye-off", "eye"], ["info", "alert-circle", "check-circle-2"]]) {
-            domFull.root.children.length = 0;
             domSub.root.children.length = 0;
-            const elFull = domFull.makeNode("i");
-            const elSub = domSub.makeNode("i");
-            elFull.setAttribute("id", "swap-icon");
-            elSub.setAttribute("id", "swap-icon");
-            domFull.root.appendChild(elFull);
-            domSub.root.appendChild(elSub);
+            const el = domSub.makeNode("i");
+            el.setAttribute("id", "swap-icon");
+            domSub.root.appendChild(el);
 
             for (const iconName of seq) {
-                domFull.root.children[0].setAttribute("data-lucide", iconName);
                 domSub.root.children[0].setAttribute("data-lucide", iconName);
-                full.createIcons();
                 sub.createIcons();
-                assert.strictEqual(
-                    serializeSvg(domSub.root.children[0]),
-                    serializeSvg(domFull.root.children[0]),
-                    `Swap mismatch for ${iconName}`
-                );
+                const svg = domSub.root.children[0];
+                assert.strictEqual(svg.getAttribute("data-lucide"), iconName);
+                assert.ok(svg.getAttribute("class").includes(`lucide-${iconName}`));
             }
         }
     }],

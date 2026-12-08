@@ -576,7 +576,7 @@ const cases = [
                 "js/pages/gpt.js",
                 "js/pages/index.js",
                 "vendor/fonts/newsreader-latin-opsz-normal.woff2",
-                "vendor/lucide-1.79.0.min.js"
+                "vendor/lucide-icons-1.79.0.js"
             ].sort();
             assert.deepStrictEqual(actual, expected);
             assert.strictEqual(actual.includes("vendor/tailwindcss-play-3.4.17.js"), false);
