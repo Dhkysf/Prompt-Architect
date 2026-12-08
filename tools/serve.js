@@ -13,7 +13,7 @@ const types = {
     ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
     ".css": "text/css; charset=utf-8", ".md": "text/markdown; charset=utf-8",
     ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml",
-    ".png": "image/png", ".ico": "image/x-icon"
+    ".png": "image/png", ".ico": "image/x-icon", ".woff2": "font/woff2"
 };
 
 function send(res, status, body, extraHeaders) {
@@ -43,7 +43,10 @@ http.createServer((req, res) => {
             if (err2 || path.basename(real).toLowerCase() === "config.js" || !real.startsWith(realRoot + path.sep)) return send(res, 404, "Not found");
             const realPosix = path.relative(realRoot, real).split(path.sep).join("/");
             if (!allowed.has(realPosix)) return send(res, 404, "Not found");
-            res.writeHead(200, { "Content-Type": types[path.extname(file).toLowerCase()] || "application/octet-stream", "Cache-Control": "no-store" });
+            const contentType = path.basename(file) === "LICENSE"
+                ? "text/plain; charset=utf-8"
+                : (types[path.extname(file).toLowerCase()] || "application/octet-stream");
+            res.writeHead(200, { "Content-Type": contentType, "Cache-Control": "no-store" });
             if (req.method === "HEAD") return res.end();
             fs.createReadStream(real).pipe(res);
         });

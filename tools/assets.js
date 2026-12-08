@@ -3,6 +3,7 @@ const fs = require("fs");
 const path = require("path");
 
 const ALLOWED_HTML = ["index.html", "claude.html", "gemini.html", "gpt.html"];
+const ALLOWED_LINK_FILES = new Set(["LICENSE"]);
 
 function toPosix(relPath) {
     return relPath.split(path.sep).join("/");
@@ -36,7 +37,8 @@ function collectAllowedAssets(srcRoot) {
     const cssQueue = [];
     const visitedCss = new Set();
 
-    const htmlRefRe = /<(?:script\b[^>]*?\bsrc|link\b[^>]*?\bhref)\s*=\s*["']([^"']+)["']/gi;
+    const htmlRefRe = /<(?:script\b[^>]*?\bsrc|img\b[^>]*?\bsrc|link\b[^>]*?\bhref)\s*=\s*["']([^"']+)["']/gi;
+    const anchorRefRe = /<a\b[^>]*?\bhref\s*=\s*["']([^"']+)["']/gi;
 
     for (const page of ALLOWED_HTML) {
         const pagePath = path.join(root, page);
@@ -67,6 +69,15 @@ function collectAllowedAssets(srcRoot) {
             files.add(target.relPosix);
             if (target.relPosix.toLowerCase().endsWith(".css")) {
                 cssQueue.push(target.relPosix);
+            }
+        }
+        for (const m of html.matchAll(anchorRefRe)) {
+            const raw = m[1].trim();
+            if (!raw || isExternalRef(raw)) continue;
+            const target = resolveLocalRef(root, path.dirname(pagePath), raw);
+            if (!target || !ALLOWED_LINK_FILES.has(target.relPosix)) continue;
+            if (fs.existsSync(target.resolved) && fs.statSync(target.resolved).isFile()) {
+                files.add(target.relPosix);
             }
         }
     }
