@@ -1,0 +1,30 @@
+# Progress
+
+## Current version
+
+- **Released:** `v0.1.0` (git tag at `f1e3b25`).
+- **Landed since `v0.1.0`:**
+  - `7d2c59f`: Added web platform rules and git-ignored `.agents/skills/modern-web-guidance/`.
+  - `a21664e`, `749060a`: Vendored Newsreader variable font (SIL OFL 1.1) and updated vendor/third-party notices.
+  - `28543a1`, `4c8699e`, `cdbc353`: Added deterministic terrain generator (`tools/gen_terrain.js`), cinematic landing page (`index.html`, `css/index.css`, `js/pages/index.js`), and index/contrast/vendor-hash/staging tests.
+  - `20f81ee`: Sloped terrain into the floor and cleared the center column.
+  - Restructured agent context into slim `AGENTS.md`, scoped `.agents/rules/`, `.agents/skills/`, `docs/DECISIONS.md`, `docs/PROGRESS.md`, and `tests/unit/agents_test.js`.
+
+## Next: Editor-page redesign → `v0.2.0`
+
+1. **Shared design system** (`css/app.css` tokens, typography, and shared components).
+2. **Claude editor page** (`claude.html`).
+3. **Gemini editor page** (`gemini.html`).
+4. **GPT-5.1 editor page** (`gpt.html`).
+5. **Remove Tailwind Play** (`vendor/tailwindcss-play-3.4.17.js`) and enforce strict `style-src` CSP (drop `'unsafe-inline'` and `dangerousDisableAssetCspModification`).
+6. Release **`v0.2.0`** using `.agents/rules/release-checklist.md`.
+
+## Open manual checks
+
+- OpenAI **Test connection** sending `max_completion_tokens: 1` on reasoning models is unverified against the live API.
+- **Download** (`.md` via `blob:` `<a download>`) inside WebView2 is checked by hand only.
+
+## Backlog
+
+- Add xAI and Fireworks presets in the desktop build only (Rust HTTP has no browser CORS restriction).
+- Add `cargo audit` to `.agents/rules/release-checklist.md`.

@@ -1,0 +1,123 @@
+# Architecture Decisions (Prompt Architect)
+
+Short date-free log of key technical decisions.
+
+## ADR-01: Zero-build classic scripts for `file://`
+- **Decision:** Keep the web app as static HTML, CSS, and classic `<script src="...">` files with no build step, npm, bundler, or framework.
+- **Why:** The owner double-clicks HTML files (`file://`), where ES modules (`type="module"`) and local `fetch()` calls (`.json` config) are blocked by browsers.
+- **Consequences:** `config.js` sets `window.PA_CONFIG` directly, and all shared modules use IIFEs.
+
+## ADR-02: Vendor third-party scripts with SHA-384
+- **Decision:** Vendor third-party JS and fonts in `vendor/` with SHA-384 hashes recorded in `vendor/README.md`, rather than loading from a CDN.
+- **Why:** The Tailwind Play CDN sends no CORS header, making Subresource Integrity (SRI) impossible; vendoring also enables offline use.
+- **Consequences:** Vendored files are never edited and are verified by `tests/unit/repo_check_test.js`.
+
+## ADR-03: Optional git-ignored `config.js`
+- **Decision:** Keep `config.js` optional and git-ignored, never serve it in `tools/serve.js`, and never bundle it into the desktop app.
+- **Why:** Any website open in the same browser could load `http://localhost:8765/config.js` as a script and read the key; fresh clones and GitHub Pages have no `config.js`.
+- **Consequences:** `js/core/settings.js` falls back to `DEFAULT_CONFIG`, and desktop users enter keys in the API settings panel.
+
+## ADR-04: Keys in headers, `custom` defaults to `x-api-key`
+- **Decision:** Send API keys only in HTTP headers (never `?key=` URLs), and default the `custom` provider's key header to `x-api-key`.
+- **Why:** URLs leak keys into logs and history; 9router's `Access-Control-Allow-Headers: *` does not cover `Authorization` in browser CORS preflight.
+- **Consequences:** Gateways that require `Authorization: Bearer` use the **Send key as** selector (`customKeyHeader: "authorization"`).
+
+## ADR-05: Local dev server for 9router in browser
+- **Decision:** Provide `node tools/serve.js` on `http://127.0.0.1:8765` (localhost) for browser use with 9router.
+- **Why:** 9router rejects non-loopback `Origin` headers (`null` from `file://`, `tauri.localhost` from WebView2).
+- **Consequences:** Web users using 9router open `http://localhost:8765/index.html`; preset cloud providers still work on `file://`.
+
+## ADR-06: Tauri v2 for Windows desktop wrapper
+- **Decision:** Wrap the static web app in Tauri v2 instead of Electron.
+- **Why:** Produces a small (~2 MB) NSIS installer, requires no npm runtime, and supports least-privilege capabilities.
+- **Consequences:** Desktop-specific logic lives in `src-tauri/` and is guarded in JS by `window.__TAURI__`.
+
+## ADR-07: Rust `reqwest` + `rustls` HTTP client with loopback `.no_proxy()`
+- **Decision:** Route desktop HTTP requests through Rust `http_request` (`reqwest` + `rustls` with `ring`, no OpenSSL, no `tauri-plugin-http`), using a `.no_proxy()` client for loopback `http://`, with redirects off (`Policy::none()`), an 8 MiB response cap, and `http://` restricted to literal `localhost`, `127.0.0.1`, or `[::1]`.
+- **Why:** `tauri-plugin-http` stamps an `Origin` header (breaking 9router); routing loopback `http://` through a system proxy would expose plaintext API keys; disabling redirects and non-loopback `http://` prevents SSRF and key leakage.
+- **Consequences:** 9router works out of the box in the desktop app without `tools/serve.js`.
+
+## ADR-08: Windows Credential Manager for desktop keys
+- **Decision:** Store desktop API keys in Windows Credential Manager (`keyring` crate, service `com.promptarchitect.desktop`, entries `<provider>.com.promptarchitect.desktop`) and guard Remember/Forget races with `forgetEpoch`.
+- **Why:** Keeps secrets out of plaintext `localStorage` on disk and prevents in-flight `secrets_load` / `secret_set` calls from resurrecting forgotten keys.
+- **Consequences:** `js/core/settings.js` strips `*ApiKey` from `localStorage` on desktop and migrates legacy `localStorage` keys on startup.
+
+## ADR-09: Preset providers require `Origin: null` CORS
+- **Decision:** Include a provider as a preset only when its API passes CORS preflight from `Origin: null`.
+- **Why:** The web build must work when double-clicked as `file://`. xAI (`Access-Control-Allow-Headers: *`) and Fireworks (no CORS) were excluded from web presets.
+- **Consequences:** Unsupported CORS providers can still be tried via `custom` in the desktop app or a local proxy.
+
+## ADR-10: Provider-native structured output modes
+- **Decision:** Call Anthropic directly with forced `tool_use` and `anthropic-dangerous-direct-browser-access: true`; use `json_object` (with required keys appended to the system prompt) for DeepSeek; use strict `json_schema` for other OpenAI-compatible providers.
+- **Why:** Matches each provider's supported structured-output mechanism without a backend proxy.
+- **Consequences:** `js/core/providers.js` branches by `kind` and `jsonMode` from `PROVIDER_META`.
+
+## ADR-11: Verify model IDs against official docs
+- **Decision:** Always verify model IDs against the provider's official documentation, never from memory.
+- **Why:** `claude-sonnet-5-5` is valid; a prior audit flagged it as invalid based on stale model knowledge.
+- **Consequences:** Reviewers and agents check official docs before changing or flagging model placeholders/defaults.
+
+## ADR-12: Scoped Tauri opener capability
+- **Decision:** Restrict `opener:allow-open-url` in `src-tauri/capabilities/default.json` to the exact provider "Get a key" origins in `PROVIDER_META`.
+- **Why:** Avoids a wildcard `https://*` permission in the desktop capability.
+- **Consequences:** Adding a provider with a `keyUrl` requires adding its origin to `default.json` (enforced by `tests/unit/desktop_test.js`).
+
+## ADR-13: Shared strict asset allowlist
+- **Decision:** Use one allowlist (`tools/assets.js`) for both `tools/stage_desktop.js` and `tools/serve.js`.
+- **Why:** Prevents drift and guarantees neither the desktop bundle nor the local dev server exposes `config.js`, `*.local.js`, `AUDIT.md`, or dotfiles.
+- **Consequences:** Only the 4 HTML pages and their referenced local CSS/JS/assets/fonts (plus `LICENSE`) are staged or served.
+
+## ADR-14: MIT license and bundled third-party notices
+- **Decision:** License the repo under MIT (`LICENSE`) and generate `THIRD-PARTY-LICENSES.txt` via `cargo-about`, bundling both in the NSIS installer.
+- **Why:** Satisfies attribution and notice requirements for statically linked Rust crates (including MPL-2.0 crates and `ring`) and vendored JS/fonts.
+- **Consequences:** Updating `src-tauri/Cargo.lock` or `vendor/` requires regenerating `THIRD-PARTY-LICENSES.txt` and updating `tests/helpers/desktop_crates.json`.
+
+## ADR-15: Hyphenated release asset names and SHA-256
+- **Decision:** Rename the NSIS installer to `Prompt-Architect_<ver>_x64-setup.exe` for GitHub Releases and publish its SHA-256 checksum in the release notes.
+- **Why:** GitHub Releases replaces spaces with dots in uploaded filenames, and the installer is unsigned (SmartScreen).
+- **Consequences:** `README.md` and `tests/unit/desktop_test.js` reference the hyphenated filename.
+
+## ADR-16: Keep Tailwind Play for `v0.1.0`
+- **Decision:** Keep vendored `vendor/tailwindcss-play-3.4.17.js` for `v0.1.0` and defer removing it to the editor-page redesign.
+- **Why:** Preserves the zero-build editor pages for the initial release despite runtime CSS compilation and `style-src 'unsafe-inline'`.
+- **Consequences:** `dangerousDisableAssetCspModification: ["style-src"]` remains in `src-tauri/tauri.conf.json` until the redesign removes Tailwind Play.
+
+## ADR-17: Original landing page with vendored Newsreader and deterministic terrain
+- **Decision:** Build `index.html` as an original design with vendored Newsreader variable font (SIL OFL 1.1), deterministic wireframe terrain (`assets/hero-terrain.svg` via `tools/gen_terrain.js`), and no Google Fonts.
+- **Why:** Eliminates unsolicited Google Fonts network calls on launch and keeps the landing page zero-build and deterministic.
+- **Consequences:** `tests/unit/terrain_test.js` and `tests/unit/repo_check_test.js` enforce terrain geometry and no Google Fonts on `index.html`.
+
+## ADR-18: Name each page's model in the UI
+- **Decision:** Name each editor page's model in the UI (`Claude`, `Gemini`, `GPT-5.1`) instead of `"Master"`, while keeping `systemPrompt`, `userPrompt`, `schemaName`, and download filenames unchanged.
+- **Why:** Clearer user-facing copy without altering tested prompt schemas or output filenames.
+- **Consequences:** `tests/unit/repo_check_test.js` enforces no user-visible `"Master Prompt"` in editor HTML or UI config.
+
+## ADR-19: `data-action` delegation instead of inline handlers
+- **Decision:** Replace all inline `on*=` HTML event handlers with `data-action` attributes handled by delegated listeners in `js/core/page.js`.
+- **Why:** Allows Tauri CSP to drop `script-src-attr 'unsafe-inline'`.
+- **Consequences:** `tests/unit/repo_check_test.js` rejects any inline `on*=` attribute in HTML.
+
+## ADR-20: English replies to the owner
+- **Decision:** Agents always reply to the owner in simple, beginner-friendly English.
+- **Why:** Owner preference for clear communication across code, docs, commits, and chat.
+- **Consequences:** All UI text, docs, commit messages, and agent replies stay in English.
+
+## ADR-21: Modular `js/core/` IIFEs and data-only `js/pages/`
+- **Decision:** Split core logic into one IIFE per job under `js/core/` (public API on `window.PA`, private cross-file internals on `window.PA._`, never bare globals) and keep `js/pages/<page>.js` as data-only `PA.initPage({...})` configs.
+- **Why:** Avoids global namespace collisions and keeps all three editor pages sharing one controller.
+- **Consequences:** Shared UI or engine changes apply once in `js/core/` and are verified across all editor pages.
+
+## ADR-22: XSS-safe per-page prompt history
+- **Decision:** Store up to 10 recent prompts per page in `localStorage` (`pa_history_v1_<theme>`, no keys/models/URLs) and render them only via DOM APIs (`createElement`/`textContent`, never `innerHTML`).
+- **Why:** Prevents XSS from untrusted `localStorage` data on shared origins such as GitHub Pages.
+- **Consequences:** `tests/unit/repo_check_test.js` forbids `innerHTML`/`outerHTML`/`insertAdjacentHTML` in `js/`.
+
+## ADR-23: Git-ignored `AUDIT.md`
+- **Decision:** Keep `AUDIT.md` in `.gitignore` so ad-hoc audit reports stay local.
+- **Why:** Avoids committing point-in-time audit snapshots into git history.
+- **Consequences:** Audits write to `AUDIT.md` without polluting `git status`.
+
+## ADR-24: Committed project rules/skills, git-ignored `modern-web-guidance`
+- **Decision:** Commit project-authored `.agents/rules/` and `.agents/skills/`, while keeping the external Apache-2.0 `.agents/skills/modern-web-guidance/` copy git-ignored and unedited.
+- **Why:** Shares repo-specific agent context in git without tracking third-party skill files.
+- **Consequences:** `tests/unit/agents_test.js` skips git-ignored skill directories when validating committed skills.
