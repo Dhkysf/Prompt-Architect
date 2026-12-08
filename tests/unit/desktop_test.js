@@ -496,6 +496,8 @@ const cases = [
         assert.ok(notices.includes("Tailwind Labs"), "THIRD-PARTY-LICENSES.txt must include Tailwind Labs copyright");
         assert.ok(notices.includes("Lucide"), "THIRD-PARTY-LICENSES.txt must include Lucide");
         assert.ok(notices.includes("Cole Bemis"), "THIRD-PARTY-LICENSES.txt must include Cole Bemis copyright");
+        assert.ok(notices.includes("Newsreader"), "THIRD-PARTY-LICENSES.txt must include Newsreader");
+        assert.ok(notices.includes("SIL OPEN FONT LICENSE Version 1.1"), "THIRD-PARTY-LICENSES.txt must include SIL OFL 1.1");
 
         const cratesPath = path.join(ROOT, "tests", "helpers", "desktop_crates.json");
         assert.ok(fs.existsSync(cratesPath), "tests/helpers/desktop_crates.json must exist");
@@ -524,6 +526,55 @@ const cases = [
         assert.match(cargoToml, /^version = "0\.1\.0"$/m);
         const readme = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
         assert.ok(readme.includes("Prompt-Architect_0.1.0_x64-setup.exe"), "README.md must reference Prompt Architect_0.1.0_x64-setup.exe");
+    }],
+    ["tools/stage_desktop.js on real repo stages exact expected files including new index assets", () => {
+        const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "pa-real-stage-"));
+        try {
+            execFileSync(process.execPath, [path.join(ROOT, "tools", "stage_desktop.js"), ROOT, tmp], { encoding: "utf8" });
+            const actual = [];
+            function walkDist(dir) {
+                for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                    const full = path.join(dir, entry.name);
+                    if (entry.isDirectory()) walkDist(full);
+                    else actual.push(path.relative(tmp, full).split(path.sep).join("/"));
+                }
+            }
+            walkDist(tmp);
+            actual.sort();
+            const expected = [
+                "LICENSE",
+                "assets/hero-terrain.svg",
+                "claude.html",
+                "css/app.css",
+                "css/claude.css",
+                "css/gemini.css",
+                "css/gpt.css",
+                "css/index.css",
+                "gemini.html",
+                "gpt.html",
+                "index.html",
+                "js/core/history.js",
+                "js/core/net.js",
+                "js/core/page.js",
+                "js/core/parse.js",
+                "js/core/providers.js",
+                "js/core/settings.js",
+                "js/core/ui.js",
+                "js/pages/claude.js",
+                "js/pages/gemini.js",
+                "js/pages/gpt.js",
+                "js/pages/index.js",
+                "js/themes/claude.js",
+                "js/themes/gemini.js",
+                "js/themes/gpt.js",
+                "vendor/fonts/newsreader-latin-opsz-normal.woff2",
+                "vendor/lucide-1.79.0.min.js",
+                "vendor/tailwindcss-play-3.4.17.js"
+            ].sort();
+            assert.deepStrictEqual(actual, expected);
+        } finally {
+            fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5 });
+        }
     }]
 ];
 

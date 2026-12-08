@@ -639,6 +639,50 @@ const cases = [
             await new Promise(r => setImmediate(r));
             assert.strictEqual(h.elements.statusMessage.textContent, exp.copyMsg);
         }
+    }],
+    ["index.html links to all 3 pages, #anatomies, #how, and LICENSE", () => {
+        const indexHtml = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+        for (const href of ["claude.html", "gemini.html", "gpt.html", "#anatomies", "#how", "LICENSE"]) {
+            assert.ok(indexHtml.includes(`href="${href}"`), `index.html missing href="${href}"`);
+        }
+    }],
+    ["js/pages/index.js navigates on 1/2/3 and ignores typing targets and modifiers", () => {
+        const docListeners = {};
+        const ctx = {
+            window: { location: { href: "index.html" } },
+            document: {
+                addEventListener(evt, fn) {
+                    docListeners[evt] = docListeners[evt] || [];
+                    docListeners[evt].push(fn);
+                }
+            }
+        };
+        vm.createContext(ctx);
+        const code = fs.readFileSync(path.join(ROOT, "js", "pages", "index.js"), "utf8");
+        vm.runInContext(code, ctx);
+        assert.ok((docListeners.keydown || []).length === 1, "index.js should register one keydown listener");
+
+        const fire = (e) => docListeners.keydown.forEach(fn => fn(e));
+
+        fire({ key: "1", target: { tagName: "BODY" } });
+        assert.strictEqual(ctx.window.location.href, "claude.html");
+        fire({ key: "2", target: { tagName: "BODY" } });
+        assert.strictEqual(ctx.window.location.href, "gemini.html");
+        fire({ key: "3", target: { tagName: "BODY" } });
+        assert.strictEqual(ctx.window.location.href, "gpt.html");
+
+        // Ignored inside inputs/textareas/selects/contentEditable or with modifiers
+        ctx.window.location.href = "index.html";
+        for (const tagName of ["INPUT", "TEXTAREA", "SELECT"]) {
+            fire({ key: "1", target: { tagName } });
+            assert.strictEqual(ctx.window.location.href, "index.html");
+        }
+        fire({ key: "2", target: { tagName: "DIV", isContentEditable: true } });
+        assert.strictEqual(ctx.window.location.href, "index.html");
+        fire({ key: "1", ctrlKey: true, target: { tagName: "BODY" } });
+        fire({ key: "2", metaKey: true, target: { tagName: "BODY" } });
+        fire({ key: "3", altKey: true, target: { tagName: "BODY" } });
+        assert.strictEqual(ctx.window.location.href, "index.html");
     }]
 ];
 

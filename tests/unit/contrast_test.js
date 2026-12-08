@@ -45,7 +45,7 @@ function parseFocusBg(page) {
 }
 
 const rows = [];
-function check(page, item, fgHex, alpha, bgName, bgHex) {
+function check(page, item, fgHex, alpha, bgName, bgHex, minRatio = 4.5) {
     const fgRgb = blend(hexToRgb(fgHex), hexToRgb(bgHex), alpha);
     const ratio = contrastRatio(fgRgb, hexToRgb(bgHex));
     const fgLabel = alpha < 1 ? `${fgHex}/${Math.round(alpha * 100)}` : fgHex;
@@ -55,7 +55,7 @@ function check(page, item, fgHex, alpha, bgName, bgHex) {
         fg: fgLabel,
         bg: `${bgName} (${bgHex})`,
         ratio: ratio.toFixed(2),
-        pass: ratio >= 4.5
+        pass: ratio >= minRatio
     });
 }
 
@@ -132,6 +132,25 @@ for (const page of ["claude", "gemini", "gpt"]) {
         }
     }
 }
+
+// 4. Landing page (index.html / css/index.css) text tokens on real backgrounds
+const indexCss = fs.readFileSync(path.join(ROOT, "css", "index.css"), "utf8");
+const rootBlock = indexCss.match(/:root\s*\{([\s\S]*?)\}/);
+assert.ok(rootBlock, "Missing :root block in css/index.css");
+const idxTokens = {};
+for (const m of rootBlock[1].matchAll(/(--[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{6})\s*;/g)) {
+    idxTokens[m[1]] = m[2];
+}
+for (const req of ["--bg", "--surface", "--surface-chip", "--text", "--text-headline-muted", "--text-secondary", "--text-muted"]) {
+    assert.ok(idxTokens[req], `Missing ${req} hex token in css/index.css`);
+}
+const idxBgs = [["bg", idxTokens["--bg"]], ["surface", idxTokens["--surface"]], ["chip", idxTokens["--surface-chip"]]];
+for (const token of ["--text", "--text-secondary", "--text-muted"]) {
+    for (const [bgName, bgHex] of idxBgs) {
+        check("index", `token:${token}`, idxTokens[token], 1, bgName, bgHex, 4.5);
+    }
+}
+check("index", "token:--text-headline-muted (3:1 large)", idxTokens["--text-headline-muted"], 1, "bg", idxTokens["--bg"], 3.0);
 
 const cols = {
     page: Math.max(4, ...rows.map(r => r.page.length)),

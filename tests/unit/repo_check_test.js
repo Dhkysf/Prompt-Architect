@@ -1,4 +1,5 @@
 // Replaces the git grep checks from AGENTS.md section 6 so they run without git.
+const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
@@ -6,7 +7,7 @@ const vm = require("vm");
 const { ROOT: root, PAGES } = require("../helpers/harness");
 const skipDirs = new Set([".git", ".codegraph", "node_modules"]);
 const skipRelDirs = new Set(["src-tauri/target", "src-tauri/dist", "src-tauri/gen"]);
-const binaryExts = new Set([".png", ".ico", ".icns"]);
+const binaryExts = new Set([".png", ".ico", ".icns", ".woff2"]);
 let failed = 0;
 
 function walk(dir) {
@@ -57,19 +58,23 @@ for (const file of files) {
 }
 report("no API keys in tracked files", keyProblems);
 
-// 2. No CDN URLs in HTML
+// 2. No CDN URLs in HTML (and no Google Fonts in index.html)
 const cdnRe = /cdn\.tailwindcss\.com|unpkg\.com|jsdelivr\.net/;
+const gfontsRe = /fonts\.googleapis\.com|fonts\.gstatic\.com/;
 const cdnProblems = [];
 for (const file of htmlFiles) {
     const lines = fs.readFileSync(file, "utf8").split("\n");
+    const isIndex = rel(file) === "index.html";
     for (let i = 0; i < lines.length; i++) {
-        if (cdnRe.test(lines[i])) cdnProblems.push(`${rel(file)}:${i + 1}`);
+        if (cdnRe.test(lines[i]) || (isIndex && gfontsRe.test(lines[i]))) {
+            cdnProblems.push(`${rel(file)}:${i + 1}`);
+        }
     }
 }
 report("no CDN URLs in HTML", cdnProblems);
 
-// 3. Local script/link/a files exist (including <link rel="stylesheet">)
-const refRe = /<(?:script|link|a)\b[^>]*?\b(?:src|href)\s*=\s*["']([^"']+)["']/gi;
+// 3. Local script/link/img/a files exist (including <link rel="stylesheet">)
+const refRe = /<(?:script|link|img|a)\b[^>]*?\b(?:src|href)\s*=\s*["']([^"']+)["']/gi;
 const refProblems = [];
 for (const html of htmlFiles) {
     const text = fs.readFileSync(html, "utf8");
@@ -174,5 +179,33 @@ for (const [page, file] of Object.entries(PAGES)) {
     }
 }
 report('no "Master Prompt" in editor HTML or page UI config', masterProblems);
+
+// 10. Vendor SHA-384 hashes match vendor/README.md
+const vendorReadme = fs.readFileSync(path.join(root, "vendor", "README.md"), "utf8");
+const vendorHashes = new Map();
+for (const line of vendorReadme.split(/\r?\n/)) {
+    const m = line.match(/^\|\s*`([^`]+)`\s*\|[^|]*\|[^|]*\|[^|]*\|\s*`(sha384-[^`]+)`\s*\|/);
+    if (m) vendorHashes.set(m[1], m[2]);
+}
+const vendorProblems = [];
+const vendorFiles = files.filter(f => rel(f).startsWith("vendor/") && rel(f) !== "vendor/README.md");
+for (const f of vendorFiles) {
+    const subRel = rel(f).slice("vendor/".length);
+    const expectedHash = vendorHashes.get(subRel);
+    if (!expectedHash) {
+        vendorProblems.push(`undocumented vendor file: ${subRel}`);
+        continue;
+    }
+    const actualHash = "sha384-" + crypto.createHash("sha384").update(fs.readFileSync(f)).digest("base64");
+    if (actualHash !== expectedHash) {
+        vendorProblems.push(`${subRel}: expected ${expectedHash}, got ${actualHash}`);
+    }
+}
+for (const docFile of vendorHashes.keys()) {
+    if (!fs.existsSync(path.join(root, "vendor", docFile))) {
+        vendorProblems.push(`missing documented vendor file: ${docFile}`);
+    }
+}
+report("vendor SHA-384 hashes match vendor/README.md", vendorProblems);
 
 process.exit(failed ? 1 : 0);
