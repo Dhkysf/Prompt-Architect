@@ -1,0 +1,37 @@
+---
+trigger: glob
+globs: "*.html, css/**, js/**"
+description: Frontend rules for HTML, CSS, and client-side JS: modern-web-guidance usage, browser support, page anatomies, script order, data-action, no innerHTML, accessibility, contrast, and UI wording.
+---
+
+# Web Frontend Rules
+
+## Web platform and browser support
+- **Modern web guidance:** Before changing HTML, CSS, or client-side JS (`*.html`, `css/`, `js/`), use the `modern-web-guidance` skill (`.agents/skills/modern-web-guidance/`): `search` first, then `retrieve` matching ids. Adapt its vanilla examples to `window.PA`, `data-action` delegation, and vendored Tailwind. Do not use it for `tests/`, `tools/`, `src-tauri/`, or docs.
+- **Running it on Windows:** `npx.cmd -y modern-web-guidance@latest <command>` (first run needs network, so it may need to run outside the sandbox).
+- **Browser support:** Files run as plain web pages (`file://`, localhost, GitHub Pages) and inside Tauri WebView2 (Chromium). Baseline Widely available features need no fallback. A Baseline Newly available feature is allowed only behind feature detection with a fallback of `<= 20` lines. No polyfill libraries, new dependencies, CDN, or build step.
+- **No `legacy-scan`** unless the owner asks for a modernization audit.
+
+## Page structure and script order
+- Script load order in all editor HTML files: `config.js` → `js/core/settings.js` → `js/core/ui.js` → `js/core/net.js` → `js/core/parse.js` → `js/core/providers.js` → `js/core/history.js` → `js/core/page.js` → `js/pages/<page>.js`. Keep it.
+- Keep the UI language English and each page's colors and layout.
+- If you change shared UI (such as the API settings panel or navbar), update **all** editor pages so they stay in sync.
+- No inline CSS/JS in HTML; theme colors live in `js/themes/`.
+- No inline `on*=` event handlers in HTML; use `data-action` attributes with delegated listeners in `js/core/page.js`.
+- No `innerHTML`, `outerHTML`, or `insertAdjacentHTML` in `js/` (use `createElement` and `textContent`).
+
+## Accessibility and contrast
+- Every `<button>` in HTML must have an explicit `type=` attribute.
+- Every input has a `<label>`; decorative header `<svg>` icons have `aria-hidden="true"`; `#statusBanner` uses `role="status" aria-live="polite" aria-atomic="true"`.
+- The scrollable preview container (`#compiledOutput` wrapper) has `tabindex="0" role="region" aria-label="Compiled prompt preview"`.
+- Text, labels, badges, and placeholders must pass WCAG AA (`>= 4.5:1`; `>= 3:1` for large muted headline on `index.html`), enforced by `tests/unit/contrast_test.js`.
+- No Google Fonts on `index.html` (uses vendored Newsreader in `vendor/fonts/`).
+
+## UI wording and page anatomies
+- Each editor page names its own model in the UI (`Claude`, `Gemini`, `GPT-5.1`) instead of `"Master Prompt"` (enforced by `tests/unit/repo_check_test.js`). Keep `systemPrompt`, `userPrompt`, `schemaName`, and download filenames unchanged.
+- In desktop mode (`window.__TAURI__`), omit `config.js`, `"this browser"`, CORS, and `F12` wording.
+- **Pages:**
+  - `index.html`: landing page linking to the 3 editor pages with keyboard shortcuts `1`/`2`/`3` (`js/pages/index.js`).
+  - `claude.html`: 6 parts (`Role`, `Task`, `Context`, `Reasoning`, `Stop Conditions`, `Output`); format: Clean or XML.
+  - `gemini.html`: 3 zones / 6 parts (`Role`, `Constraints`, `Output`, `Context`, `Task`, `Final`); format: XML or Markdown.
+  - `gpt.html`: 8 layers (`Role`, `Primary Objective`, `Scope`, `Tone`, `Structure`, `Tool Usage`, `Verbosity & Details`, `Interaction & Closing`); format: Clean or Markdown.

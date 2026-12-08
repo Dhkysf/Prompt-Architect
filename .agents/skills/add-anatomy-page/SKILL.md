@@ -1,0 +1,35 @@
+---
+name: add-anatomy-page
+description: >-
+  Adds a new prompt anatomy editor page to Prompt Architect or ports a prompt
+  builder prototype. Use when creating a new <page>.html editor, porting a
+  prototype, or updating page lists, themes, and golden snapshots.
+---
+
+# Add Anatomy Page
+
+## 1. Prototype-porting rules (from `gpt.html`)
+- **No CDN:** Replace any CDN Tailwind/Lucide/font links with vendored `vendor/` scripts.
+- **No `?key=` in URLs:** Remove prototype API-key URL params and use the shared API settings panel.
+- **No official logos:** Do not copy third-party official brand logos.
+- **No inline code:** Move inline `<style>` to `css/<page>.css`, Tailwind config to `js/themes/<page>.js`, and inline `<script>` to `js/pages/<page>.js`.
+- **No inline `on*=`:** Use `data-action` attributes handled by `js/core/page.js`.
+- **UI wording & a11y:** Name the page's model in the UI (no user-visible `"Master Prompt"`), add explicit `type="button"` on every `<button>`, and pass WCAG AA contrast.
+- **Golden snapshots:** Capture compiled-output snapshots from the prototype's own compile function *before* refactoring to `PA.initPage`.
+
+## 2. Files and lists to create or update
+1. `<page>.html`: Keep the exact script load order (`config.js` → `settings.js` → `ui.js` → `net.js` → `parse.js` → `providers.js` → `history.js` → `page.js` → `pages/<page>.js`) and all `#pa-provider` `<option>`s.
+2. `js/themes/<page>.js`: Tailwind theme colors for the page.
+3. `css/<page>.css`: Page CSS including `.section-card:focus-within { background-color: #...; }` (required by `contrast_test.js`).
+4. `js/pages/<page>.js`: Data-only `PA.initPage({...})` config (history key `pa_history_v1_<theme>` is automatic).
+5. `index.html` & `js/pages/index.js`: Add the landing page card and keyboard shortcut.
+6. All editor HTML files (`claude.html`, `gemini.html`, `gpt.html`, `<page>.html`): Update navbar page-switcher tabs.
+7. `tools/assets.js`: Add `<page>.html` to `ALLOWED_HTML`.
+8. `tests/helpers/harness.js`: Add `<page>: "<page>.html"` to `PAGES` (also feeds `repo_check_test.js` `expectedHtml`).
+9. `tests/unit/page_test.js`: Add page harness elements and golden compiled-output snapshots.
+10. `tests/unit/contrast_test.js`: Add `<page>` to the contrast check loop.
+11. `tests/unit/desktop_test.js`: Add `<page>.html`, `css/<page>.css`, `js/pages/<page>.js`, and `js/themes/<page>.js` to expected staged files.
+12. Docs: Update `README.md`, `.agents/rules/web-frontend.md`, `.agents/rules/project-layout.md`, `docs/PROGRESS.md` (and `AGENTS.md` if counts/summary change).
+
+## 3. Verify
+Run all checks in `AGENTS.md` section 6 (`node --check`, `node tests/run_all.js`, git checks, and browser check).

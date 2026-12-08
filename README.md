@@ -220,6 +220,10 @@ Expected result: `10 files, 0 failed`.
 
 For browser testing over http (when `file://` is blocked), run `node tools/serve.js` and open `http://127.0.0.1:8765/claude.html`. It never serves `config.js`. In Antigravity, allow `127.0.0.1:8765` under Settings → Browser → Browser Actuation Rules → Execute URLs.
 
+## Development
+
+Contributor and AI agent instructions live in [AGENTS.md](AGENTS.md), with scoped rules in `.agents/rules/`, step-by-step procedures in `.agents/skills/`, and project logs in [docs/DECISIONS.md](docs/DECISIONS.md) and [docs/PROGRESS.md](docs/PROGRESS.md).
+
 ## License
 
 MIT, see [LICENSE](LICENSE). Third-party notices for bundled Rust crates and vendored scripts (Tailwind CSS: MIT, Lucide: ISC) are in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).

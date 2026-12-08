@@ -1,0 +1,94 @@
+---
+trigger: model_decision
+description: Full repository directory tree and HTML script load order for Prompt Architect. Load when locating files, checking project structure, or updating the layout after adding, moving, or removing files.
+---
+
+# Project Layout
+
+```
+/
+├─ .agents/
+│  ├─ rules/
+│  │  ├─ audit-rubric.md
+│  │  ├─ desktop-tauri.md
+│  │  ├─ project-layout.md
+│  │  ├─ providers.md
+│  │  ├─ release-checklist.md
+│  │  ├─ testing.md
+│  │  └─ web-frontend.md
+│  └─ skills/
+│     ├─ add-anatomy-page/SKILL.md
+│     ├─ add-provider/SKILL.md
+│     └─ modern-web-guidance/             git-ignored Apache-2.0 local copy (never edit)
+├─ assets/
+│  └─ hero-terrain.svg                    deterministic wireframe mountain SVG for index.html
+├─ docs/
+│  ├─ DECISIONS.md                        date-free ADR log
+│  └─ PROGRESS.md                         current version, landed work, next steps, backlog
+├─ index.html                             landing page linking to Claude, Gemini, and GPT-5.1 pages
+├─ claude.html                            markup + <link>/<script src> tags
+├─ gemini.html                            markup + <link>/<script src> tags
+├─ gpt.html                               markup + <link>/<script src> tags
+├─ css/
+│  ├─ app.css                             shared CSS rules
+│  ├─ claude.css                          Claude page CSS rules
+│  ├─ gemini.css                          Gemini page CSS rules
+│  ├─ gpt.css                             GPT-5.1 page CSS rules
+│  └─ index.css                           landing page CSS rules
+├─ js/
+│  ├─ themes/
+│  │  ├─ claude.js                        Tailwind theme config for Claude
+│  │  ├─ gemini.js                        Tailwind theme config for Gemini
+│  │  └─ gpt.js                           Tailwind theme config for GPT-5.1
+│  ├─ core/
+│  │  ├─ settings.js   storage key, DEFAULT_CONFIG, PROVIDER_META, settings & API settings panel
+│  │  ├─ ui.js         initIcons, showStatus, hideStatus, copyText, desktop external-link handler
+│  │  ├─ net.js        secret extraction/sanitizing, rate-limit wait, non-JSON errors, fetchWithRetry
+│  │  ├─ parse.js      parseJsonResponse, coerceFieldValue, validateStructuredResponse
+│  │  ├─ providers.js  Gemini, Anthropic & OpenAI-compatible calls, resolveRequestSettings, testConnection, generateStructuredPrompt
+│  │  ├─ history.js    per-page prompt history storage, snapshot & render factory
+│  │  └─ page.js       PA.initPage controller and window.* globals
+│  └─ pages/
+│     ├─ claude.js     Claude page: data-only PA.initPage({...}) config
+│     ├─ gemini.js     Gemini page: data-only PA.initPage({...}) config
+│     ├─ gpt.js        GPT-5.1 page: data-only PA.initPage({...}) config
+│     └─ index.js      Landing page keyboard shortcuts (1/2/3)
+├─ tests/
+│  ├─ helpers/
+│  │  ├─ desktop_crates.json
+│  │  └─ harness.js        Shared VM harness, HTML script loader, and DOM/localStorage/fetch/clock stubs
+│  ├─ unit/
+│  │  ├─ agents_test.js    Validates AGENTS.md, .agents/rules/*.md, and committed .agents/skills/*/SKILL.md
+│  │  ├─ contrast_test.js  WCAG AA contrast ratios on index.html and all 3 editor pages
+│  │  ├─ copy_test.js      Copy label timer and clipboard fallback
+│  │  ├─ desktop_test.js   Tauri external-link handler, staging script, keyring, and config
+│  │  ├─ fetch_test.js     Rate limits, non-JSON, Base URL & provider casing
+│  │  ├─ history_test.js   Per-page prompt history, XSS safety, and storage errors
+│  │  ├─ page_test.js      Page controller, golden compiled output, and toggles
+│  │  ├─ parse_test.js     Shared response parsing & validation
+│  │  ├─ repo_check_test.js  Git-free repo checks: keys, CDNs, innerHTML, inline code, .gitignore, vendor hashes
+│  │  ├─ serve_test.js     Dev server never serves config.js or its Windows name aliases
+│  │  ├─ settings_test.js  Settings priority, Remember/Forget & localhost errors
+│  │  └─ terrain_test.js   Deterministic terrain SVG, slope, and center-band clearance
+│  └─ run_all.js           Test runner executing all tests/unit/*_test.js files
+├─ tools/
+│  ├─ assets.js            Shared strict asset allowlist for stage_desktop.js and serve.js
+│  ├─ gen_terrain.js       Deterministic SVG terrain generator for assets/hero-terrain.svg
+│  ├─ serve.js             Dev-only static server on 127.0.0.1:8765 (never serves config.js)
+│  └─ stage_desktop.js     Stages allowlisted HTML/CSS/JS/vendor assets into gitignored src-tauri/dist/
+├─ src-tauri/              Tauri v2 Windows desktop wrapper (cargo tauri dev / cargo tauri build)
+│  ├─ capabilities/default.json
+│  ├─ icons/
+│  ├─ src/{http.rs, main.rs, secrets.rs}
+│  ├─ about.hbs, about.toml, app-icon.svg, build.rs, Cargo.lock, Cargo.toml, tauri.conf.json
+├─ vendor/
+│  ├─ fonts/newsreader-latin-opsz-normal.woff2
+│  ├─ tailwindcss-play-3.4.17.js
+│  ├─ lucide-1.79.0.min.js
+│  └─ README.md
+├─ config.example.js
+├─ config.js               git-ignored, holds owner's real key (never read/print/commit)
+├─ .gitattributes, .gitignore, AUDIT.md (git-ignored), LICENSE, README.md, THIRD-PARTY-LICENSES.txt, AGENTS.md
+```
+
+Script load order in all editor HTML files: `config.js` → `js/core/settings.js` → `js/core/ui.js` → `js/core/net.js` → `js/core/parse.js` → `js/core/providers.js` → `js/core/history.js` → `js/core/page.js` → `js/pages/<page>.js`.
