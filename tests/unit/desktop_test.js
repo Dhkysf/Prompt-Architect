@@ -197,6 +197,7 @@ const cases = [
     ["Tauri config and capabilities enforce global API, tighter CSP, NSIS, and least-privilege permissions", () => {
         const conf = JSON.parse(fs.readFileSync(path.join(ROOT, "src-tauri", "tauri.conf.json"), "utf8"));
         assert.strictEqual(conf.app.withGlobalTauri, true);
+        assert.strictEqual(conf.app.windows[0].backgroundColor, "#060608");
         assert.strictEqual(conf.build.frontendDist, "dist");
         assert.ok(Array.isArray(conf.bundle.targets) && conf.bundle.targets.includes("nsis"));
 
