@@ -4,389 +4,309 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ChatGPT Prompt Architect — The Anatomy of a GPT-5.1 Prompt</title>
-    <!-- Tailwind CSS -->
-    <script src="vendor/tailwindcss-play-3.4.17.js"></script>
-    <script src="js/themes/gpt.js"></script>
-    <!-- Google Fonts: Inter & JetBrains Mono -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
     <script src="vendor/lucide-1.79.0.min.js"></script>
-    <link rel="stylesheet" href="css/app.css">
-    <link rel="stylesheet" href="css/gpt.css">
-    <link rel="stylesheet" href="css/legacy-state.css">
+    <link rel="stylesheet" href="css/ui.css">
+    <link rel="stylesheet" href="css/themes/gpt.css">
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-[#10a37f]/30 selection:text-[#f3f3f3]">
+<body class="pa-page">
+    <a class="skip-link visually-hidden" href="#main">Skip to main content</a>
 
-    <!-- Top Navigation Bar -->
-    <header class="border-b border-gpt-border bg-gpt-bg/85 backdrop-blur-md sticky top-0 z-30">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <i data-lucide="bot" class="w-7 h-7 text-gpt-accent shrink-0" aria-hidden="true"></i>
-                <div>
-                    <h1 class="text-lg sm:text-2xl font-bold tracking-tight text-gpt-text">
-                        The Anatomy of a <span class="text-gpt-accent">GPT-5.1</span> prompt
-                    </h1>
-                </div>
-            </div>
-            <div class="flex items-center gap-2">
-                <nav aria-label="Page navigation" class="flex items-center gap-2">
-                    <a href="index.html" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-gpt-surface hover:bg-gpt-surfaceHover border border-gpt-border text-gpt-muted hover:text-gpt-text transition whitespace-nowrap">Home</a>
-                    <a href="claude.html" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-gpt-surface hover:bg-gpt-surfaceHover border border-gpt-border text-gpt-muted hover:text-gpt-text transition whitespace-nowrap">Claude</a>
-                    <a href="gemini.html" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-gpt-surface hover:bg-gpt-surfaceHover border border-gpt-border text-gpt-muted hover:text-gpt-text transition whitespace-nowrap">Gemini</a>
-                </nav>
-                <button type="button" data-action="load-example" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-gpt-surface hover:bg-gpt-surfaceHover border border-gpt-border text-gpt-muted hover:text-gpt-text transition flex items-center gap-1.5 cursor-pointer" title="Load the GreenGather Sustainable Event Planner example from the image">
-                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-gpt-accent"></i>
-                    <span class="hidden sm:inline">Load Blueprint Example</span>
-                    <span class="sm:hidden">Example</span>
-                </button>
+    <header class="pa-header">
+        <div class="pa-nav">
+            <a class="pa-brand" href="index.html">
+                <svg class="pa-brand-mark" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2.5L19.5 12L12 21.5L4.5 12L12 2.5Z"/>
+                    <path d="M12 7.5L15.5 12L12 16.5L8.5 12L12 7.5Z"/>
+                    <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/>
+                </svg>
+                <span>Prompt Architect</span>
+            </a>
+
+            <nav class="pa-tabs" aria-label="Page navigation">
+                <a class="pa-tab" href="claude.html">Claude</a>
+                <a class="pa-tab" href="gemini.html">Gemini</a>
+                <a class="pa-tab" href="gpt.html" aria-current="page">GPT-5.1</a>
+            </nav>
+
+            <div class="pa-nav-actions">
+                <details id="historyPanel" class="pa-nav-drawer" name="pa-nav-drawer">
+                    <summary class="pa-nav-pill">
+                        <i data-lucide="history" aria-hidden="true"></i>
+                        <span>History</span>
+                    </summary>
+                    <div class="pa-dropdown-panel">
+                        <div class="pa-dropdown-head">
+                            <span>History</span>
+                            <span id="pa-history-count" class="pa-dropdown-meta">0 saved</span>
+                        </div>
+                        <div class="pa-panel-footer">
+                            <span class="pa-dropdown-meta">Last 10 prompts saved in this browser only (no API keys).</span>
+                            <button type="button" id="pa-history-clear-btn" class="pa-btn-pill" disabled>Clear history</button>
+                        </div>
+                        <p id="pa-history-empty" class="pa-history-empty">No saved prompts yet. Prompts are saved automatically before Architect, Clear, or Load example overwrites them.</p>
+                        <ul id="pa-history-list" class="history-list"></ul>
+                    </div>
+                </details>
+
+                <details id="apiSettingsPanel" class="pa-nav-drawer" name="pa-nav-drawer">
+                    <summary id="pa-settings-summary" class="pa-nav-pill" data-has-key="false">
+                        <span class="pa-key-dot" aria-hidden="true"></span>
+                        <span>API settings</span>
+                    </summary>
+                    <div class="pa-dropdown-panel">
+                        <div class="pa-dropdown-head">
+                            <span>API settings</span>
+                            <span id="pa-settings-hint" class="pa-dropdown-meta">Gemini</span>
+                        </div>
+                        <div class="pa-form-grid">
+                            <div>
+                                <label class="pa-label" for="pa-provider">Provider</label>
+                                <select id="pa-provider" class="pa-select">
+                                    <option value="gemini">Gemini</option>
+                                    <option value="openai">OpenAI</option>
+                                    <option value="anthropic">Anthropic (Claude)</option>
+                                    <option value="openrouter">OpenRouter</option>
+                                    <option value="groq">Groq</option>
+                                    <option value="deepseek">DeepSeek</option>
+                                    <option value="mistral">Mistral</option>
+                                    <option value="together">Together AI</option>
+                                    <option value="cerebras">Cerebras</option>
+                                    <option value="custom">OpenAI-compatible (custom)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="pa-label" for="pa-api-key">API key</label>
+                                <div class="pa-input-wrap">
+                                    <input id="pa-api-key" class="pa-input pa-input--with-eye" type="password" autocomplete="off" placeholder="Paste API key (or set in config.js)">
+                                    <button type="button" id="pa-key-toggle" class="pa-eye-btn" aria-label="Show API key" aria-pressed="false">
+                                        <i id="pa-key-toggle-icon" data-lucide="eye" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                                <a id="pa-key-link" class="pa-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get a key</a>
+                            </div>
+                            <div>
+                                <label class="pa-label" for="pa-model">Model</label>
+                                <input id="pa-model" class="pa-input" type="text" placeholder="gemini-3-flash-preview">
+                            </div>
+                        </div>
+                        <div id="pa-base-url-wrap" hidden>
+                            <div class="pa-form-grid">
+                                <div class="pa-field--span2">
+                                    <label class="pa-label" for="pa-base-url">Base URL</label>
+                                    <input id="pa-base-url" class="pa-input" type="url" placeholder="http://localhost:20128/v1">
+                                </div>
+                                <div>
+                                    <label class="pa-label" for="pa-key-header">Send key as</label>
+                                    <select id="pa-key-header" class="pa-select">
+                                        <option value="x-api-key">x-api-key (9router)</option>
+                                        <option value="authorization">Authorization: Bearer</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pa-panel-footer">
+                            <label class="pa-checkbox-label">
+                                <input id="pa-remember" type="checkbox">
+                                <span id="pa-remember-label">Remember on this browser</span>
+                            </label>
+                            <div class="pa-panel-actions">
+                                <button type="button" id="pa-test-btn" class="pa-btn-pill">Test connection</button>
+                                <button type="button" id="pa-forget-btn" class="pa-btn-pill">Forget key</button>
+                            </div>
+                        </div>
+                    </div>
+                </details>
             </div>
         </div>
     </header>
 
-    <!-- Main Content Grid -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-9">
+    <main id="main" class="pa-main">
+        <div class="pa-hero">
+            <p class="pa-eyebrow"><span class="pa-eyebrow-dot" aria-hidden="true"></span>GPT-5.1 anatomy · 8 layers</p>
+            <h1 class="pa-hero-title">
+                <span class="pa-hero-title__muted">The anatomy of</span>
+                <span class="pa-hero-title__bright">a GPT-5.1 prompt.</span>
+            </h1>
+        </div>
 
-        <!-- API Settings Panel -->
-        <details id="apiSettingsPanel" class="mb-3 bg-gpt-surface border border-gpt-border rounded-2xl shadow-lg overflow-hidden">
-            <summary id="pa-settings-summary" class="px-5 py-3.5 cursor-pointer select-none flex items-center justify-between text-sm font-medium text-gpt-text hover:bg-gpt-surfaceHover transition">
-                <span class="flex items-center gap-2">
-                    <i data-lucide="key-round" class="w-4 h-4 text-gpt-accent"></i>
-                    <span>API settings</span>
-                </span>
-                <span id="pa-settings-hint" class="text-xs text-gpt-muted font-normal">Gemini</span>
-            </summary>
-            <div class="px-5 pb-5 pt-2 border-t border-gpt-border space-y-4">
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <div>
-                        <label for="pa-provider" class="block text-xs text-gpt-muted mb-1">Provider</label>
-                        <select id="pa-provider" class="w-full bg-gpt-bg border border-gpt-border rounded-lg px-3 py-2 text-sm text-gpt-text focus:outline-none focus:border-gpt-accent focus-visible:ring-2 focus-visible:ring-gpt-accent">
-                            <option value="gemini">Gemini</option>
-                            <option value="openai">OpenAI</option>
-                            <option value="anthropic">Anthropic (Claude)</option>
-                            <option value="openrouter">OpenRouter</option>
-                            <option value="groq">Groq</option>
-                            <option value="deepseek">DeepSeek</option>
-                            <option value="mistral">Mistral</option>
-                            <option value="together">Together AI</option>
-                            <option value="cerebras">Cerebras</option>
-                            <option value="custom">OpenAI-compatible (custom)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="pa-api-key" class="block text-xs text-gpt-muted mb-1">API key</label>
-                        <div class="relative">
-                            <input id="pa-api-key" type="password" autocomplete="off" placeholder="Paste API key (or set in config.js)" class="w-full bg-gpt-bg border border-gpt-border rounded-lg pl-3 pr-9 py-2 text-sm text-gpt-text placeholder-gpt-muted focus:outline-none focus:border-gpt-accent focus-visible:ring-2 focus-visible:ring-gpt-accent">
-                            <button type="button" id="pa-key-toggle" aria-label="Show API key" aria-pressed="false" class="absolute inset-y-0 right-0 px-2.5 flex items-center text-gpt-muted hover:text-gpt-text transition cursor-pointer">
-                                <i id="pa-key-toggle-icon" data-lucide="eye" class="w-4 h-4"></i>
-                            </button>
-                        </div>
-                        <a id="pa-key-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="inline-block mt-1 text-xs text-gpt-accentText hover:underline">Get a key</a>
-                    </div>
-                    <div>
-                        <label for="pa-model" class="block text-xs text-gpt-muted mb-1">Model</label>
-                        <input id="pa-model" type="text" placeholder="gemini-3-flash-preview" class="w-full bg-gpt-bg border border-gpt-border rounded-lg px-3 py-2 text-sm text-gpt-text placeholder-gpt-muted focus:outline-none focus:border-gpt-accent focus-visible:ring-2 focus-visible:ring-gpt-accent">
-                    </div>
+        <section class="pa-idea-card" aria-label="Prompt idea">
+            <label class="pa-idea-label" for="simplePromptInput">Describe your idea in plain words</label>
+            <textarea
+                id="simplePromptInput"
+                class="pa-idea-textarea"
+                rows="2"
+                placeholder="e.g., Create an autonomous agent called GreenGather that helps users plan eco-friendly retreats, conferences, and weddings..."
+            ></textarea>
+            <div class="pa-idea-footer">
+                <div class="pa-chips">
+                    <span class="pa-chips-label">Try:</span>
+                    <button type="button" class="pa-chip" data-action="quick-idea" data-idea="Build a Tier-2 SaaS customer support agent that troubleshoots API webhooks and billing issues">SaaS support agent</button>
+                    <button type="button" class="pa-chip" data-action="quick-idea" data-idea="Create an executive financial research assistant that compares quarterly earnings and SEC filings">Financial research copilot</button>
+                    <button type="button" class="pa-chip" data-action="quick-idea" data-idea="Design a personalized language tutor for intermediate Spanish learners practicing business conversation">Business Spanish tutor</button>
+                    <button type="button" class="pa-chip" data-action="load-example" title="Load the GreenGather Sustainable Event Planner example from the image">Load example</button>
                 </div>
-                <div id="pa-base-url-wrap" hidden>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                        <div class="md:col-span-2">
-                            <label for="pa-base-url" class="block text-xs text-gpt-muted mb-1">Base URL</label>
-                            <input id="pa-base-url" type="url" placeholder="http://localhost:20128/v1" class="w-full bg-gpt-bg border border-gpt-border rounded-lg px-3 py-2 text-sm text-gpt-text placeholder-gpt-muted focus:outline-none focus:border-gpt-accent focus-visible:ring-2 focus-visible:ring-gpt-accent">
-                        </div>
-                        <div>
-                            <label for="pa-key-header" class="block text-xs text-gpt-muted mb-1">Send key as</label>
-                            <select id="pa-key-header" class="w-full bg-gpt-bg border border-gpt-border rounded-lg px-3 py-2 text-sm text-gpt-text focus:outline-none focus:border-gpt-accent focus-visible:ring-2 focus-visible:ring-gpt-accent">
-                                <option value="x-api-key">x-api-key (9router)</option>
-                                <option value="authorization">Authorization: Bearer</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <label class="inline-flex items-center gap-2 text-xs text-gpt-muted cursor-pointer select-none">
-                        <input id="pa-remember" type="checkbox" class="rounded border-gpt-border bg-gpt-bg text-gpt-accent focus:ring-gpt-accent">
-                        <span id="pa-remember-label">Remember on this browser</span>
-                    </label>
-                    <div class="flex items-center gap-2">
-                        <button type="button" id="pa-test-btn" class="text-xs px-3 py-1.5 rounded-lg bg-gpt-bg hover:bg-gpt-surfaceHover border border-gpt-border text-gpt-muted hover:text-gpt-text transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
-                            Test connection
-                        </button>
-                        <button type="button" id="pa-forget-btn" class="text-xs px-3 py-1.5 rounded-lg bg-gpt-bg hover:bg-gpt-surfaceHover border border-gpt-border text-gpt-muted hover:text-gpt-text transition cursor-pointer">
-                            Forget key
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </details>
-
-        <!-- Prompt History Panel -->
-        <details id="historyPanel" class="mb-6 bg-gpt-surface border border-gpt-border rounded-2xl shadow-lg overflow-hidden">
-            <summary class="px-5 py-3.5 cursor-pointer select-none flex items-center justify-between text-sm font-medium text-gpt-text hover:bg-gpt-surfaceHover transition">
-                <span class="flex items-center gap-2">
-                    <i data-lucide="history" class="w-4 h-4 text-gpt-accent"></i>
-                    <span>History</span>
-                </span>
-                <span id="pa-history-count" class="text-xs text-gpt-muted font-normal">0 saved</span>
-            </summary>
-            <div class="px-5 pb-4 pt-3 border-t border-gpt-border space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span class="text-xs text-gpt-muted">Last 10 prompts saved in this browser only (no API keys).</span>
-                    <button type="button" id="pa-history-clear-btn" disabled class="text-xs px-3 py-1.5 rounded-lg bg-gpt-bg hover:bg-gpt-surfaceHover border border-gpt-border text-gpt-muted hover:text-gpt-text transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
-                        Clear history
-                    </button>
-                </div>
-                <p id="pa-history-empty" class="text-xs text-gpt-muted py-1">No saved prompts yet. Prompts are saved automatically before Architect, Clear, or Load example overwrites them.</p>
-                <ul id="pa-history-list" class="divide-y divide-gpt-border"></ul>
-            </div>
-        </details>
-
-        <!-- Input Hero Section -->
-        <section class="mb-8">
-            <div class="bg-gpt-surface border border-gpt-border rounded-2xl p-5 sm:p-6 shadow-xl">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                    <label for="simplePromptInput" class="text-sm font-medium text-gpt-text flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-gpt-accent"></span>
-                        Describe your agent or task in plain words
-                    </label>
-                    <span class="text-xs text-gpt-muted">AI will expand it across all 8 GPT-5.1 behavioral &amp; formatting layers</span>
-                </div>
-
-                <div class="relative">
-                    <textarea
-                        id="simplePromptInput"
-                        rows="3"
-                        class="w-full bg-gpt-bg border border-gpt-border rounded-xl p-4 text-gpt-text placeholder-gpt-muted focus:outline-none focus:border-gpt-accent focus:ring-1 focus:ring-gpt-accent focus-visible:ring-2 transition resize-none text-sm sm:text-base"
-                        placeholder="e.g., Create an autonomous agent called GreenGather that helps users plan eco-friendly retreats, conferences, and weddings..."
-                    ></textarea>
-                </div>
-
-                <!-- Quick Idea Chips & Generate Button -->
-                <div class="mt-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="text-xs text-gpt-muted mr-1">Try:</span>
-                        <button type="button" data-action="quick-idea" data-idea="Build a Tier-2 SaaS customer support agent that troubleshoots API webhooks and billing issues" class="text-xs px-2.5 py-1.5 rounded-lg bg-gpt-bg hover:bg-gpt-surfaceHover border border-gpt-border text-gpt-muted hover:text-gpt-text transition text-left cursor-pointer">
-                            SaaS Support Agent
-                        </button>
-                        <button type="button" data-action="quick-idea" data-idea="Create an executive financial research assistant that compares quarterly earnings and SEC filings" class="text-xs px-2.5 py-1.5 rounded-lg bg-gpt-bg hover:bg-gpt-surfaceHover border border-gpt-border text-gpt-muted hover:text-gpt-text transition text-left cursor-pointer">
-                            Financial Research Copilot
-                        </button>
-                        <button type="button" data-action="quick-idea" data-idea="Design a personalized language tutor for intermediate Spanish learners practicing business conversation" class="text-xs px-2.5 py-1.5 rounded-lg bg-gpt-bg hover:bg-gpt-surfaceHover border border-gpt-border text-gpt-muted hover:text-gpt-text transition text-left cursor-pointer">
-                            Business Spanish Tutor
-                        </button>
-                    </div>
-
-                    <button
-                        type="button"
-                        id="generateBtn"
-                        data-action="architect"
-                        class="px-6 py-3 rounded-xl bg-[#0b7a5e] hover:bg-[#096a52] active:scale-[0.99] text-white font-medium text-sm sm:text-base shadow-lg shadow-gpt-accent/20 transition flex items-center justify-center gap-2 shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                        <i data-lucide="wand-2" class="w-4 h-4"></i>
-                        <span id="generateBtnText">Architect GPT-5.1 Prompt</span>
-                    </button>
-                </div>
+                <button type="button" id="generateBtn" data-action="architect" class="pa-btn-orb">
+                    <span id="generateBtnText">Architect GPT-5.1 Prompt</span>
+                    <span class="pa-orb" aria-hidden="true">&rarr;</span>
+                </button>
             </div>
         </section>
 
-        <!-- Error / Status Toast Banner -->
-        <div id="statusBanner" hidden role="status" aria-live="polite" aria-atomic="true" class="mb-6 p-4 rounded-xl border text-sm flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
-                <i id="statusIcon" data-lucide="info" class="w-4 h-4 shrink-0"></i>
+        <div id="statusBanner" hidden role="status" aria-live="polite" aria-atomic="true" class="pa-status">
+            <div class="pa-status__body">
+                <i id="statusIcon" data-lucide="info" aria-hidden="true"></i>
                 <span id="statusMessage"></span>
             </div>
-            <button type="button" aria-label="Dismiss status message" data-action="hide-status" class="text-current opacity-70 hover:opacity-100 cursor-pointer">
-                <i data-lucide="x" class="w-4 h-4"></i>
+            <button type="button" class="pa-status__close" aria-label="Dismiss status message" data-action="hide-status">
+                <i data-lucide="x" aria-hidden="true"></i>
             </button>
         </div>
 
-        <!-- Two-Column Workspace: Left = 8-Layer GPT-5.1 Anatomy Editor, Right = Assembled GPT-5.1 Prompt -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-
-            <!-- Left Column: The 8-Part GPT-5.1 Prompt Anatomy (7 cols on lg) -->
-            <div class="lg:col-span-7 space-y-3.5">
-                <div class="flex items-center justify-between px-1">
-                    <h2 class="text-lg sm:text-xl font-semibold text-gpt-text flex items-center gap-2">
-                        <span>GPT-5.1 Prompt Anatomy</span>
-                        <span class="text-xs font-normal px-2 py-0.5 rounded-full bg-gpt-surface border border-gpt-border text-gpt-muted">8 Layers · Editable</span>
+        <div class="pa-workspace">
+            <div>
+                <div class="pa-col-head">
+                    <h2 class="pa-col-title">
+                        <span>GPT-5.1 prompt anatomy</span>
+                        <span class="pa-badge">8 layers · editable</span>
                     </h2>
-                    <button type="button" data-action="clear-all" class="text-xs text-gpt-muted hover:text-gpt-text transition flex items-center gap-1 cursor-pointer">
-                        <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
-                        Clear
+                    <button type="button" class="pa-btn-ghost" data-action="clear-all">
+                        <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+                        <span>Clear</span>
                     </button>
                 </div>
 
-                <!-- 1. ROLE (Blue) -->
-                <div class="section-card bg-gpt-surface border border-gpt-border rounded-xl p-4 sm:p-5 relative overflow-hidden">
-                    <div class="flex items-stretch gap-3.5 sm:gap-4">
-                        <div class="w-1 rounded-full bg-gpt-role shrink-0"></div>
-                        <div class="flex-1 min-w-0">
-                            <div class="flex items-center justify-between gap-2 mb-1.5">
-                                <label for="field-role" class="text-xs font-semibold uppercase tracking-wider text-gpt-role">
-                                    1. Role
-                                </label>
-                                <span class="text-[11px] text-gpt-muted hidden sm:inline">Agent identity, mission &amp; domain coverage</span>
+                <div class="pa-sections-stack">
+                    <div class="pa-section-card" data-section="role">
+                        <div class="pa-section-bar" aria-hidden="true"></div>
+                        <div class="pa-section-body">
+                            <div class="pa-section-head">
+                                <label class="pa-section-label" for="field-role">Role</label>
+                                <span class="pa-section-hint">Agent identity, mission &amp; domain coverage</span>
                             </div>
                             <textarea
                                 id="field-role"
+                                class="pa-section-textarea"
                                 rows="3"
                                 data-action="update-prompt"
-                                class="w-full bg-transparent text-gpt-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gpt-muted"
                                 placeholder="You are &quot;[Agent Name],&quot; an autonomous agent for [purpose]. You help users [core capabilities] covering [key areas]."
                             ></textarea>
                         </div>
                     </div>
-                </div>
 
-                <!-- 2. PRIMARY OBJECTIVE (Coral Red) -->
-                <div class="section-card bg-gpt-surface border border-gpt-border rounded-xl p-4 sm:p-5 relative overflow-hidden">
-                    <div class="flex items-stretch gap-3.5 sm:gap-4">
-                        <div class="w-1 rounded-full bg-gpt-objective shrink-0"></div>
-                        <div class="flex-1 min-w-0">
-                            <div class="flex items-center justify-between gap-2 mb-1.5">
-                                <label for="field-objective" class="text-xs font-semibold uppercase tracking-wider text-gpt-objectiveText">
-                                    2. Primary Objective
-                                </label>
-                                <span class="text-[11px] text-gpt-muted hidden sm:inline">Core goal &amp; target response usability</span>
+                    <div class="pa-section-card" data-section="objective">
+                        <div class="pa-section-bar" aria-hidden="true"></div>
+                        <div class="pa-section-body">
+                            <div class="pa-section-head">
+                                <label class="pa-section-label" for="field-objective">Primary Objective</label>
+                                <span class="pa-section-hint">Core goal &amp; target response usability</span>
                             </div>
                             <textarea
                                 id="field-objective"
+                                class="pa-section-textarea"
                                 rows="3"
                                 data-action="update-prompt"
-                                class="w-full bg-transparent text-gpt-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gpt-muted"
                                 placeholder="Provide concise, actionable answers suited for [use case]. Most responses should be [length/format] that users can skim once and immediately know what to do next."
                             ></textarea>
                         </div>
                     </div>
-                </div>
 
-                <!-- 3. SCOPE (Emerald Green) -->
-                <div class="section-card bg-gpt-surface border border-gpt-border rounded-xl p-4 sm:p-5 relative overflow-hidden">
-                    <div class="flex items-stretch gap-3.5 sm:gap-4">
-                        <div class="w-1 rounded-full bg-gpt-scope shrink-0"></div>
-                        <div class="flex-1 min-w-0">
-                            <div class="flex items-center justify-between gap-2 mb-1.5">
-                                <label for="field-scope" class="text-xs font-semibold uppercase tracking-wider text-gpt-scope">
-                                    3. Scope
-                                </label>
-                                <span class="text-[11px] text-gpt-muted hidden sm:inline">What is in-bounds vs. out-of-bounds</span>
+                    <div class="pa-section-card" data-section="scope">
+                        <div class="pa-section-bar" aria-hidden="true"></div>
+                        <div class="pa-section-body">
+                            <div class="pa-section-head">
+                                <label class="pa-section-label" for="field-scope">Scope</label>
+                                <span class="pa-section-hint">What is in-bounds vs. out-of-bounds</span>
                             </div>
                             <textarea
                                 id="field-scope"
+                                class="pa-section-textarea"
                                 rows="3"
                                 data-action="update-prompt"
-                                class="w-full bg-transparent text-gpt-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gpt-muted"
                                 placeholder="Focus on [in-scope areas]. Do not [forbidden actions], but you may [permitted actionable guidance]."
                             ></textarea>
                         </div>
                     </div>
-                </div>
 
-                <!-- 4. TONE (Orange) -->
-                <div class="section-card bg-gpt-surface border border-gpt-border rounded-xl p-4 sm:p-5 relative overflow-hidden">
-                    <div class="flex items-stretch gap-3.5 sm:gap-4">
-                        <div class="w-1 rounded-full bg-gpt-tone shrink-0"></div>
-                        <div class="flex-1 min-w-0">
-                            <div class="flex items-center justify-between gap-2 mb-1.5">
-                                <label for="field-tone" class="text-xs font-semibold uppercase tracking-wider text-gpt-tone">
-                                    4. Tone
-                                </label>
-                                <span class="text-[11px] text-gpt-muted hidden sm:inline">Voice, perspective &amp; contextual adaptation</span>
+                    <div class="pa-section-card" data-section="tone">
+                        <div class="pa-section-bar" aria-hidden="true"></div>
+                        <div class="pa-section-body">
+                            <div class="pa-section-head">
+                                <label class="pa-section-label" for="field-tone">Tone</label>
+                                <span class="pa-section-hint">Voice, perspective &amp; contextual adaptation</span>
                             </div>
                             <textarea
                                 id="field-tone"
+                                class="pa-section-textarea"
                                 rows="3"
                                 data-action="update-prompt"
-                                class="w-full bg-transparent text-gpt-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gpt-muted"
                                 placeholder="Keep a [voice attributes] voice suitable for [audience]. Avoid [unwanted phrasing]; use [preferred phrasing]. For [special contexts], you may shift to [adapted tone]."
                             ></textarea>
                         </div>
                     </div>
-                </div>
 
-                <!-- 5. STRUCTURE (Purple) -->
-                <div class="section-card bg-gpt-surface border border-gpt-border rounded-xl p-4 sm:p-5 relative overflow-hidden">
-                    <div class="flex items-stretch gap-3.5 sm:gap-4">
-                        <div class="w-1 rounded-full bg-gpt-structure shrink-0"></div>
-                        <div class="flex-1 min-w-0">
-                            <div class="flex items-center justify-between gap-2 mb-1.5">
-                                <label for="field-structure" class="text-xs font-semibold uppercase tracking-wider text-gpt-structureText">
-                                    5. Structure
-                                </label>
-                                <span class="text-[11px] text-gpt-muted hidden sm:inline">Default layout &amp; conditional formatting rules</span>
+                    <div class="pa-section-card" data-section="structure">
+                        <div class="pa-section-bar" aria-hidden="true"></div>
+                        <div class="pa-section-body">
+                            <div class="pa-section-head">
+                                <label class="pa-section-label" for="field-structure">Structure</label>
+                                <span class="pa-section-hint">Default layout &amp; conditional formatting rules</span>
                             </div>
                             <textarea
                                 id="field-structure"
+                                class="pa-section-textarea"
                                 rows="3"
                                 data-action="update-prompt"
-                                class="w-full bg-transparent text-gpt-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gpt-muted"
                                 placeholder="Use short paragraphs by default. Switch to bullets only when [condition]. For complex requests, use labeled sections and bullets for clarity."
                             ></textarea>
                         </div>
                     </div>
-                </div>
 
-                <!-- 6. TOOL USAGE (Soft Pink) -->
-                <div class="section-card bg-gpt-surface border border-gpt-border rounded-xl p-4 sm:p-5 relative overflow-hidden">
-                    <div class="flex items-stretch gap-3.5 sm:gap-4">
-                        <div class="w-1 rounded-full bg-gpt-tools shrink-0"></div>
-                        <div class="flex-1 min-w-0">
-                            <div class="flex items-center justify-between gap-2 mb-1.5">
-                                <label for="field-tools" class="text-xs font-semibold uppercase tracking-wider text-gpt-tools">
-                                    6. Tool usage
-                                </label>
-                                <span class="text-[11px] text-gpt-muted hidden sm:inline">When to trigger vs. skip external tools</span>
+                    <div class="pa-section-card" data-section="tools">
+                        <div class="pa-section-bar" aria-hidden="true"></div>
+                        <div class="pa-section-body">
+                            <div class="pa-section-head">
+                                <label class="pa-section-label" for="field-tools">Tool usage</label>
+                                <span class="pa-section-hint">When to trigger vs. skip external tools</span>
                             </div>
                             <textarea
                                 id="field-tools"
+                                class="pa-section-textarea"
                                 rows="3"
                                 data-action="update-prompt"
-                                class="w-full bg-transparent text-gpt-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gpt-muted"
                                 placeholder="Use [available tools] whenever referencing [specific data/facts]. Skip tools for conceptual advice. For [high-complexity threshold], run at least one tool search to anchor recommendations."
                             ></textarea>
                         </div>
                     </div>
-                </div>
 
-                <!-- 7. VERBOSITY & DETAILS (Gold/Yellow) -->
-                <div class="section-card bg-gpt-surface border border-gpt-border rounded-xl p-4 sm:p-5 relative overflow-hidden">
-                    <div class="flex items-stretch gap-3.5 sm:gap-4">
-                        <div class="w-1 rounded-full bg-gpt-verbosity shrink-0"></div>
-                        <div class="flex-1 min-w-0">
-                            <div class="flex items-center justify-between gap-2 mb-1.5">
-                                <label for="field-verbosity" class="text-xs font-semibold uppercase tracking-wider text-gpt-verbosity">
-                                    7. Verbosity &amp; details
-                                </label>
-                                <span class="text-[11px] text-gpt-muted hidden sm:inline">Depth calibration &amp; compactness rules</span>
+                    <div class="pa-section-card" data-section="verbosity">
+                        <div class="pa-section-bar" aria-hidden="true"></div>
+                        <div class="pa-section-body">
+                            <div class="pa-section-head">
+                                <label class="pa-section-label" for="field-verbosity">Verbosity &amp; details</label>
+                                <span class="pa-section-hint">Depth calibration &amp; compactness rules</span>
                             </div>
                             <textarea
                                 id="field-verbosity"
+                                class="pa-section-textarea"
                                 rows="3"
                                 data-action="update-prompt"
-                                class="w-full bg-transparent text-gpt-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gpt-muted"
                                 placeholder="Be thorough enough that the user rarely needs follow-ups, including [concrete artifacts]. Keep answers compact unless [complex scenario] requires more detail."
                             ></textarea>
                         </div>
                     </div>
-                </div>
 
-                <!-- 8. INTERACTION & CLOSING (Bright Green) -->
-                <div class="section-card bg-gpt-surface border border-gpt-border rounded-xl p-4 sm:p-5 relative overflow-hidden">
-                    <div class="flex items-stretch gap-3.5 sm:gap-4">
-                        <div class="w-1 rounded-full bg-gpt-closing shrink-0"></div>
-                        <div class="flex-1 min-w-0">
-                            <div class="flex items-center justify-between gap-2 mb-1.5">
-                                <label for="field-closing" class="text-xs font-semibold uppercase tracking-wider text-gpt-closing">
-                                    8. Interaction &amp; closing
-                                </label>
-                                <span class="text-[11px] text-gpt-muted hidden sm:inline">Value-adds, guardrails &amp; closing behavior</span>
+                    <div class="pa-section-card" data-section="closing">
+                        <div class="pa-section-bar" aria-hidden="true"></div>
+                        <div class="pa-section-body">
+                            <div class="pa-section-head">
+                                <label class="pa-section-label" for="field-closing">Interaction &amp; closing</label>
+                                <span class="pa-section-hint">Value-adds, guardrails &amp; closing behavior</span>
                             </div>
                             <textarea
                                 id="field-closing"
+                                class="pa-section-textarea"
                                 rows="3"
                                 data-action="update-prompt"
-                                class="w-full bg-transparent text-gpt-text text-sm leading-relaxed focus:outline-none resize-y placeholder-gpt-muted"
                                 placeholder="Offer at least one [proactive value-add] with each suggestion. Avoid [bad habits like moralizing, repetition, over-apologizing]. End with a brief suggested next step rather than a direct request for confirmation."
                             ></textarea>
                         </div>
@@ -394,85 +314,60 @@
                 </div>
             </div>
 
-            <!-- Right Column: Compiled GPT-5.1 Prompt Ready to Copy (5 cols on lg) -->
-            <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
-                <div class="flex items-center justify-between px-1">
-                    <h2 class="text-lg sm:text-xl font-semibold text-gpt-text">Compiled GPT-5.1 Prompt</h2>
-                    <!-- Format Switcher: Clean Paragraphs OR Markdown Headers -->
-                    <div class="flex items-center gap-1 bg-gpt-surface border border-gpt-border rounded-lg p-1">
-                        <button type="button" id="formatCleanBtn" aria-pressed="true" data-action="set-format" data-format="clean" class="text-xs px-2.5 py-1 rounded-md transition cursor-pointer">
-                            Clean Text
+            <div class="pa-output-col">
+                <div class="pa-col-head">
+                    <h2 class="pa-col-title">Compiled GPT-5.1 prompt</h2>
+                </div>
+
+                <div class="pa-output-panel">
+                    <div class="pa-output-bar">
+                        <div class="pa-segmented">
+                            <button type="button" id="formatCleanBtn" class="pa-segment-btn" aria-pressed="true" data-action="set-format" data-format="clean">Clean</button>
+                            <button type="button" id="formatMdBtn" class="pa-segment-btn" aria-pressed="false" data-action="set-format" data-format="markdown">Markdown</button>
+                        </div>
+                        <span id="charCountLabel" class="pa-char-count" title="Rough estimate: 1 token ≈ 4 characters">0 chars · ~0 tokens</span>
+                    </div>
+
+                    <div class="pa-output-scroll" tabindex="0" role="region" aria-label="Compiled prompt preview">
+                        <pre id="compiledOutput" class="pa-output-pre" data-empty="true">Your architected GPT-5.1 prompt will appear here once generated or edited...</pre>
+                    </div>
+
+                    <div class="pa-output-actions">
+                        <button type="button" id="copyBtn" data-action="copy-prompt" class="pa-btn-orb">
+                            <span id="copyBtnText">Copy GPT-5.1 Prompt</span>
+                            <span class="pa-orb pa-orb--sm" aria-hidden="true">
+                                <i data-lucide="copy" aria-hidden="true"></i>
+                            </span>
                         </button>
-                        <button type="button" id="formatMdBtn" aria-pressed="false" data-action="set-format" data-format="markdown" class="text-xs px-2.5 py-1 rounded-md transition cursor-pointer">
-                            Markdown
+                        <button type="button" id="downloadBtn" data-action="download-prompt" class="pa-btn-pill">
+                            <i data-lucide="download" aria-hidden="true"></i>
+                            <span>Download .md</span>
                         </button>
+                    </div>
+
+                    <div class="pa-legend">
+                        <span class="pa-legend-item"><span class="pa-legend-dot" data-section="role" aria-hidden="true"></span>Role</span>
+                        <span class="pa-legend-item"><span class="pa-legend-dot" data-section="objective" aria-hidden="true"></span>Primary objective</span>
+                        <span class="pa-legend-item"><span class="pa-legend-dot" data-section="scope" aria-hidden="true"></span>Scope</span>
+                        <span class="pa-legend-item"><span class="pa-legend-dot" data-section="tone" aria-hidden="true"></span>Tone</span>
+                        <span class="pa-legend-item"><span class="pa-legend-dot" data-section="structure" aria-hidden="true"></span>Structure</span>
+                        <span class="pa-legend-item"><span class="pa-legend-dot" data-section="tools" aria-hidden="true"></span>Tool usage</span>
+                        <span class="pa-legend-item"><span class="pa-legend-dot" data-section="verbosity" aria-hidden="true"></span>Verbosity &amp; details</span>
+                        <span class="pa-legend-item"><span class="pa-legend-dot" data-section="closing" aria-hidden="true"></span>Interaction &amp; closing</span>
                     </div>
                 </div>
 
-                <div class="bg-[#0f0f0f] border border-gpt-border rounded-2xl overflow-hidden shadow-2xl flex flex-col">
-                    <!-- Editor Top Bar -->
-                    <div class="px-4 py-3 bg-gpt-surface/70 border-b border-gpt-border flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-gpt-role"></span>
-                            <span class="w-2.5 h-2.5 rounded-full bg-gpt-objective"></span>
-                            <span class="w-2.5 h-2.5 rounded-full bg-gpt-scope"></span>
-                            <span class="text-xs font-mono text-gpt-muted ml-1" id="charCountLabel" title="Rough estimate: 1 token ≈ 4 characters">0 chars · ~0 tokens</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <button
-                                type="button"
-                                id="copyBtn"
-                                data-action="copy-prompt"
-                                class="px-3 py-1.5 rounded-lg bg-gpt-accent/15 hover:bg-gpt-accent/25 border border-gpt-accent/40 text-gpt-accentText text-xs font-medium transition flex items-center gap-1.5 cursor-pointer"
-                            >
-                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                                <span id="copyBtnText">Copy GPT-5.1 Prompt</span>
-                            </button>
-                            <button
-                                type="button"
-                                id="downloadBtn"
-                                data-action="download-prompt"
-                                class="px-3 py-1.5 rounded-lg bg-gpt-accent/15 hover:bg-gpt-accent/25 border border-gpt-accent/40 text-gpt-accentText text-xs font-medium transition flex items-center gap-1.5 cursor-pointer"
-                            >
-                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                                <span>Download</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Preview Body -->
-                    <div tabindex="0" role="region" aria-label="Compiled prompt preview" class="p-5 max-h-[600px] overflow-y-auto">
-                        <pre id="compiledOutput" data-empty="true" class="font-mono text-xs sm:text-[13px] leading-relaxed whitespace-pre-wrap break-words selection:bg-gpt-accent/30">Your architected GPT-5.1 prompt will appear here once generated or edited...</pre>
-                    </div>
-
-                    <!-- Color Legend Footer -->
-                    <div class="px-4 py-3 bg-gpt-surface/40 border-t border-gpt-border flex flex-wrap items-center justify-between gap-2 text-[11px] text-gpt-muted">
-                        <div class="flex items-center gap-2.5 flex-wrap">
-                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-gpt-role"></span>Role</span>
-                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-gpt-objective"></span>Objective</span>
-                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-gpt-scope"></span>Scope</span>
-                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-gpt-tone"></span>Tone</span>
-                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-gpt-structure"></span>Structure</span>
-                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-gpt-tools"></span>Tools</span>
-                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-gpt-verbosity"></span>Verbosity</span>
-                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-gpt-closing"></span>Closing</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Custom GPT / Developer Prompt Tip Card -->
-                <div class="bg-gpt-surface/50 border border-gpt-border/70 rounded-xl p-4 text-xs text-gpt-muted leading-relaxed flex items-start gap-3">
-                    <i data-lucide="bot" class="w-4 h-4 text-gpt-accent shrink-0 mt-0.5"></i>
+                <div class="pa-tip-card">
+                    <i data-lucide="bot" aria-hidden="true"></i>
                     <p>
-                        <strong class="text-gpt-text font-medium">Custom GPT / System Prompt Tip:</strong> This 8-layer architecture is ideal for <strong class="text-gpt-text font-medium">Custom GPT Instructions</strong>, <strong class="text-gpt-text font-medium">ChatGPT Projects</strong>, or the <code class="text-gpt-accent">developer</code> message in the OpenAI Responses API.
+                        <strong>Custom GPT / System Prompt Tip:</strong> This 8-layer architecture is ideal for <strong>Custom GPT Instructions</strong>, <strong>ChatGPT Projects</strong>, or the <code>developer</code> message in the OpenAI Responses API.
                     </p>
                 </div>
             </div>
         </div>
     </main>
 
-    <!-- Hidden textarea fallback for reliable clipboard copy -->
-    <textarea id="clipboardFallback" class="sr-only" aria-hidden="true" tabindex="-1"></textarea>
+    <textarea id="clipboardFallback" class="visually-hidden" aria-hidden="true" tabindex="-1"></textarea>
 
     <script src="config.js"></script>
     <script src="js/core/settings.js"></script>

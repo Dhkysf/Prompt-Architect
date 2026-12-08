@@ -1,6 +1,5 @@
 const fs = require("fs");
 const path = require("path");
-const vm = require("vm");
 const assert = require("assert");
 
 const { ROOT } = require("../helpers/harness");
@@ -29,21 +28,6 @@ function contrastRatio(rgb1, rgb2) {
     return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
 }
 
-function loadThemeColors(page) {
-    const code = fs.readFileSync(path.join(ROOT, "js", "themes", `${page}.js`), "utf8");
-    const ctx = { tailwind: {} };
-    vm.createContext(ctx);
-    vm.runInContext(code, ctx);
-    return ctx.tailwind.config.theme.extend.colors[page];
-}
-
-function parseFocusBg(page) {
-    const css = fs.readFileSync(path.join(ROOT, "css", `${page}.css`), "utf8");
-    const m = css.match(/\.section-card:focus-within\s*\{[^}]*background-color:\s*(#[0-9a-fA-F]{6})/);
-    assert.ok(m, `Missing .section-card:focus-within background-color in css/${page}.css`);
-    return m[1];
-}
-
 const rows = [];
 function check(page, item, fgHex, alpha, bgName, bgHex, minRatio = 4.5) {
     const fgRgb = blend(hexToRgb(fgHex), hexToRgb(bgHex), alpha);
@@ -57,80 +41,6 @@ function check(page, item, fgHex, alpha, bgName, bgHex, minRatio = 4.5) {
         ratio: ratio.toFixed(2),
         pass: ratio >= minRatio
     });
-}
-
-for (const page of ["gpt"]) {
-    const colors = loadThemeColors(page);
-    const focusHex = parseFocusBg(page);
-    const html = fs.readFileSync(path.join(ROOT, `${page}.html`), "utf8");
-
-    const bgs = [
-        ["bg", colors.bg],
-        ["surface", colors.surface],
-        ["focus", focusHex]
-    ];
-
-    // 1. Base text and muted tokens
-    for (const token of ["text", "muted"]) {
-        for (const [bgName, bgHex] of bgs) {
-            check(page, `token:${token}`, colors[token], 1, bgName, bgHex);
-        }
-    }
-
-    // 2. Section card labels and nested <span ...> badges
-    const labelRe = /<label\s+for="(field-[^"]+)"[^>]*class="([^"]*)"[^>]*>([\s\S]*?)<\/label>/gi;
-    const textTokenRe = new RegExp(`text-${page}-([a-zA-Z]+)(?:/(\\d+))?`);
-    for (const m of html.matchAll(labelRe)) {
-        const [, fieldId, labelClass, inner] = m;
-        const tm = labelClass.match(textTokenRe);
-        assert.ok(tm, `Missing text-${page}-* token on label for ${fieldId} in ${page}.html`);
-        const labelToken = tm[1];
-        const labelAlpha = tm[2] ? Number(tm[2]) / 100 : 1;
-        assert.ok(colors[labelToken], `Unknown color token ${labelToken} in ${page}.js`);
-
-        for (const [bgName, bgHex] of [["surface", colors.surface], ["focus", focusHex]]) {
-            check(page, `label:${fieldId}`, colors[labelToken], labelAlpha, bgName, bgHex);
-        }
-
-        const spanRe = /<span\s+class="([^"]*)"[^>]*>([\s\S]*?)<\/span>/gi;
-        for (const sm of inner.matchAll(spanRe)) {
-            const [, spanClass, spanText] = sm;
-            const stm = spanClass.match(textTokenRe);
-            const spanToken = stm ? stm[1] : labelToken;
-            let spanAlpha = stm && stm[2] ? Number(stm[2]) / 100 : 1;
-            const op = spanClass.match(/\bopacity-(\d+)\b/);
-            if (op) spanAlpha *= Number(op[1]) / 100;
-            assert.ok(colors[spanToken], `Unknown color token ${spanToken} in ${page}.js`);
-
-            for (const [bgName, bgHex] of [["surface", colors.surface], ["focus", focusHex]]) {
-                check(page, `badge:${fieldId}:${spanText.trim()}`, colors[spanToken], spanAlpha, bgName, bgHex);
-            }
-        }
-    }
-
-    // 3. Placeholders on inputs and textareas
-    const phRe = /<(?:input|textarea)\b[^>]*class="([^"]*)"[^>]*>/gi;
-    const phTokenRe = new RegExp(`placeholder-${page}-([a-zA-Z]+)(?:/(\\d+))?`);
-    const seenPh = new Set();
-    for (const m of html.matchAll(phRe)) {
-        const cls = m[1];
-        const pm = cls.match(phTokenRe);
-        if (!pm) continue;
-        const token = pm[1];
-        const alpha = pm[2] ? Number(pm[2]) / 100 : 1;
-        assert.ok(colors[token], `Unknown placeholder token ${token} in ${page}.js`);
-
-        const targetBgs = cls.includes(`bg-${page}-bg`)
-            ? [["bg", colors.bg]]
-            : [["surface", colors.surface], ["focus", focusHex]];
-
-        for (const [bgName, bgHex] of targetBgs) {
-            const key = `${pm[0]}@${bgName}`;
-            if (seenPh.has(key)) continue;
-            seenPh.add(key);
-            check(page, pm[0], colors[token], alpha, bgName, bgHex);
-        }
-    }
 }
 
 // 4. Landing page (index.html / css/index.css) text tokens on real backgrounds

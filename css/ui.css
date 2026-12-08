@@ -964,6 +964,9 @@ button:disabled {
 .pa-legend-dot[data-section="closing"] { --dot-color: var(--sec-closing); }
 
 .pa-tip-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
     padding: 12px 14px;
     border-radius: 14px;
     border: 1px solid var(--border);
@@ -971,6 +974,28 @@ button:disabled {
     font-size: 0.78rem;
     color: var(--muted);
     line-height: 1.5;
+}
+
+.pa-tip-card svg {
+    width: 16px;
+    height: 16px;
+    color: var(--accent-text);
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.pa-tip-card p {
+    margin: 0;
+}
+
+.pa-tip-card strong {
+    color: var(--text);
+    font-weight: 500;
+}
+
+.pa-tip-card code {
+    font-family: var(--font-mono);
+    color: var(--accent-text);
 }
 
 /* Form controls inside dropdowns */

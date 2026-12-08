@@ -550,12 +550,10 @@ const cases = [
                 "LICENSE",
                 "assets/hero-terrain.svg",
                 "claude.html",
-                "css/app.css",
-                "css/gpt.css",
                 "css/index.css",
-                "css/legacy-state.css",
                 "css/themes/claude.css",
                 "css/themes/gemini.css",
+                "css/themes/gpt.css",
                 "css/ui.css",
                 "gemini.html",
                 "gpt.html",
@@ -571,10 +569,8 @@ const cases = [
                 "js/pages/gemini.js",
                 "js/pages/gpt.js",
                 "js/pages/index.js",
-                "js/themes/gpt.js",
                 "vendor/fonts/newsreader-latin-opsz-normal.woff2",
-                "vendor/lucide-1.79.0.min.js",
-                "vendor/tailwindcss-play-3.4.17.js"
+                "vendor/lucide-1.79.0.min.js"
             ].sort();
             assert.deepStrictEqual(actual, expected);
         } finally {

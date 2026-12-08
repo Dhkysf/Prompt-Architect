@@ -58,10 +58,10 @@ for (const file of files) {
 }
 report("no API keys in tracked files", keyProblems);
 
-// 2. No CDN URLs in HTML (and no Google Fonts in index.html, claude.html, or gemini.html)
+// 2. No CDN URLs in HTML (and no Google Fonts)
 const cdnRe = /cdn\.tailwindcss\.com|unpkg\.com|jsdelivr\.net/;
 const gfontsRe = /fonts\.googleapis\.com|fonts\.gstatic\.com/;
-const noGfonts = new Set(["index.html", "claude.html", "gemini.html"]);
+const noGfonts = new Set(["index.html", "claude.html", "gemini.html", "gpt.html"]);
 const cdnProblems = [];
 for (const file of htmlFiles) {
     const lines = fs.readFileSync(file, "utf8").split("\n");
@@ -231,7 +231,7 @@ report("no duplicate id attributes in HTML", dupIdProblems);
 
 // 12. Rebuilt editor pages use dark design system (no Tailwind, theme JS, Google Fonts, or style=)
 const dsProblems = [];
-for (const page of ["claude", "gemini"]) {
+for (const page of ["claude", "gemini", "gpt"]) {
     const file = `${page}.html`;
     const text = fs.readFileSync(path.join(root, file), "utf8");
     if (/tailwindcss-play/.test(text)) dsProblems.push(`${file}: loads tailwindcss-play`);

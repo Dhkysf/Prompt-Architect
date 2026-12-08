@@ -126,7 +126,6 @@ Then open `http://localhost:8765/index.html` in your browser.
 ├─ gpt.html
 ├─ css/
 │  ├─ app.css
-│  ├─ gpt.css
 │  └─ index.css
 ├─ js/
 │  ├─ core/
