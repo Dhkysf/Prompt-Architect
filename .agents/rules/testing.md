@@ -27,7 +27,8 @@ description: Unit testing rules: VM harness, golden snapshots, prove-test-fails-
 - `icons_test.js`: Lucide icon subset rendering, swap, coverage, and `gen_icons.js` SHA-384 check.
 - `page_test.js`: Page controller, golden compiled output, and format toggles.
 - `parse_test.js`: Shared response parsing and validation.
-- `repo_check_test.js`: Git-free checks for API keys, CDN URLs, `innerHTML`, inline CSS/JS/`on*=`, `<button type=`, `"Master Prompt"`, local refs, `.gitignore`, and vendor SHA-384 hashes.
+- `repo_check_test.js`: Git-free checks for API keys, CDN URLs, `innerHTML`, inline CSS/JS/`on*=`, `<button type=`, `"Master Prompt"`, local refs, `.gitignore`, vendor SHA-384 hashes, and `README.md` relative images/links (`img.shields.io` allowed for badges).
+- `screenshots_test.js`: Headless screenshot tool (`tools/capture_screenshots.js`) args, browser lookup, and clean allowlisted staging.
 - `serve_test.js`: Dev server (`tools/serve.js`) never serves `config.js` or its Windows name aliases.
 - `settings_test.js`: Settings priority, Remember/Forget, malformed `localStorage`, and localhost errors.
 - `terrain_test.js`: Deterministic terrain SVG, slope, and center-band clearance.

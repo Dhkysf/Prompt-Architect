@@ -23,6 +23,11 @@ description: Full repository directory tree and HTML script load order for Promp
 ├─ assets/
 │  └─ hero-terrain.svg                    deterministic wireframe mountain SVG for index.html
 ├─ docs/
+│  ├─ screenshots/
+│  │  ├─ claude.png
+│  │  ├─ gemini.png
+│  │  ├─ gpt.png
+│  │  └─ index.png
 │  ├─ DECISIONS.md                        date-free ADR log
 │  └─ PROGRESS.md                         current version, landed work, next steps, backlog
 ├─ index.html                             landing page linking to Claude, Gemini, and GPT-5.1 pages
@@ -67,6 +72,7 @@ description: Full repository directory tree and HTML script load order for Promp
 │  │  ├─ page_test.js      Page controller, golden compiled output, and toggles
 │  │  ├─ parse_test.js     Shared response parsing & validation
 │  │  ├─ repo_check_test.js  Git-free repo checks: keys, CDNs, innerHTML, inline code, .gitignore, vendor hashes
+│  │  ├─ screenshots_test.js  Headless screenshot tool args, browser lookup, and clean staging
 │  │  ├─ serve_test.js     Dev server never serves config.js or its Windows name aliases
 │  │  ├─ settings_test.js  Settings priority, Remember/Forget & localhost errors
 │  │  ├─ terrain_test.js   Deterministic terrain SVG, slope, and center-band clearance
@@ -75,6 +81,7 @@ description: Full repository directory tree and HTML script load order for Promp
 │  └─ run_all.js           Test runner executing all tests/unit/*_test.js files
 ├─ tools/
 │  ├─ assets.js            Shared strict asset allowlist for stage_desktop.js and serve.js
+│  ├─ capture_screenshots.js  Headless Edge/Chrome screenshot generator for docs/screenshots/
 │  ├─ gen_icons.js         Generates vendor/lucide-icons-1.79.0.js from SHA-384-verified Lucide UMD
 │  ├─ gen_terrain.js       Deterministic SVG terrain generator for assets/hero-terrain.svg
 │  ├─ serve.js             Dev-only static server on 127.0.0.1:8765 (never serves config.js)

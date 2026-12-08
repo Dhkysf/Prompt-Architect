@@ -59,7 +59,7 @@ for (const file of files) {
 report("no API keys in tracked files", keyProblems);
 
 // 2. No CDN URLs in HTML (and no Google Fonts)
-const cdnRe = /cdn\.tailwindcss\.com|unpkg\.com|jsdelivr\.net/;
+const cdnRe = /cdn\.tailwindcss\.com|unpkg\.com|jsdelivr\.net|img\.shields\.io/;
 const gfontsRe = /fonts\.googleapis\.com|fonts\.gstatic\.com/;
 const cdnProblems = [];
 for (const file of htmlFiles) {
@@ -275,5 +275,47 @@ for (const file of files) {
     }
 }
 report("no style=, no inline styles in js/, no deleted legacy files or Tailwind refs", dsProblems);
+
+// 13. README.md relative images and links exist (img.shields.io allowed for remote badges)
+const readmePath = path.join(root, "README.md");
+const readmeProblems = [];
+if (!fs.existsSync(readmePath)) {
+    readmeProblems.push("README.md does not exist");
+} else {
+    const readmeText = fs.readFileSync(readmePath, "utf8").replace(/```[\s\S]*?```/g, "");
+    const checkLocalRef = (raw, kind) => {
+        const clean = raw.trim().split(/[?#]/)[0];
+        if (!clean) return;
+        const resolved = path.resolve(root, clean);
+        const relToRoot = path.relative(root, resolved);
+        if (relToRoot.startsWith("..") || path.isAbsolute(relToRoot) || !fs.existsSync(resolved)) {
+            readmeProblems.push(`missing ${kind} target: ${raw}`);
+        }
+    };
+
+    const imgUrls = [];
+    for (const m of readmeText.matchAll(/!\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) imgUrls.push(m[1]);
+    for (const m of readmeText.matchAll(/<img\b[^>]*?\bsrc\s*=\s*["']([^"']+)["']/gi)) imgUrls.push(m[1]);
+    for (const raw of imgUrls) {
+        if (/^(?:https?:|\/\/)/i.test(raw)) {
+            const host = new URL(raw.startsWith("//") ? `https:${raw}` : raw).hostname.toLowerCase();
+            if (host !== "img.shields.io") {
+                readmeProblems.push(`remote image host not allowed: ${raw}`);
+            }
+        } else if (!raw.startsWith("#")) {
+            checkLocalRef(raw, "image");
+        }
+    }
+
+    const linkUrls = [];
+    const mdNoImgs = readmeText.replace(/!\[[^\]]*\]\([^)]*\)/g, "");
+    for (const m of mdNoImgs.matchAll(/\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) linkUrls.push(m[1]);
+    for (const m of readmeText.matchAll(/<a\b[^>]*?\bhref\s*=\s*["']([^"']+)["']/gi)) linkUrls.push(m[1]);
+    for (const raw of linkUrls) {
+        if (/^(?:#|mailto:|https?:|\/\/)/i.test(raw)) continue;
+        checkLocalRef(raw, "link");
+    }
+}
+report("README.md relative images and links exist (img.shields.io allowed for remote badges)", readmeProblems);
 
 process.exit(failed ? 1 : 0);

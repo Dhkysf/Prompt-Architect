@@ -583,6 +583,7 @@ const cases = [
             assert.strictEqual(actual.includes("css/legacy-state.css"), false);
             assert.strictEqual(actual.includes("css/app.css"), false);
             assert.strictEqual(actual.some(f => f.startsWith("js/themes/")), false);
+            assert.strictEqual(actual.some(f => f.startsWith("docs/")), false);
         } finally {
             fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5 });
         }

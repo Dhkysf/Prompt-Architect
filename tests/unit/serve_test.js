@@ -12,6 +12,7 @@ const expected = {
     "/config.js::$DATA": 404, "/CONFIG~1.JS": 404, "/js/../config.js": 404,
     "/../README.md": 403, "/.git/config": 404, "/index.html": 200,
     "/AUDIT.md": 404, "/README.md": 404, "/tools/serve.js": 404,
+    "/docs/screenshots/index.png": 404,
     "/src-tauri/Cargo.toml": 404, "/js/foo.local.js": 404
 };
 
@@ -29,6 +30,8 @@ for (const f of ["tools/assets.js", "tools/serve.js", "index.html", "claude.html
 fs.mkdirSync(path.join(tmp, ".git"));
 fs.mkdirSync(path.join(tmp, "src-tauri"), { recursive: true });
 fs.mkdirSync(path.join(tmp, "js"), { recursive: true });
+fs.mkdirSync(path.join(tmp, "docs", "screenshots"), { recursive: true });
+fs.writeFileSync(path.join(tmp, "docs", "screenshots", "index.png"), "png");
 fs.writeFileSync(path.join(tmp, ".git", "config"), "[core]\n");
 fs.writeFileSync(path.join(tmp, "config.js"), "window.PA_CONFIG={};\n");
 fs.writeFileSync(path.join(tmp, "AUDIT.md"), "# audit\n");
