@@ -15,6 +15,7 @@ function makePageElement(initialValue = "", initialClasses = "") {
         placeholder: "",
         checked: false,
         disabled: false,
+        hidden: false,
         dataset: {},
         focused: false,
         classList: {
@@ -42,6 +43,7 @@ function makePageElement(initialValue = "", initialClasses = "") {
         },
         setAttribute(k, v) { attributes[k] = String(v); },
         getAttribute(k) { return Object.prototype.hasOwnProperty.call(attributes, k) ? attributes[k] : null; },
+        removeAttribute(k) { delete attributes[k]; },
         focus() { this.focused = true; },
         addEventListener(evt, fn) {
             listeners[evt] = listeners[evt] || [];
@@ -324,27 +326,32 @@ const cases = [
         assert.strictEqual(h.elements.charCountLabel.textContent, `${GOLDEN_GPT_MARKDOWN.length.toLocaleString()} chars · ~${Math.ceil(GOLDEN_GPT_MARKDOWN.length / 4).toLocaleString()} tokens`);
     }],
     ["format toggle preserves extra classes and updates aria-pressed on all 3 pages", () => {
+        function pageLinksUiCss(page) {
+            const html = fs.readFileSync(path.join(ROOT, PAGES[page]), "utf8");
+            if (!/href=["']css\/ui\.css["']/.test(html)) return false;
+            const uiCss = fs.readFileSync(path.join(ROOT, "css", "ui.css"), "utf8");
+            return /button[\s\S]*?cursor:\s*pointer/.test(uiCss);
+        }
+
         const hc = createPageHarness("claude");
         hc.elements.formatCleanBtn.classList.add("cursor-pointer", "focus-visible:ring-2");
         hc.elements.formatXmlBtn.classList.add("cursor-pointer", "focus-visible:ring-2");
         hc.triggerDomReady();
 
         hc.window.setFormatMode("xml");
-        assert.strictEqual(hc.elements.formatXmlBtn.classList.contains("cursor-pointer"), true);
+        assert.strictEqual(hc.elements.formatXmlBtn.classList.contains("cursor-pointer") || pageLinksUiCss("claude"), true);
         assert.strictEqual(hc.elements.formatXmlBtn.classList.contains("focus-visible:ring-2"), true);
-        assert.strictEqual(hc.elements.formatCleanBtn.classList.contains("cursor-pointer"), true);
+        assert.strictEqual(hc.elements.formatCleanBtn.classList.contains("cursor-pointer") || pageLinksUiCss("claude"), true);
         assert.strictEqual(hc.elements.formatXmlBtn.getAttribute("aria-pressed"), "true");
         assert.strictEqual(hc.elements.formatCleanBtn.getAttribute("aria-pressed"), "false");
-        assert.strictEqual(hc.elements.formatXmlBtn.classList.contains("bg-claude-surfaceHover"), true);
-        assert.strictEqual(hc.elements.formatCleanBtn.classList.contains("text-claude-muted"), true);
 
         const hg = createPageHarness("gemini");
         hg.elements.formatMdBtn.classList.add("focus-visible:ring-2");
         hg.triggerDomReady();
         hg.window.setFormatMode("markdown");
-        assert.strictEqual(hg.elements.formatMdBtn.classList.contains("cursor-pointer"), true);
+        assert.strictEqual(hg.elements.formatMdBtn.classList.contains("cursor-pointer") || pageLinksUiCss("gemini"), true);
         assert.strictEqual(hg.elements.formatMdBtn.classList.contains("focus-visible:ring-2"), true);
-        assert.strictEqual(hg.elements.formatXmlBtn.classList.contains("cursor-pointer"), true);
+        assert.strictEqual(hg.elements.formatXmlBtn.classList.contains("cursor-pointer") || pageLinksUiCss("gemini"), true);
         assert.strictEqual(hg.elements.formatMdBtn.getAttribute("aria-pressed"), "true");
         assert.strictEqual(hg.elements.formatXmlBtn.getAttribute("aria-pressed"), "false");
 
@@ -352,13 +359,11 @@ const cases = [
         hgpt.elements.formatMdBtn.classList.add("focus-visible:ring-2");
         hgpt.triggerDomReady();
         hgpt.window.setFormatMode("markdown");
-        assert.strictEqual(hgpt.elements.formatMdBtn.classList.contains("cursor-pointer"), true);
+        assert.strictEqual(hgpt.elements.formatMdBtn.classList.contains("cursor-pointer") || pageLinksUiCss("gpt"), true);
         assert.strictEqual(hgpt.elements.formatMdBtn.classList.contains("focus-visible:ring-2"), true);
-        assert.strictEqual(hgpt.elements.formatCleanBtn.classList.contains("cursor-pointer"), true);
+        assert.strictEqual(hgpt.elements.formatCleanBtn.classList.contains("cursor-pointer") || pageLinksUiCss("gpt"), true);
         assert.strictEqual(hgpt.elements.formatMdBtn.getAttribute("aria-pressed"), "true");
         assert.strictEqual(hgpt.elements.formatCleanBtn.getAttribute("aria-pressed"), "false");
-        assert.strictEqual(hgpt.elements.formatMdBtn.classList.contains("bg-gpt-surfaceHover"), true);
-        assert.strictEqual(hgpt.elements.formatCleanBtn.classList.contains("text-gpt-muted"), true);
     }],
     ["copyMasterPrompt checks fields instead of placeholder text", async () => {
         const h = createPageHarness("claude");
@@ -502,7 +507,7 @@ const cases = [
 
         h.window.clearAllFields();
         assert.strictEqual(h.elements.compiledOutput.textContent, "Your architected GPT-5.1 prompt will appear here once generated or edited...");
-        assert.strictEqual(h.elements.compiledOutput.classList.contains("text-gpt-muted"), true);
+        assert.strictEqual(h.elements.compiledOutput.getAttribute("data-empty"), "true");
         assert.strictEqual(h.elements.charCountLabel.textContent, "0 chars · ~0 tokens");
 
         h.window.downloadMasterPrompt();
@@ -513,16 +518,15 @@ const cases = [
         assert.strictEqual(h.copiedTexts.length, 0);
         assert.strictEqual(h.elements.statusMessage.textContent, "Nothing to copy yet. Generate or enter a prompt first.");
     }],
-    ["showStatus works for arbitrary theme and clears prior theme classes", () => {
+    ["showStatus sets data-tone and clears hidden", () => {
         const h = createPageHarness("gpt");
         h.window.PA.showStatus("hi", "info", "gpt");
-        assert.strictEqual(h.elements.statusBanner.classList.contains("bg-gpt-surface"), true);
-        assert.strictEqual(h.elements.statusBanner.classList.contains("border-gpt-border"), true);
-        assert.strictEqual(h.elements.statusBanner.classList.contains("text-gpt-text"), true);
+        assert.strictEqual(h.elements.statusBanner.hidden, false);
+        assert.strictEqual(h.elements.statusBanner.getAttribute("data-tone"), "info");
 
         h.window.PA.showStatus("err", "error", "gpt");
-        assert.strictEqual(h.elements.statusBanner.classList.contains("bg-gpt-surface"), false);
-        assert.strictEqual(h.elements.statusBanner.classList.contains("bg-red-950/50"), true);
+        assert.strictEqual(h.elements.statusBanner.hidden, false);
+        assert.strictEqual(h.elements.statusBanner.getAttribute("data-tone"), "error");
     }],
     ["navigation links connect index and all anatomy pages", () => {
         const indexHtml = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
@@ -596,7 +600,7 @@ const cases = [
             h.dispatchDoc("click", { target: makeActionTarget("download-prompt") });
             assert.strictEqual(h.createdAnchors.length, 1);
             h.dispatchDoc("click", { target: makeActionTarget("hide-status") });
-            assert.strictEqual(h.elements.statusBanner.classList.contains("hidden"), true);
+            assert.strictEqual(h.elements.statusBanner.hidden, true);
         }
     }],
     ["page-specific emptyText, copySuccessMessage, architectSuccessMessage, and generateBtnLabel on all 3 pages", async () => {

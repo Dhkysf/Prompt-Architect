@@ -43,7 +43,14 @@ function createHarness({ clipboardWrite = async () => {}, execCommandImpl = () =
         }
     };
 
-    const statusBanner = { classList: makeClassList() };
+    const bannerAttrs = {};
+    const statusBanner = {
+        hidden: true,
+        classList: makeClassList(),
+        setAttribute(k, v) { bannerAttrs[k] = String(v); },
+        getAttribute(k) { return Object.prototype.hasOwnProperty.call(bannerAttrs, k) ? bannerAttrs[k] : null; },
+        removeAttribute(k) { delete bannerAttrs[k]; }
+    };
     const statusMessage = { textContent: "" };
     const statusIcon = { setAttribute() {} };
 
@@ -173,7 +180,8 @@ const cases = [
 
         await h.copyText("hello", "Master prompt copied to clipboard!", "claude");
         assert.strictEqual(h.statusMessage.textContent, "Unable to copy automatically. Please select the text and press Ctrl+C.");
-        assert.ok(h.statusBanner.classList.contains("bg-red-950/50"));
+        assert.strictEqual(h.statusBanner.hidden, false);
+        assert.strictEqual(h.statusBanner.getAttribute("data-tone"), "error");
         assert.strictEqual(h.copyBtnText.textContent, "Copy Master Prompt");
         assert.strictEqual(h.pendingTimers.size, 0);
         assert.strictEqual(h.clipboardFallback.value, "");

@@ -152,6 +152,48 @@ for (const token of ["--text", "--text-secondary", "--text-muted"]) {
 }
 check("index", "token:--text-headline-muted (3:1 large)", idxTokens["--text-headline-muted"], 1, "bg", idxTokens["--bg"], 3.0);
 
+// 5. New design system tokens (css/themes/*.css + css/ui.css glass surfaces)
+const uiCss = fs.readFileSync(path.join(ROOT, "css", "ui.css"), "utf8");
+const glassTokens = {};
+for (const m of uiCss.matchAll(/(--glass-[a-z0-9-]+)\s*:\s*rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*([0-9.]+)\s*\)\s*;/g)) {
+    glassTokens[m[1]] = { rgb: [Number(m[2]), Number(m[3]), Number(m[4])], alpha: Number(m[5]) };
+}
+for (const req of ["--glass-nav", "--glass-card", "--glass-card-focus", "--glass-inset", "--glass-panel"]) {
+    assert.ok(glassTokens[req], `Missing ${req} rgba() token in css/ui.css`);
+}
+
+function rgbToHex([r, g, b]) {
+    return "#" + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
+}
+
+for (const page of ["claude", "gemini", "gpt"]) {
+    const themeCss = fs.readFileSync(path.join(ROOT, "css", "themes", `${page}.css`), "utf8");
+    const themeTokens = {};
+    for (const m of themeCss.matchAll(/(--[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{6})\s*;/g)) {
+        themeTokens[m[1]] = m[2];
+    }
+    const bgHex = themeTokens["--bg"];
+    assert.ok(bgHex, `Missing --bg in css/themes/${page}.css`);
+    const bgRgb = hexToRgb(bgHex);
+
+    const surfaces = [
+        ["ds:bg", bgHex],
+        ["ds:surface", themeTokens["--surface"]],
+        ["ds:surface-2", themeTokens["--surface-2"]]
+    ];
+    for (const [gName, gVal] of Object.entries(glassTokens)) {
+        surfaces.push([`ds:${gName}`, rgbToHex(blend(gVal.rgb, bgRgb, gVal.alpha))]);
+    }
+
+    const fgTokens = ["--text", "--muted", "--accent-text", ...Object.keys(themeTokens).filter(k => /^--sec-.*-text$/.test(k))];
+    for (const fg of fgTokens) {
+        assert.ok(themeTokens[fg], `Missing ${fg} in css/themes/${page}.css`);
+        for (const [sName, sHex] of surfaces) {
+            check(page, `ds:${fg}`, themeTokens[fg], 1, sName, sHex, 4.5);
+        }
+    }
+}
+
 const cols = {
     page: Math.max(4, ...rows.map(r => r.page.length)),
     item: Math.max(4, ...rows.map(r => r.item.length)),

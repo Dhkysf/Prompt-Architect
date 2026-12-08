@@ -14,6 +14,7 @@ function makeNode(tagName, initialValue = "", initialClasses = "") {
         placeholder: "",
         checked: false,
         disabled: false,
+        hidden: false,
         focused: false,
         dataset: {},
         children: [],
@@ -59,6 +60,7 @@ function makeNode(tagName, initialValue = "", initialClasses = "") {
         },
         setAttribute(k, v) { attributes[k] = String(v); },
         getAttribute(k) { return Object.prototype.hasOwnProperty.call(attributes, k) ? attributes[k] : null; },
+        removeAttribute(k) { delete attributes[k]; },
         focus() { this.focused = true; },
         addEventListener(evt, fn) {
             listeners[evt] = listeners[evt] || [];
@@ -100,7 +102,7 @@ function createHistoryHarness(pageName = "claude", { config, saved = null, initi
         "pa-remember": makeNode("input"),
         "pa-forget-btn": makeNode("button"),
         "pa-settings-hint": makeNode("span"),
-        "statusBanner": makeNode("div", "", "hidden"),
+        "statusBanner": Object.assign(makeNode("div"), { hidden: true }),
         "statusMessage": makeNode("span"),
         "statusIcon": makeNode("i"),
         "compiledOutput": makeNode("pre"),
@@ -231,7 +233,7 @@ const cases = [
         assert.strictEqual(stored[9].idea, "Idea 3");
         assert.strictEqual(hc.elements["pa-history-count"].textContent, "10 saved");
         assert.strictEqual(hc.elements["pa-history-list"].children.length, 10);
-        assert.strictEqual(hc.elements["pa-history-empty"].classList.contains("hidden"), true);
+        assert.strictEqual(hc.elements["pa-history-empty"].hidden, true);
         assert.strictEqual(hc.elements["pa-history-clear-btn"].disabled, false);
 
         const firstPreview = walkNodes(hc.elements["pa-history-list"].children[0]).find(n => n.tagName === "SPAN");
@@ -412,7 +414,7 @@ const cases = [
         h.localStorage.setItem = () => { throw new Error("QuotaExceededError"); };
 
         h.window.clearAllFields();
-        assert.strictEqual(h.elements.statusBanner.classList.contains("hidden"), false);
+        assert.strictEqual(h.elements.statusBanner.hidden, false);
         assert.match(h.elements.statusMessage.textContent, /blocked saving history/i);
 
         h.window.PA.hideStatus();
@@ -449,7 +451,7 @@ const cases = [
         assert.strictEqual(buttons.length, 2);
         for (const btn of buttons) {
             assert.strictEqual(btn.getAttribute("type"), "button");
-            assert.strictEqual(btn.classList.contains("cursor-pointer"), true);
+            assert.strictEqual(btn.classList.contains("history-item__btn"), true);
         }
     }],
     ["snapshots pair fields with the idea that produced them, not newly typed input", async () => {

@@ -9,8 +9,13 @@ const { ROOT, loadScripts, createHarness } = require("../helpers/harness");
 
 function createUiClickHarness(tauriObj) {
     const docListeners = {};
+    const bannerAttrs = {};
     const statusBanner = {
-        classList: { add() {}, remove() {}, contains() { return false; } }
+        hidden: true,
+        classList: { add() {}, remove() {}, contains() { return false; } },
+        setAttribute(k, v) { bannerAttrs[k] = String(v); },
+        getAttribute(k) { return Object.prototype.hasOwnProperty.call(bannerAttrs, k) ? bannerAttrs[k] : null; },
+        removeAttribute(k) { delete bannerAttrs[k]; }
     };
     const statusMessage = { textContent: "" };
     const statusIcon = { setAttribute() {} };
@@ -550,6 +555,7 @@ const cases = [
                 "css/gemini.css",
                 "css/gpt.css",
                 "css/index.css",
+                "css/legacy-state.css",
                 "gemini.html",
                 "gpt.html",
                 "index.html",

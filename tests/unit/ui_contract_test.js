@@ -1,0 +1,318 @@
+const assert = require("assert");
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+
+const { ROOT, PAGES, sharedScripts, pageScripts, loadScripts, createHarness } = require("../helpers/harness");
+
+function walkJs(dir, out = []) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) walkJs(full, out);
+        else if (entry.isFile() && entry.name.endsWith(".js")) out.push(full);
+    }
+    return out;
+}
+
+function makeContractNode(tagName, initialValue = "") {
+    const listeners = {};
+    const attributes = {};
+    const classSet = new Set();
+    const classOps = [];
+    return {
+        tagName: String(tagName).toUpperCase(),
+        value: initialValue,
+        type: "",
+        textContent: "",
+        placeholder: "",
+        checked: false,
+        disabled: false,
+        hidden: false,
+        focused: false,
+        dataset: {},
+        children: [],
+        parentNode: null,
+        classOps,
+        get firstChild() { return this.children.length > 0 ? this.children[0] : null; },
+        appendChild(child) {
+            child.parentNode = this;
+            this.children.push(child);
+            return child;
+        },
+        removeChild(child) {
+            const idx = this.children.indexOf(child);
+            if (idx !== -1) {
+                this.children.splice(idx, 1);
+                child.parentNode = null;
+            }
+            return child;
+        },
+        classList: {
+            add(...cls) { classOps.push(["add", ...cls]); cls.forEach(c => classSet.add(c)); },
+            remove(...cls) { classOps.push(["remove", ...cls]); cls.forEach(c => classSet.delete(c)); },
+            toggle(c, force) {
+                classOps.push(["toggle", c, force]);
+                if (force === undefined) {
+                    if (classSet.has(c)) classSet.delete(c);
+                    else classSet.add(c);
+                } else if (force) classSet.add(c);
+                else classSet.delete(c);
+            },
+            contains(c) { return classSet.has(c); }
+        },
+        get className() { return Array.from(classSet).join(" "); },
+        set className(val) {
+            classOps.push(["set", val]);
+            classSet.clear();
+            String(val || "").split(/\s+/).filter(Boolean).forEach(c => classSet.add(c));
+        },
+        setAttribute(k, v) { attributes[k] = String(v); },
+        getAttribute(k) { return Object.prototype.hasOwnProperty.call(attributes, k) ? attributes[k] : null; },
+        removeAttribute(k) { delete attributes[k]; },
+        focus() { this.focused = true; },
+        addEventListener(evt, fn) {
+            listeners[evt] = listeners[evt] || [];
+            listeners[evt].push(fn);
+        },
+        dispatch(evt, eventObj = {}) {
+            for (const fn of listeners[evt] || []) fn(eventObj);
+        }
+    };
+}
+
+function createContractPageHarness(pageName) {
+    const elements = {
+        "pa-provider": makeContractNode("select", "gemini"),
+        "pa-api-key": Object.assign(makeContractNode("input", ""), { type: "password" }),
+        "pa-key-toggle": makeContractNode("button"),
+        "pa-key-toggle-icon": makeContractNode("i"),
+        "pa-model": makeContractNode("input", ""),
+        "pa-base-url-wrap": makeContractNode("div"),
+        "pa-base-url": makeContractNode("input", ""),
+        "pa-key-header": makeContractNode("select", "x-api-key"),
+        "pa-remember": makeContractNode("input"),
+        "pa-forget-btn": makeContractNode("button"),
+        "pa-key-link": makeContractNode("a"),
+        "pa-settings-hint": makeContractNode("span"),
+        "pa-settings-summary": makeContractNode("summary"),
+        "statusBanner": Object.assign(makeContractNode("div"), { hidden: true }),
+        "statusMessage": makeContractNode("span"),
+        "statusIcon": makeContractNode("i"),
+        "compiledOutput": makeContractNode("pre"),
+        "charCountLabel": makeContractNode("span"),
+        "simplePromptInput": makeContractNode("textarea", ""),
+        "generateBtn": makeContractNode("button"),
+        "generateBtnText": makeContractNode("span", "Architect"),
+        "pa-history-list": makeContractNode("ul"),
+        "pa-history-count": makeContractNode("span", "0 saved"),
+        "pa-history-empty": makeContractNode("p"),
+        "pa-history-clear-btn": Object.assign(makeContractNode("button"), { disabled: true })
+    };
+
+    if (pageName === "claude") {
+        Object.assign(elements, {
+            "field-role": makeContractNode("textarea"),
+            "field-task": makeContractNode("textarea"),
+            "field-context": makeContractNode("textarea"),
+            "field-reasoning": makeContractNode("textarea"),
+            "field-stop": makeContractNode("textarea"),
+            "field-output": makeContractNode("textarea"),
+            "formatCleanBtn": makeContractNode("button"),
+            "formatXmlBtn": makeContractNode("button")
+        });
+    } else if (pageName === "gemini") {
+        Object.assign(elements, {
+            "field-role": makeContractNode("textarea"),
+            "field-constraints": makeContractNode("textarea"),
+            "field-output": makeContractNode("textarea"),
+            "field-context": makeContractNode("textarea"),
+            "field-task": makeContractNode("textarea"),
+            "field-final": makeContractNode("textarea"),
+            "formatXmlBtn": makeContractNode("button"),
+            "formatMdBtn": makeContractNode("button")
+        });
+    } else {
+        Object.assign(elements, {
+            "field-role": makeContractNode("textarea"),
+            "field-objective": makeContractNode("textarea"),
+            "field-scope": makeContractNode("textarea"),
+            "field-tone": makeContractNode("textarea"),
+            "field-structure": makeContractNode("textarea"),
+            "field-tools": makeContractNode("textarea"),
+            "field-verbosity": makeContractNode("textarea"),
+            "field-closing": makeContractNode("textarea"),
+            "formatCleanBtn": makeContractNode("button"),
+            "formatMdBtn": makeContractNode("button")
+        });
+    }
+
+    const storage = {};
+    const domListeners = [];
+    const context = {
+        document: {
+            getElementById: (id) => elements[id] || null,
+            createElement: (tag) => makeContractNode(tag),
+            addEventListener() {}
+        },
+        localStorage: {
+            getItem: (k) => (Object.prototype.hasOwnProperty.call(storage, k) ? storage[k] : null),
+            setItem: (k, v) => { storage[k] = String(v); },
+            removeItem: (k) => { delete storage[k]; }
+        },
+        AbortController,
+        TypeError,
+        console: { error: () => {}, log: () => {} },
+        requestAnimationFrame: (fn) => { fn(); return 1; },
+        cancelAnimationFrame: () => {},
+        setTimeout: () => 1,
+        clearTimeout: () => {},
+        addEventListener(evt, fn) {
+            if (evt === "DOMContentLoaded") domListeners.push(fn);
+        }
+    };
+    context.window = context;
+    vm.createContext(context);
+    loadScripts(context, [...sharedScripts(), ...pageScripts(pageName)]);
+
+    return {
+        window: context,
+        elements,
+        triggerDomReady() {
+            for (const fn of domListeners) fn();
+        }
+    };
+}
+
+const cases = [
+    ["js/ contains no Tailwind-style class strings, animate-pulse-subtle, or classList hidden toggles", () => {
+        const jsFiles = walkJs(path.join(ROOT, "js"));
+        const tailwindRe = /\b(?:bg|text|border|ring|placeholder)-[a-z]+(?:-\d{2,3})?(?:\/\d+)?\b|(?:bg|text|border)-\$\{/;
+        const hiddenToggleRe = /\bclassList\.(?:add|remove|toggle)\(\s*['"]hidden['"]/;
+        const classAssignRe = /\b(?:classList\.(?:add|remove|toggle)|className\s*=)/;
+        const problems = [];
+
+        for (const file of jsFiles) {
+            const rel = path.relative(ROOT, file).split(path.sep).join("/");
+            const text = fs.readFileSync(file, "utf8");
+            if (text.includes("animate-pulse-subtle")) {
+                problems.push(`${rel}: contains animate-pulse-subtle`);
+            }
+            const lines = text.split(/\r?\n/);
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i];
+                if (hiddenToggleRe.test(line)) {
+                    problems.push(`${rel}:${i + 1}: uses classList for 'hidden'`);
+                }
+                if (classAssignRe.test(line) && tailwindRe.test(line)) {
+                    problems.push(`${rel}:${i + 1}: Tailwind class string in classList/className`);
+                }
+            }
+        }
+        assert.deepStrictEqual(problems, []);
+    }],
+    ["status banner uses hidden and data-tone without adding classes", () => {
+        const h = createContractPageHarness("claude");
+        const banner = h.elements.statusBanner;
+
+        for (const tone of ["info", "success", "warning", "error"]) {
+            h.window.PA.showStatus(`msg-${tone}`, tone, "claude");
+            assert.strictEqual(banner.hidden, false);
+            assert.strictEqual(banner.getAttribute("data-tone"), tone);
+        }
+        h.window.PA.showStatus("fallback", "unknown-tone", "claude");
+        assert.strictEqual(banner.getAttribute("data-tone"), "info");
+
+        h.window.PA.hideStatus();
+        assert.strictEqual(banner.hidden, true);
+        assert.deepStrictEqual(banner.classOps, []);
+    }],
+    ["format buttons only update aria-pressed without touching classList", () => {
+        for (const [page, alt] of [["claude", "xml"], ["gemini", "markdown"], ["gpt", "markdown"]]) {
+            const h = createContractPageHarness(page);
+            h.triggerDomReady();
+            const btns = Object.entries(h.elements)
+                .filter(([k]) => k.startsWith("format"))
+                .map(([, v]) => v);
+            btns.forEach(b => { b.classOps.length = 0; });
+
+            h.window.setFormatMode(alt);
+            for (const b of btns) {
+                assert.deepStrictEqual(b.classOps, []);
+                assert.ok(["true", "false"].includes(b.getAttribute("aria-pressed")));
+            }
+        }
+    }],
+    ["compiledOutput uses data-empty and fields use data-loading without Tailwind classes", async () => {
+        const h = createContractPageHarness("claude");
+        h.triggerDomReady();
+        assert.strictEqual(h.elements.compiledOutput.getAttribute("data-empty"), "false");
+        assert.deepStrictEqual(h.elements.compiledOutput.classOps, []);
+
+        h.window.clearAllFields();
+        assert.strictEqual(h.elements.compiledOutput.getAttribute("data-empty"), "true");
+        assert.deepStrictEqual(h.elements.compiledOutput.classOps, []);
+
+        h.elements.simplePromptInput.value = "Build something";
+        let duringPending = null;
+        h.window.PA.generateStructuredPrompt = async () => {
+            duringPending = h.elements["field-role"].getAttribute("data-loading");
+            return { role: "R", task: "T", context: "C", reasoning: "Re", stopConditions: "S", output: "O" };
+        };
+        await h.window.architectPrompt();
+        assert.strictEqual(duringPending, "true");
+        assert.strictEqual(h.elements["field-role"].getAttribute("data-loading"), null);
+        assert.deepStrictEqual(h.elements["field-role"].classOps, []);
+    }],
+    ["settings uses hidden for toggles and data-has-key on summary without exposing key", async () => {
+        const h = createHarness({ config: { provider: "gemini" } });
+        const summary = h.elements["pa-settings-summary"];
+
+        h.window.PA.initApiSettings("claude");
+        assert.strictEqual(summary.getAttribute("data-has-key"), "false");
+        assert.strictEqual(h.elements["pa-base-url-wrap"].hidden, true);
+        assert.strictEqual(h.elements["pa-key-link"].hidden, false);
+
+        h.elements["pa-api-key"].value = "secret-test-value";
+        h.elements["pa-api-key"].dispatch("input");
+        assert.strictEqual(summary.getAttribute("data-has-key"), "true");
+        assert.strictEqual(summary.getAttribute("data-has-key").includes("secret"), false);
+
+        h.elements["pa-provider"].value = "custom";
+        h.elements["pa-provider"].dispatch("change");
+        assert.strictEqual(h.elements["pa-base-url-wrap"].hidden, false);
+        assert.strictEqual(h.elements["pa-key-link"].hidden, true);
+        assert.strictEqual(summary.getAttribute("data-has-key"), "false");
+    }],
+    ["history uses hidden and semantic history-item classes", () => {
+        const h = createContractPageHarness("claude");
+        h.triggerDomReady();
+        assert.strictEqual(h.elements["pa-history-empty"].hidden, false);
+
+        h.elements.simplePromptInput.value = "Idea 1";
+        h.elements["field-role"].value = "Role 1";
+        h.window.clearAllFields();
+
+        assert.strictEqual(h.elements["pa-history-empty"].hidden, true);
+        const li = h.elements["pa-history-list"].children[0];
+        assert.strictEqual(li.className, "history-item");
+        assert.strictEqual(li.children[0].className, "history-item__info");
+        assert.strictEqual(li.children[0].children[0].className, "history-item__time");
+        assert.strictEqual(li.children[0].children[1].className, "history-item__title");
+        assert.strictEqual(li.children[1].className, "history-item__actions");
+        assert.strictEqual(li.children[1].children[0].className, "history-item__btn");
+    }]
+];
+
+(async () => {
+    let failed = 0;
+    for (const [name, fn] of cases) {
+        try {
+            await fn();
+            console.log(`PASS ${name}`);
+        } catch (err) {
+            failed += 1;
+            console.error(`FAIL ${name}: ${err.stack}`);
+        }
+    }
+    process.exit(failed ? 1 : 0);
+})();

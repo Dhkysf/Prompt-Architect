@@ -237,7 +237,7 @@ const cases = [
             h.elements["pa-api-key"].value = k;
             h.elements["pa-api-key"].dispatch("input");
         }
-        assert.strictEqual(h.elements.statusBanner.classList.contains("hidden"), true);
+        assert.strictEqual(h.elements.statusBanner.hidden, true);
         assert.strictEqual(h.elements.statusMessage.textContent, "This browser blocked saving. Your key is kept for this tab only.");
         assert.strictEqual(h.elements["pa-remember"].checked, false);
         assert.strictEqual(h.storage[STORAGE_KEY], undefined);
@@ -249,7 +249,7 @@ const cases = [
         h.elements["pa-remember"].checked = true;
         h.elements["pa-remember"].dispatch("change");
         assert.strictEqual(h.elements["pa-remember"].checked, false);
-        assert.strictEqual(h.elements.statusBanner.classList.contains("hidden"), false);
+        assert.strictEqual(h.elements.statusBanner.hidden, false);
     }],
     ["Forget key keeps config.js key (by design)", async () => {
         const h = createHarness({
@@ -263,7 +263,7 @@ const cases = [
         assert.strictEqual(h.storage[STORAGE_KEY], undefined);
         assert.strictEqual(h.elements["pa-api-key"].value, "");
         assert.strictEqual(h.elements["pa-remember"].checked, false);
-        assert.strictEqual(h.elements.statusBanner.classList.contains("hidden"), false);
+        assert.strictEqual(h.elements.statusBanner.hidden, false);
         assert.strictEqual(h.elements.statusMessage.textContent, "Saved API key removed from this browser.");
 
         h.setResponder(async () => geminiOk());
@@ -363,8 +363,8 @@ const cases = [
 
             assert.strictEqual(h.elements["pa-provider"].value, meta.id);
             assert.strictEqual(h.elements["pa-model"].placeholder, meta.modelPlaceholder);
-            assert.strictEqual(h.elements["pa-base-url-wrap"].classList.contains("hidden"), meta.id !== "custom");
-            assert.strictEqual(h.elements["pa-key-link"].classList.contains("hidden"), !meta.keyUrl);
+            assert.strictEqual(h.elements["pa-base-url-wrap"].hidden, meta.id !== "custom");
+            assert.strictEqual(h.elements["pa-key-link"].hidden, !meta.keyUrl);
             if (meta.keyUrl) {
                 assert.strictEqual(h.elements["pa-key-link"].getAttribute("href"), meta.keyUrl);
             }

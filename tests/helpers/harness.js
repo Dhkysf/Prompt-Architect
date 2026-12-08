@@ -68,6 +68,7 @@ function makeElement(initialValue = "") {
         value: initialValue,
         type: "",
         disabled: false,
+        hidden: false,
         textContent: "",
         placeholder: "",
         checked: false,
@@ -89,6 +90,7 @@ function makeElement(initialValue = "") {
         },
         setAttribute(k, v) { attributes[k] = String(v); },
         getAttribute(k) { return Object.prototype.hasOwnProperty.call(attributes, k) ? attributes[k] : null; },
+        removeAttribute(k) { delete attributes[k]; },
         addEventListener(evt, fn) {
             listeners[evt] = listeners[evt] || [];
             listeners[evt].push(fn);
@@ -115,7 +117,8 @@ function createHarness({ config, saved = null } = {}) {
         "pa-forget-btn": makeElement(""),
         "pa-key-link": makeElement(""),
         "pa-settings-hint": makeElement(""),
-        "statusBanner": makeElement(""),
+        "pa-settings-summary": makeElement(""),
+        "statusBanner": Object.assign(makeElement(""), { hidden: true }),
         "statusMessage": makeElement(""),
         "statusIcon": makeElement("")
     };
