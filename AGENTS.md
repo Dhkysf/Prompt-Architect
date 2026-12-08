@@ -88,6 +88,7 @@ Owner: a beginner on Windows who uses the app personally. The repo is **public**
 │  └─ README.md      vendored scripts metadata & upgrade steps
 ├─ config.example.js   committed template (placeholders only)
 ├─ config.js           git-ignored, holds the owner's real key. Never read it, print it or commit it
+├─ .agents/skills/modern-web-guidance/  git-ignored local copy of the modern-web-guidance skill (Apache-2.0, never edit)
 ├─ .gitattributes
 ├─ .gitignore
 ├─ AUDIT.md
@@ -119,6 +120,13 @@ The app must work when the owner double-clicks the HTML file (`file://`):
 - **URL & HTTP policy (`src-tauri/src/http.rs`):** `https://` to any host; `http://` only when the host is literally `localhost`, `127.0.0.1`, or `[::1]` (rejects `file:`, other `http://` hosts, subdomains, and `@` userinfo tricks). `GET`/`POST` only, redirects disabled (`Policy::none()`), timeout clamped to 1–120 s, response capped at 8 MB, typed errors (`network` | `timeout` | `blocked` | `too_large`) with no secrets/headers/bodies in errors or logs.
 - **Secret storage (`src-tauri/src/secrets.rs`):** Desktop API keys are stored in Windows Credential Manager (`keyring` crate, service `com.promptarchitect.desktop`) via `secrets_load`, `secret_set`, and `secret_delete` (id `^[a-z0-9_-]{1,32}$`, key `<= 512` bytes), registered explicitly in `src-tauri/build.rs` (`AppManifest`) and allowed in `src-tauri/capabilities/default.json`. `js/core/settings.js` never writes keys to `localStorage` in desktop mode and migrates any legacy `localStorage` keys on startup.
 - **CSP rationale (`src-tauri/tauri.conf.json`):** `script-src-attr 'unsafe-inline'` is removed (no inline handlers) and `connect-src` is tightened to `'self' ipc: http://ipc.localhost` (requests go through Rust). `dangerousDisableAssetCspModification: ["style-src"]` is kept because Tauri injecting hashes into `style-src` disables `'unsafe-inline'`, which breaks Tailwind Play's runtime `<style>` injection.
+
+### Web platform and browser support
+
+- **Modern web guidance:** Before changing HTML, CSS, or client-side JS (`*.html`, `css/`, `js/`), use the `modern-web-guidance` skill (`.agents/skills/modern-web-guidance/`): `search` first, then `retrieve` the matching ids. Adapt its vanilla examples to this repo (`window.PA`, `data-action` delegation, vendored Tailwind). Do not use it for `tests/`, `tools/`, `src-tauri/` Rust, or docs.
+- **Running it on Windows:** `npx.cmd -y modern-web-guidance@latest <command>`. The first run needs network, so it may have to run outside the sandbox.
+- **Browser support:** The same files run as plain web pages in any current browser (`file://`, localhost, GitHub Pages) and inside the Tauri desktop app (WebView2, Chromium). Baseline Widely available features need no fallback. A Baseline Newly available feature is allowed only behind feature detection, with a fallback of 20 lines or fewer. No polyfill libraries, new dependencies, CDN, or build step.
+- **No `legacy-scan`** unless the owner asks for a modernization audit.
 
 ## 3. Secrets (public repo)
 
