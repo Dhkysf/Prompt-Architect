@@ -62,14 +62,12 @@
 
             if (values.every(v => !v.val)) {
                 compiledOutputEl.textContent = cfg.emptyText;
-                compiledOutputEl.classList.add(`text-${cfg.theme}-muted`);
-                compiledOutputEl.classList.remove(`text-${cfg.theme}-text`);
+                compiledOutputEl.setAttribute('data-empty', 'true');
                 charCountLabel.textContent = formatCharAndTokenCount(0);
                 return;
             }
 
-            compiledOutputEl.classList.remove(`text-${cfg.theme}-muted`);
-            compiledOutputEl.classList.add(`text-${cfg.theme}-text`);
+            compiledOutputEl.setAttribute('data-empty', 'false');
 
             const format = cfg.formats[formatMode];
             const blocks = [];
@@ -117,20 +115,10 @@
         function setFormatMode(mode) {
             if (!Object.prototype.hasOwnProperty.call(cfg.formats, mode)) return;
             formatMode = mode;
-            const activeClasses = [`bg-${cfg.theme}-surfaceHover`, `text-${cfg.theme}-text`, 'font-medium'];
-            const inactiveClasses = [`text-${cfg.theme}-muted`, `hover:text-${cfg.theme}-text`];
             for (const [key, fmt] of Object.entries(cfg.formats)) {
                 const btn = document.getElementById(fmt.btnId);
                 if (!btn) continue;
-                const isActive = key === mode;
-                if (isActive) {
-                    btn.classList.add(...activeClasses);
-                    btn.classList.remove(...inactiveClasses);
-                } else {
-                    btn.classList.remove(...activeClasses);
-                    btn.classList.add(...inactiveClasses);
-                }
-                btn.setAttribute('aria-pressed', String(isActive));
+                btn.setAttribute('aria-pressed', String(key === mode));
             }
             updateCombinedPrompt();
         }
@@ -183,7 +171,7 @@
             generateBtn.disabled = true;
             generateBtnText.textContent = "Architecting...";
             for (const f of fieldEntries) {
-                if (f.el) f.el.classList.add('animate-pulse-subtle');
+                if (f.el) f.el.setAttribute('data-loading', 'true');
             }
 
             try {
@@ -213,7 +201,7 @@
                 generateBtn.disabled = false;
                 generateBtnText.textContent = cfg.generateBtnLabel;
                 for (const f of fieldEntries) {
-                    if (f.el) f.el.classList.remove('animate-pulse-subtle');
+                    if (f.el) f.el.removeAttribute('data-loading');
                 }
             }
         }

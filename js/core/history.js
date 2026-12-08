@@ -93,7 +93,7 @@
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.setAttribute('type', 'button');
-            btn.className = `text-xs px-2.5 py-1 rounded-lg bg-${theme}-bg hover:bg-${theme}-surfaceHover border border-${theme}-border text-${theme}-muted hover:text-${theme}-text transition cursor-pointer`;
+            btn.className = 'history-item__btn';
             btn.setAttribute('aria-label', ariaLabel);
             btn.textContent = label;
             btn.addEventListener('click', onClick);
@@ -106,7 +106,7 @@
                 historyCountEl.textContent = `${entries.length} saved`;
             }
             if (historyEmptyEl) {
-                historyEmptyEl.classList.toggle('hidden', entries.length > 0);
+                historyEmptyEl.hidden = entries.length > 0;
             }
             if (historyClearBtn) {
                 historyClearBtn.disabled = entries.length === 0;
@@ -119,27 +119,27 @@
 
             for (const entry of entries) {
                 const li = document.createElement('li');
-                li.className = 'py-2.5 flex items-center justify-between gap-3';
+                li.className = 'history-item';
 
                 const info = document.createElement('div');
-                info.className = 'min-w-0 flex items-baseline gap-2.5';
+                info.className = 'history-item__info';
 
                 const timeInfo = formatHistoryTime(entry.savedAt);
                 const timeEl = document.createElement('time');
-                timeEl.className = `text-[11px] font-mono text-${theme}-muted shrink-0`;
+                timeEl.className = 'history-item__time';
                 if (timeInfo.iso) timeEl.setAttribute('datetime', timeInfo.iso);
                 if (timeInfo.full) timeEl.setAttribute('title', timeInfo.full);
                 timeEl.textContent = timeInfo.short;
 
                 const previewEl = document.createElement('span');
-                previewEl.className = `text-xs sm:text-sm text-${theme}-text truncate`;
+                previewEl.className = 'history-item__title';
                 previewEl.textContent = historyPreviewText(entry);
 
                 info.appendChild(timeEl);
                 info.appendChild(previewEl);
 
                 const actions = document.createElement('div');
-                actions.className = 'flex items-center gap-2 shrink-0';
+                actions.className = 'history-item__actions';
                 const timeSuffix = timeInfo.short ? ` from ${timeInfo.short}` : '';
                 actions.appendChild(makeHistoryButton('Restore', `Restore prompt${timeSuffix}`, () => restoreHistoryEntry(entry.id)));
                 actions.appendChild(makeHistoryButton('Delete', `Delete prompt${timeSuffix}`, () => deleteHistoryEntry(entry.id)));

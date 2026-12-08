@@ -9,9 +9,8 @@
     }
 
     let statusFrameId = null;
-    let lastStatusTheme = null;
 
-    function showStatus(message, type = 'info', themePrefix = 'claude') {
+    function showStatus(message, type = 'info') {
         const banner = document.getElementById('statusBanner');
         const msgEl = document.getElementById('statusMessage');
         const iconEl = document.getElementById('statusIcon');
@@ -24,35 +23,15 @@
 
         msgEl.textContent = '';
 
-        banner.classList.remove(
-            'hidden',
-            'bg-red-950/50', 'border-red-800/60', 'text-red-200',
-            'bg-amber-950/50', 'border-amber-800/60', 'text-amber-200',
-            'bg-emerald-950/50', 'border-emerald-800/60', 'text-emerald-200',
-            `bg-${themePrefix}-surface`, `border-${themePrefix}-border`, `text-${themePrefix}-text`
+        const tone = (type === 'error' || type === 'warning' || type === 'success') ? type : 'info';
+        banner.hidden = false;
+        banner.setAttribute('data-tone', tone);
+        iconEl.setAttribute(
+            'data-lucide',
+            tone === 'error' || tone === 'warning'
+                ? 'alert-circle'
+                : (tone === 'success' ? 'check-circle-2' : 'info')
         );
-        if (lastStatusTheme && lastStatusTheme !== themePrefix) {
-            banner.classList.remove(
-                `bg-${lastStatusTheme}-surface`,
-                `border-${lastStatusTheme}-border`,
-                `text-${lastStatusTheme}-text`
-            );
-        }
-        lastStatusTheme = themePrefix;
-
-        if (type === 'error') {
-            banner.classList.add('bg-red-950/50', 'border-red-800/60', 'text-red-200');
-            iconEl.setAttribute('data-lucide', 'alert-circle');
-        } else if (type === 'warning') {
-            banner.classList.add('bg-amber-950/50', 'border-amber-800/60', 'text-amber-200');
-            iconEl.setAttribute('data-lucide', 'alert-circle');
-        } else if (type === 'success') {
-            banner.classList.add('bg-emerald-950/50', 'border-emerald-800/60', 'text-emerald-200');
-            iconEl.setAttribute('data-lucide', 'check-circle-2');
-        } else {
-            banner.classList.add(`bg-${themePrefix}-surface`, `border-${themePrefix}-border`, `text-${themePrefix}-text`);
-            iconEl.setAttribute('data-lucide', 'info');
-        }
 
         initIcons();
         statusFrameId = requestAnimationFrame(() => {
@@ -67,7 +46,7 @@
             statusFrameId = null;
         }
         const banner = document.getElementById('statusBanner');
-        if (banner) banner.classList.add('hidden');
+        if (banner) banner.hidden = true;
     }
 
     let copyLabelTimer = null;

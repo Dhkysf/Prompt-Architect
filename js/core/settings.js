@@ -249,6 +249,11 @@
         const hintEl = document.getElementById('pa-settings-hint');
         const keyToggleBtn = document.getElementById('pa-key-toggle');
         const testBtn = document.getElementById('pa-test-btn');
+        const apiSettingsPanel = document.getElementById('apiSettingsPanel');
+        const settingsSummaryEl = document.getElementById('pa-settings-summary')
+            || (apiSettingsPanel && typeof apiSettingsPanel.querySelector === 'function'
+                ? apiSettingsPanel.querySelector('summary')
+                : null);
         if (!providerEl || !keyEl || !modelEl || !rememberEl || !forgetBtn) return;
 
         const cfg = getConfig();
@@ -287,6 +292,12 @@
         }
         providerEl.value = uiState.provider;
 
+        function syncHasKeyAttr() {
+            if (settingsSummaryEl && typeof settingsSummaryEl.setAttribute === 'function') {
+                settingsSummaryEl.setAttribute('data-has-key', String(Boolean(getActiveSettings().apiKey)));
+            }
+        }
+
         function syncInputsFromState() {
             const p = normalizeProvider(providerEl.value).provider || "gemini";
             if (providerEl.value !== p) {
@@ -308,14 +319,14 @@
             modelEl.placeholder = meta.modelPlaceholder;
 
             if (keyLinkEl) {
-                keyLinkEl.classList.toggle('hidden', !meta.keyUrl);
+                keyLinkEl.hidden = !meta.keyUrl;
                 if (meta.keyUrl) {
                     keyLinkEl.setAttribute('href', meta.keyUrl);
                 }
             }
 
             if (baseUrlWrap && baseUrlEl) {
-                baseUrlWrap.classList.toggle('hidden', p !== "custom");
+                baseUrlWrap.hidden = p !== "custom";
                 baseUrlEl.value = uiState.customBaseUrl || cfg.customBaseUrl || DEFAULT_CONFIG.customBaseUrl;
             }
             if (keyHeaderEl) {
@@ -327,6 +338,7 @@
             if (hintEl) {
                 hintEl.textContent = meta.label;
             }
+            syncHasKeyAttr();
         }
 
         function persistIfRemembered(syncKeys = false) {
@@ -420,6 +432,7 @@
             const p = normalizeProvider(providerEl.value).provider || "gemini";
             dirtyKeys.add(p);
             uiState[keyField(p)] = keyEl.value;
+            syncHasKeyAttr();
             persistIfRemembered(p);
         });
 
@@ -462,6 +475,7 @@
                     }).catch(() => {});
                 }
             }
+            syncHasKeyAttr();
         });
 
         forgetBtn.addEventListener('click', () => {
