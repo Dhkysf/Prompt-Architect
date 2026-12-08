@@ -58,10 +58,10 @@ for (const file of files) {
 }
 report("no API keys in tracked files", keyProblems);
 
-// 2. No CDN URLs in HTML (and no Google Fonts in index.html or claude.html)
+// 2. No CDN URLs in HTML (and no Google Fonts in index.html, claude.html, or gemini.html)
 const cdnRe = /cdn\.tailwindcss\.com|unpkg\.com|jsdelivr\.net/;
 const gfontsRe = /fonts\.googleapis\.com|fonts\.gstatic\.com/;
-const noGfonts = new Set(["index.html", "claude.html"]);
+const noGfonts = new Set(["index.html", "claude.html", "gemini.html"]);
 const cdnProblems = [];
 for (const file of htmlFiles) {
     const lines = fs.readFileSync(file, "utf8").split("\n");
@@ -229,18 +229,21 @@ for (const file of htmlFiles) {
 }
 report("no duplicate id attributes in HTML", dupIdProblems);
 
-// 12. claude.html uses dark design system (no Tailwind, theme JS, Google Fonts, or style=)
-const claudeText = fs.readFileSync(path.join(root, "claude.html"), "utf8");
-const claudeProblems = [];
-if (/tailwindcss-play/.test(claudeText)) claudeProblems.push("claude.html: loads tailwindcss-play");
-if (/js\/themes\/claude\.js/.test(claudeText)) claudeProblems.push("claude.html: loads js/themes/claude.js");
-if (gfontsRe.test(claudeText)) claudeProblems.push("claude.html: loads Google Fonts");
-for (const m of claudeText.matchAll(tagRe)) {
-    if (/\sstyle\s*=/i.test(m[0])) {
-        const line = claudeText.slice(0, m.index).split("\n").length;
-        claudeProblems.push(`claude.html:${line}: inline style= attribute`);
+// 12. Rebuilt editor pages use dark design system (no Tailwind, theme JS, Google Fonts, or style=)
+const dsProblems = [];
+for (const page of ["claude", "gemini"]) {
+    const file = `${page}.html`;
+    const text = fs.readFileSync(path.join(root, file), "utf8");
+    if (/tailwindcss-play/.test(text)) dsProblems.push(`${file}: loads tailwindcss-play`);
+    if (new RegExp(`js/themes/${page}\\.js`).test(text)) dsProblems.push(`${file}: loads js/themes/${page}.js`);
+    if (gfontsRe.test(text)) dsProblems.push(`${file}: loads Google Fonts`);
+    for (const m of text.matchAll(tagRe)) {
+        if (/\sstyle\s*=/i.test(m[0])) {
+            const line = text.slice(0, m.index).split("\n").length;
+            dsProblems.push(`${file}:${line}: inline style= attribute`);
+        }
     }
 }
-report("claude.html uses dark design system (no Tailwind, theme JS, Google Fonts, or style=)", claudeProblems);
+report("rebuilt editor pages use dark design system (no Tailwind, theme JS, Google Fonts, or style=)", dsProblems);
 
 process.exit(failed ? 1 : 0);

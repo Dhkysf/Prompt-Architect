@@ -59,7 +59,7 @@ function check(page, item, fgHex, alpha, bgName, bgHex, minRatio = 4.5) {
     });
 }
 
-for (const page of ["gemini", "gpt"]) {
+for (const page of ["gpt"]) {
     const colors = loadThemeColors(page);
     const focusHex = parseFocusBg(page);
     const html = fs.readFileSync(path.join(ROOT, `${page}.html`), "utf8");

@@ -14,7 +14,7 @@
 
 1. **Done — Shared design system & JS decoupling** (`css/ui.css`, `css/themes/*.css`, attribute-driven `js/core/`, `css/legacy-state.css` bridge, `tools/ui-preview.html`, `tests/unit/ui_contract_test.js`). Removed duplicate `pa-settings-summary` id from `#historyPanel` and added HTML duplicate-id check in `tests/unit/repo_check_test.js`.
 2. **Done — Claude editor page** (`claude.html` rebuilt on `css/ui.css` + `css/themes/claude.css`; removed Tailwind Play, `js/themes/claude.js`, `css/legacy-state.css`, `css/claude.css`, and Google Fonts). Polished `css/ui.css` for opaque wider navbar dropdown panels, responsive API form grid, nowrap mobile badges, and `contrast_test.js` coverage for `claude` + panel fallback.
-3. **Gemini editor page** (`gemini.html`).
+3. **Done — Gemini editor page** (`gemini.html` rebuilt on `css/ui.css` + `css/themes/gemini.css`; removed Tailwind Play, `js/themes/gemini.js`, `css/legacy-state.css`, `css/gemini.css`, and Google Fonts).
 4. **GPT-5.1 editor page** (`gpt.html`).
 5. **Remove Tailwind Play** (`vendor/tailwindcss-play-3.4.17.js`) and enforce strict `style-src` CSP (drop `'unsafe-inline'` and `dangerousDisableAssetCspModification`).
 6. Release **`v0.2.0`** using `.agents/rules/release-checklist.md`.
