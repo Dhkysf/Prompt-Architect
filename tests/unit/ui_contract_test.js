@@ -542,6 +542,52 @@ const cases = [
             assert.ok(scriptMatch, `${page}: <head> must load js/core/transitions.js`);
             assert.strictEqual(/\b(?:defer|async)\b/i.test(scriptMatch[1]), false, `${page}: transitions.js must not use defer or async`);
         }
+    }],
+    ["shared editor chrome (header, history panel, API settings panel, output actions) is identical across editor pages", () => {
+        function extractElementBlock(html, openTagRe, tagName) {
+            const m = openTagRe.exec(html);
+            assert.ok(m, `Missing <${tagName}> matching ${openTagRe}`);
+            const start = m.index;
+            const tokenRe = new RegExp(`</?${tagName}\\b[^>]*>`, "gi");
+            tokenRe.lastIndex = start;
+            let depth = 0;
+            let tok;
+            while ((tok = tokenRe.exec(html)) !== null) {
+                if (tok[0].startsWith("</")) depth -= 1;
+                else depth += 1;
+                if (depth === 0) return html.slice(start, tok.index + tok[0].length);
+            }
+            assert.fail(`Unclosed <${tagName}> matching ${openTagRe}`);
+        }
+
+        const MODEL_LABELS = { claude: "Claude", gemini: "Gemini", gpt: "GPT-5.1" };
+        const pages = Object.keys(PAGES);
+        const htmlByPage = Object.fromEntries(
+            pages.map(p => [p, fs.readFileSync(path.join(ROOT, PAGES[p]), "utf8")])
+        );
+
+        function checkBlock(name, openTagRe, tagName, normalize) {
+            const baseline = normalize(extractElementBlock(htmlByPage[pages[0]], openTagRe, tagName), pages[0]);
+            for (const p of pages.slice(1)) {
+                const current = normalize(extractElementBlock(htmlByPage[p], openTagRe, tagName), p);
+                assert.strictEqual(current, baseline, `${name} drifted between ${pages[0]} and ${p}`);
+            }
+        }
+
+        checkBlock("header/navbar", /<header\s+class="pa-header">/i, "header", (block, p) =>
+            block.replace(
+                new RegExp(`(<a\\s+class="pa-tab"\\s+href="${PAGES[p]}")\\s+aria-current="page">`, "g"),
+                "$1>"
+            )
+        );
+        checkBlock("history panel", /<details\s+id="historyPanel"[^>]*>/i, "details", b => b);
+        checkBlock("API settings panel", /<details\s+id="apiSettingsPanel"[^>]*>/i, "details", b => b);
+        checkBlock("output action bar", /<div\s+class="pa-output-actions">/i, "div", (block, p) =>
+            block.replace(
+                `<span id="copyBtnText">Copy ${MODEL_LABELS[p]} Prompt</span>`,
+                `<span id="copyBtnText">Copy __MODEL__ Prompt</span>`
+            )
+        );
     }]
 ];
 

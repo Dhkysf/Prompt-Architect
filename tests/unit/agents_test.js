@@ -204,4 +204,47 @@ if (!fs.existsSync(skillsDir)) {
 }
 report("committed .agents/skills/*/SKILL.md frontmatter", skillProblems);
 
+// 4. .agents/rules/project-layout.md tree entries exist on disk
+const layoutPath = path.join(ROOT, ".agents", "rules", "project-layout.md");
+const layoutProblems = [];
+if (!fs.existsSync(layoutPath)) {
+    layoutProblems.push(".agents/rules/project-layout.md does not exist");
+} else {
+    const layoutText = fs.readFileSync(layoutPath, "utf8");
+    const treeMatch = layoutText.match(/```\r?\n\/\r?\n([\s\S]*?)\r?\n```/);
+    if (!treeMatch) {
+        layoutProblems.push("Could not find fenced directory tree in project-layout.md");
+    } else {
+        const stack = [];
+        for (const line of treeMatch[1].split(/\r?\n/)) {
+            const m = line.match(/^((?:│  |   )*)(?:├─ |└─ )(.+)$/);
+            if (!m) continue;
+            const depth = m[1].length / 3;
+            stack.length = depth;
+            const entry = m[2].replace(/\s{2,}.*$/, "").trim();
+            const parent = stack.join("");
+            if (entry.endsWith("/")) {
+                const dirRel = `${parent}${entry}`;
+                stack.push(entry);
+                if (!gitignoreLines.has(dirRel.replace(/\/+$/, "")) && !fs.existsSync(path.join(ROOT, dirRel))) {
+                    layoutProblems.push(`missing directory: ${dirRel}`);
+                }
+                continue;
+            }
+            const braceMatch = entry.match(/^([^{]+)\{([^}]+)\}$/);
+            const items = braceMatch
+                ? braceMatch[2].split(",").map(s => `${braceMatch[1]}${s.trim()}`)
+                : entry.split(",").map(s => s.replace(/\s*\([^)]*\)\s*/g, "").trim()).filter(Boolean);
+            for (const item of items) {
+                const relPath = `${parent}${item}`;
+                if (gitignoreLines.has(relPath) || gitignoreLines.has(path.basename(relPath))) continue;
+                if (!fs.existsSync(path.join(ROOT, relPath))) {
+                    layoutProblems.push(`missing file: ${relPath}`);
+                }
+            }
+        }
+    }
+}
+report(".agents/rules/project-layout.md tree paths exist", layoutProblems);
+
 process.exit(failed ? 1 : 0);
