@@ -36,3 +36,7 @@ description: Frontend rules for HTML, CSS, and client-side JS: modern-web-guidan
   - `claude.html`: 6 parts (`Role`, `Task`, `Context`, `Reasoning`, `Stop Conditions`, `Output`); format: Clean or XML.
   - `gemini.html`: 3 zones / 6 parts (`Role`, `Constraints`, `Output`, `Context`, `Task`, `Final`); format: XML or Markdown.
   - `gpt.html`: 8 layers (`Role`, `Primary Objective`, `Scope`, `Tone`, `Structure`, `Tool Usage`, `Verbosity & Details`, `Interaction & Closing`); format: Clean or Markdown.
+
+## Cross-document View Transitions
+- `css/ui.css` and `css/index.css` opt in with `@view-transition { navigation: auto; }` and disable both `@view-transition { navigation: none; }` and `::view-transition-*` animations under `@media (prefers-reduced-motion: reduce)`.
+- Shared `view-transition-name` values (CSS class selectors only, `<= 1` matched element per page): `pa-brand` (`.brand`, `.pa-brand`), `pa-nav` (`.pa-nav`), `pa-tab-indicator` (`.pa-tab[aria-current="page"]::before`), and `pa-hero-title` (`.pa-hero-title`). Text morphs use `height: 100%; object-fit: none;` so labels cross-fade without stretching.
