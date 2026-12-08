@@ -24,9 +24,12 @@ description: Unit testing rules: VM harness, golden snapshots, prove-test-fails-
 - `desktop_test.js`: Tauri external-link handler, `stage_desktop.js`, `tauri.conf.json`, capabilities/opener origins, keyring races, desktop copy, and license bundle/version checks.
 - `fetch_test.js`: Rate limits, non-JSON, Base URL, provider casing, and header/JSON-mode rules.
 - `history_test.js`: Per-page prompt history, XSS safety, and storage errors.
+- `icons_test.js`: Lucide icon subset rendering, swap, coverage, and `gen_icons.js` SHA-384 check.
 - `page_test.js`: Page controller, golden compiled output, and format toggles.
 - `parse_test.js`: Shared response parsing and validation.
 - `repo_check_test.js`: Git-free checks for API keys, CDN URLs, `innerHTML`, inline CSS/JS/`on*=`, `<button type=`, `"Master Prompt"`, local refs, `.gitignore`, and vendor SHA-384 hashes.
 - `serve_test.js`: Dev server (`tools/serve.js`) never serves `config.js` or its Windows name aliases.
 - `settings_test.js`: Settings priority, Remember/Forget, malformed `localStorage`, and localhost errors.
 - `terrain_test.js`: Deterministic terrain SVG, slope, and center-band clearance.
+- `transitions_test.js`: Directional View Transition type mapping and `pageswap`/`pagereveal`.
+- `ui_contract_test.js`: Attribute-driven UI-state contract, View Transitions CSS/HTML checks, and shared editor chrome drift guard.

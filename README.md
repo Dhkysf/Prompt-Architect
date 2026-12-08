@@ -1,6 +1,6 @@
 # Prompt Architect
 
-A static, zero-build web app that turns a rough prompt idea into a structured Master Prompt for Claude, Gemini, or GPT-5.1 anatomies using any AI API key you bring: OpenAI, Anthropic (Claude), Google Gemini, Groq, DeepSeek, Mistral, Together AI, Cerebras, OpenRouter, or any OpenAI-compatible endpoint (such as 9router). It works directly from your disk (`file://`) with no Node.js, npm, or local server required:
+A static, zero-build web app that turns a rough prompt idea into a structured prompt for Claude, Gemini, or GPT-5.1 anatomies using any AI API key you bring: OpenAI, Anthropic (Claude), Google Gemini, Groq, DeepSeek, Mistral, Together AI, Cerebras, OpenRouter, or any OpenAI-compatible endpoint (such as 9router). It works directly from your disk (`file://`) with no Node.js, npm, or local server required:
 
 - **`claude.html`** — 6-part Claude prompt anatomy (`Role`, `Task`, `Context`, `Reasoning`, `Stop Conditions`, `Output`), compiled as Clean Text or XML Tags.
 - **`gemini.html`** — 3-zone / 6-part Gemini prompt anatomy (`Role`, `Constraints`, `Output Format`, `Context`, `Task`, `Final Instruction`), compiled as XML Tags or Markdown.
@@ -120,6 +120,8 @@ Then open `http://localhost:8765/index.html` in your browser.
 
 ```text
 /
+├─ assets/
+│  └─ hero-terrain.svg
 ├─ index.html
 ├─ claude.html
 ├─ gemini.html
@@ -130,6 +132,7 @@ Then open `http://localhost:8765/index.html` in your browser.
 │  │  ├─ gemini.css
 │  │  └─ gpt.css
 │  ├─ index.css
+│  ├─ transitions.css
 │  └─ ui.css
 ├─ js/
 │  ├─ core/
@@ -145,18 +148,24 @@ Then open `http://localhost:8765/index.html` in your browser.
 │  │  ├─ desktop_test.js
 │  │  ├─ fetch_test.js
 │  │  ├─ history_test.js
+│  │  ├─ icons_test.js
 │  │  ├─ page_test.js
 │  │  ├─ parse_test.js
 │  │  ├─ repo_check_test.js
 │  │  ├─ serve_test.js
 │  │  ├─ settings_test.js
 │  │  ├─ terrain_test.js
+│  │  ├─ transitions_test.js
 │  │  └─ ui_contract_test.js
 │  └─ run_all.js
 ├─ tools/
-│  │  ├─ assets.js
-│  │  ├─ serve.js
-│  └─ stage_desktop.js
+│  ├─ assets.js
+│  ├─ gen_icons.js
+│  ├─ gen_terrain.js
+│  ├─ serve.js
+│  ├─ stage_desktop.js
+│  ├─ ui-preview.css
+│  └─ ui-preview.html
 ├─ src-tauri/
 │  ├─ capabilities/
 │  │  └─ default.json
@@ -175,7 +184,7 @@ Then open `http://localhost:8765/index.html` in your browser.
 ├─ vendor/
 │  ├─ fonts/
 │  │  └─ newsreader-latin-opsz-normal.woff2
-│  ├─ lucide-1.79.0.min.js
+│  ├─ lucide-icons-1.79.0.js
 │  └─ README.md
 ├─ config.example.js
 ├─ .gitattributes
@@ -192,7 +201,7 @@ Then open `http://localhost:8765/index.html` in your browser.
 node tests/run_all.js
 ```
 
-Expected result: `13 files, 0 failed`.
+Expected result: `15 files, 0 failed`.
 
 ## Desktop app (Windows, Tauri v2)
 
