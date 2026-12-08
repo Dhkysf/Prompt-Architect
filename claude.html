@@ -4,355 +4,275 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Claude Prompt Architect — Structured Claude Prompt Builder</title>
-    <!-- Tailwind CSS -->
-    <script src="vendor/tailwindcss-play-3.4.17.js"></script>
-    <script src="js/themes/claude.js"></script>
-    <!-- Google Fonts: Inter & Newsreader (for editorial serif headers matching the aesthetic) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
     <script src="vendor/lucide-1.79.0.min.js"></script>
-    <link rel="stylesheet" href="css/app.css">
-    <link rel="stylesheet" href="css/claude.css">
-    <link rel="stylesheet" href="css/legacy-state.css">
+    <link rel="stylesheet" href="css/ui.css">
+    <link rel="stylesheet" href="css/themes/claude.css">
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-[#d97757]/30 selection:text-[#eceae4]">
+<body class="pa-page">
+    <a class="skip-link visually-hidden" href="#main">Skip to main content</a>
 
-    <!-- Top Navigation Bar -->
-    <header class="border-b border-claude-border bg-claude-bg/80 backdrop-blur-md sticky top-0 z-30">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <!-- Claude-inspired Sunburst SVG Icon -->
-                <svg aria-hidden="true" class="w-7 h-7 text-claude-accent shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                    <line x1="12" y1="2" x2="12" y2="22"></line>
-                    <line x1="2" y1="12" x2="22" y2="12"></line>
-                    <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
-                    <line x1="19.07" y1="4.93" x2="4.93" y2="19.07"></line>
-                    <line x1="8.17" y1="2.76" x2="15.83" y2="21.24"></line>
-                    <line x1="2.76" y1="8.17" x2="21.24" y2="15.83"></line>
-                    <line x1="15.83" y1="2.76" x2="8.17" y2="21.24"></line>
-                    <line x1="21.24" y1="8.17" x2="2.76" y2="15.83"></line>
+    <header class="pa-header">
+        <div class="pa-nav">
+            <a class="pa-brand" href="index.html">
+                <svg class="pa-brand-mark" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2.5L19.5 12L12 21.5L4.5 12L12 2.5Z"/>
+                    <path d="M12 7.5L15.5 12L12 16.5L8.5 12L12 7.5Z"/>
+                    <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/>
                 </svg>
-                <div>
-                    <h1 class="font-serif text-xl sm:text-2xl font-medium tracking-tight text-claude-text">
-                        The Anatomy of a Claude Prompt
-                    </h1>
-                </div>
-            </div>
-            <div class="flex items-center gap-2">
-                <nav aria-label="Page navigation" class="flex items-center gap-2">
-                    <a href="index.html" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-claude-surface hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition whitespace-nowrap">Home</a>
-                    <a href="gemini.html" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-claude-surface hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition whitespace-nowrap">Gemini</a>
-                    <a href="gpt.html" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-claude-surface hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition whitespace-nowrap">GPT-5.1</a>
-                </nav>
-                <button type="button" data-action="load-example" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-claude-surface hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition flex items-center gap-1.5 cursor-pointer" title="Load the exact SaaS Go-To-Market example from the blueprint">
-                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-claude-accent"></i>
-                    <span class="hidden sm:inline">Load Blueprint Example</span>
-                    <span class="sm:hidden">Example</span>
-                </button>
+                <span>Prompt Architect</span>
+            </a>
+
+            <nav class="pa-tabs" aria-label="Page navigation">
+                <a class="pa-tab" href="claude.html" aria-current="page">Claude</a>
+                <a class="pa-tab" href="gemini.html">Gemini</a>
+                <a class="pa-tab" href="gpt.html">GPT-5.1</a>
+            </nav>
+
+            <div class="pa-nav-actions">
+                <details id="historyPanel" class="pa-nav-drawer" name="pa-nav-drawer">
+                    <summary class="pa-nav-pill">
+                        <i data-lucide="history" aria-hidden="true"></i>
+                        <span>History</span>
+                    </summary>
+                    <div class="pa-dropdown-panel">
+                        <div class="pa-dropdown-head">
+                            <span>History</span>
+                            <span id="pa-history-count" class="pa-dropdown-meta">0 saved</span>
+                        </div>
+                        <div class="pa-panel-footer">
+                            <span class="pa-dropdown-meta">Last 10 prompts saved in this browser only (no API keys).</span>
+                            <button type="button" id="pa-history-clear-btn" class="pa-btn-pill" disabled>Clear history</button>
+                        </div>
+                        <p id="pa-history-empty" class="pa-history-empty">No saved prompts yet. Prompts are saved automatically before Architect, Clear, or Load example overwrites them.</p>
+                        <ul id="pa-history-list" class="history-list"></ul>
+                    </div>
+                </details>
+
+                <details id="apiSettingsPanel" class="pa-nav-drawer" name="pa-nav-drawer">
+                    <summary id="pa-settings-summary" class="pa-nav-pill" data-has-key="false">
+                        <span class="pa-key-dot" aria-hidden="true"></span>
+                        <span>API settings</span>
+                    </summary>
+                    <div class="pa-dropdown-panel">
+                        <div class="pa-dropdown-head">
+                            <span>API settings</span>
+                            <span id="pa-settings-hint" class="pa-dropdown-meta">Gemini</span>
+                        </div>
+                        <div class="pa-form-grid">
+                            <div>
+                                <label class="pa-label" for="pa-provider">Provider</label>
+                                <select id="pa-provider" class="pa-select">
+                                    <option value="gemini">Gemini</option>
+                                    <option value="openai">OpenAI</option>
+                                    <option value="anthropic">Anthropic (Claude)</option>
+                                    <option value="openrouter">OpenRouter</option>
+                                    <option value="groq">Groq</option>
+                                    <option value="deepseek">DeepSeek</option>
+                                    <option value="mistral">Mistral</option>
+                                    <option value="together">Together AI</option>
+                                    <option value="cerebras">Cerebras</option>
+                                    <option value="custom">OpenAI-compatible (custom)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="pa-label" for="pa-api-key">API key</label>
+                                <div class="pa-input-wrap">
+                                    <input id="pa-api-key" class="pa-input pa-input--with-eye" type="password" autocomplete="off" placeholder="Paste API key (or set in config.js)">
+                                    <button type="button" id="pa-key-toggle" class="pa-eye-btn" aria-label="Show API key" aria-pressed="false">
+                                        <i id="pa-key-toggle-icon" data-lucide="eye" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                                <a id="pa-key-link" class="pa-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get a key</a>
+                            </div>
+                            <div>
+                                <label class="pa-label" for="pa-model">Model</label>
+                                <input id="pa-model" class="pa-input" type="text" placeholder="gemini-3-flash-preview">
+                            </div>
+                        </div>
+                        <div id="pa-base-url-wrap" hidden>
+                            <div class="pa-form-grid">
+                                <div class="pa-field--span2">
+                                    <label class="pa-label" for="pa-base-url">Base URL</label>
+                                    <input id="pa-base-url" class="pa-input" type="url" placeholder="http://localhost:20128/v1">
+                                </div>
+                                <div>
+                                    <label class="pa-label" for="pa-key-header">Send key as</label>
+                                    <select id="pa-key-header" class="pa-select">
+                                        <option value="x-api-key">x-api-key (9router)</option>
+                                        <option value="authorization">Authorization: Bearer</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pa-panel-footer">
+                            <label class="pa-checkbox-label">
+                                <input id="pa-remember" type="checkbox">
+                                <span id="pa-remember-label">Remember on this browser</span>
+                            </label>
+                            <div class="pa-panel-actions">
+                                <button type="button" id="pa-test-btn" class="pa-btn-pill">Test connection</button>
+                                <button type="button" id="pa-forget-btn" class="pa-btn-pill">Forget key</button>
+                            </div>
+                        </div>
+                    </div>
+                </details>
             </div>
         </div>
     </header>
 
-    <!-- Main Content Grid -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
-        
-        <!-- API Settings Panel -->
-        <details id="apiSettingsPanel" class="mb-3 bg-claude-surface border border-claude-border rounded-2xl shadow-lg overflow-hidden">
-            <summary id="pa-settings-summary" class="px-5 py-3.5 cursor-pointer select-none flex items-center justify-between text-sm font-medium text-claude-text hover:bg-claude-surfaceHover transition">
-                <span class="flex items-center gap-2">
-                    <i data-lucide="key-round" class="w-4 h-4 text-claude-accent"></i>
-                    <span>API settings</span>
-                </span>
-                <span id="pa-settings-hint" class="text-xs text-claude-muted font-normal">Gemini</span>
-            </summary>
-            <div class="px-5 pb-5 pt-2 border-t border-claude-border space-y-4">
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <div>
-                        <label for="pa-provider" class="block text-xs text-claude-muted mb-1">Provider</label>
-                        <select id="pa-provider" class="w-full bg-claude-bg border border-claude-border rounded-lg px-3 py-2 text-sm text-claude-text focus:outline-none focus:border-claude-accent focus-visible:ring-2 focus-visible:ring-claude-accent">
-                            <option value="gemini">Gemini</option>
-                            <option value="openai">OpenAI</option>
-                            <option value="anthropic">Anthropic (Claude)</option>
-                            <option value="openrouter">OpenRouter</option>
-                            <option value="groq">Groq</option>
-                            <option value="deepseek">DeepSeek</option>
-                            <option value="mistral">Mistral</option>
-                            <option value="together">Together AI</option>
-                            <option value="cerebras">Cerebras</option>
-                            <option value="custom">OpenAI-compatible (custom)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="pa-api-key" class="block text-xs text-claude-muted mb-1">API key</label>
-                        <div class="relative">
-                            <input id="pa-api-key" type="password" autocomplete="off" placeholder="Paste API key (or set in config.js)" class="w-full bg-claude-bg border border-claude-border rounded-lg pl-3 pr-9 py-2 text-sm text-claude-text placeholder-claude-muted focus:outline-none focus:border-claude-accent focus-visible:ring-2 focus-visible:ring-claude-accent">
-                            <button type="button" id="pa-key-toggle" aria-label="Show API key" aria-pressed="false" class="absolute inset-y-0 right-0 px-2.5 flex items-center text-claude-muted hover:text-claude-text transition cursor-pointer">
-                                <i id="pa-key-toggle-icon" data-lucide="eye" class="w-4 h-4"></i>
-                            </button>
-                        </div>
-                        <a id="pa-key-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="inline-block mt-1 text-xs text-claude-accentText hover:underline">Get a key</a>
-                    </div>
-                    <div>
-                        <label for="pa-model" class="block text-xs text-claude-muted mb-1">Model</label>
-                        <input id="pa-model" type="text" placeholder="gemini-3-flash-preview" class="w-full bg-claude-bg border border-claude-border rounded-lg px-3 py-2 text-sm text-claude-text placeholder-claude-muted focus:outline-none focus:border-claude-accent focus-visible:ring-2 focus-visible:ring-claude-accent">
-                    </div>
-                </div>
-                <div id="pa-base-url-wrap" hidden>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                        <div class="md:col-span-2">
-                            <label for="pa-base-url" class="block text-xs text-claude-muted mb-1">Base URL</label>
-                            <input id="pa-base-url" type="url" placeholder="http://localhost:20128/v1" class="w-full bg-claude-bg border border-claude-border rounded-lg px-3 py-2 text-sm text-claude-text placeholder-claude-muted focus:outline-none focus:border-claude-accent focus-visible:ring-2 focus-visible:ring-claude-accent">
-                        </div>
-                        <div>
-                            <label for="pa-key-header" class="block text-xs text-claude-muted mb-1">Send key as</label>
-                            <select id="pa-key-header" class="w-full bg-claude-bg border border-claude-border rounded-lg px-3 py-2 text-sm text-claude-text focus:outline-none focus:border-claude-accent focus-visible:ring-2 focus-visible:ring-claude-accent">
-                                <option value="x-api-key">x-api-key (9router)</option>
-                                <option value="authorization">Authorization: Bearer</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <label class="inline-flex items-center gap-2 text-xs text-claude-muted cursor-pointer select-none">
-                        <input id="pa-remember" type="checkbox" class="rounded border-claude-border bg-claude-bg text-claude-accent focus:ring-claude-accent">
-                        <span id="pa-remember-label">Remember on this browser</span>
-                    </label>
-                    <div class="flex items-center gap-2">
-                        <button type="button" id="pa-test-btn" class="text-xs px-3 py-1.5 rounded-lg bg-claude-bg hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
-                            Test connection
-                        </button>
-                        <button type="button" id="pa-forget-btn" class="text-xs px-3 py-1.5 rounded-lg bg-claude-bg hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition cursor-pointer">
-                            Forget key
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </details>
+    <main id="main" class="pa-main">
+        <div class="pa-hero">
+            <p class="pa-eyebrow"><span class="pa-eyebrow-dot" aria-hidden="true"></span>Claude anatomy · 6 parts</p>
+            <h1 class="pa-hero-title">
+                <span class="pa-hero-title__muted">The anatomy of</span>
+                <span class="pa-hero-title__bright">a Claude prompt.</span>
+            </h1>
+        </div>
 
-        <!-- Prompt History Panel -->
-        <details id="historyPanel" class="mb-6 bg-claude-surface border border-claude-border rounded-2xl shadow-lg overflow-hidden">
-            <summary class="px-5 py-3.5 cursor-pointer select-none flex items-center justify-between text-sm font-medium text-claude-text hover:bg-claude-surfaceHover transition">
-                <span class="flex items-center gap-2">
-                    <i data-lucide="history" class="w-4 h-4 text-claude-accent"></i>
-                    <span>History</span>
-                </span>
-                <span id="pa-history-count" class="text-xs text-claude-muted font-normal">0 saved</span>
-            </summary>
-            <div class="px-5 pb-4 pt-3 border-t border-claude-border space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span class="text-xs text-claude-muted">Last 10 prompts saved in this browser only (no API keys).</span>
-                    <button type="button" id="pa-history-clear-btn" disabled class="text-xs px-3 py-1.5 rounded-lg bg-claude-bg hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
-                        Clear history
-                    </button>
+        <section class="pa-idea-card" aria-label="Prompt idea">
+            <label class="pa-idea-label" for="simplePromptInput">Describe your idea in plain words</label>
+            <textarea
+                id="simplePromptInput"
+                class="pa-idea-textarea"
+                rows="2"
+                placeholder="e.g., Create a 90-day go-to-market launch plan for my new AI task manager startup with a small team and tight budget..."
+            ></textarea>
+            <div class="pa-idea-footer">
+                <div class="pa-chips">
+                    <span class="pa-chips-label">Try:</span>
+                    <button type="button" class="pa-chip" data-action="quick-idea" data-idea="Build a full-stack SaaS MVP architecture using Next.js and Supabase in 4 weeks">SaaS MVP architecture</button>
+                    <button type="button" class="pa-chip" data-action="quick-idea" data-idea="Write a cold outreach email sequence for B2B enterprise HR directors">B2B cold outreach</button>
+                    <button type="button" class="pa-chip" data-action="quick-idea" data-idea="Design a 30-day beginner hypertrophy workout and high-protein meal plan">30-day hypertrophy plan</button>
+                    <button type="button" class="pa-chip" data-action="load-example" title="Load the exact SaaS Go-To-Market example from the blueprint">Load example</button>
                 </div>
-                <p id="pa-history-empty" class="text-xs text-claude-muted py-1">No saved prompts yet. Prompts are saved automatically before Architect, Clear, or Load example overwrites them.</p>
-                <ul id="pa-history-list" class="divide-y divide-claude-border"></ul>
-            </div>
-        </details>
-
-        <!-- Intro & Input Section -->
-        <section class="mb-8 sm:mb-10">
-            <div class="bg-claude-surface border border-claude-border rounded-2xl p-5 sm:p-6 shadow-xl">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                    <label for="simplePromptInput" class="text-sm font-medium text-claude-text flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-claude-accent"></span>
-                        What do you want the AI to accomplish?
-                    </label>
-                    <span class="text-xs text-claude-muted">Enter a rough idea — AI will architect all 6 components</span>
-                </div>
-                
-                <div class="relative">
-                    <textarea 
-                        id="simplePromptInput" 
-                        rows="3" 
-                        class="w-full bg-claude-bg border border-claude-border rounded-xl p-4 text-claude-text placeholder-claude-muted focus:outline-none focus:border-claude-accent focus:ring-1 focus:ring-claude-accent focus-visible:ring-2 transition resize-none text-sm sm:text-base"
-                        placeholder="e.g., Create a 90-day go-to-market launch plan for my new AI task manager startup with a small team and tight budget..."
-                    ></textarea>
-                </div>
-
-                <!-- Quick Idea Chips & Generate Button -->
-                <div class="mt-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="text-xs text-claude-muted mr-1">Try:</span>
-                        <button type="button" data-action="quick-idea" data-idea="Build a full-stack SaaS MVP architecture using Next.js and Supabase in 4 weeks" class="text-xs px-2.5 py-1.5 rounded-lg bg-claude-bg hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition text-left cursor-pointer">
-                            SaaS MVP Architecture
-                        </button>
-                        <button type="button" data-action="quick-idea" data-idea="Write a cold outreach email sequence for B2B enterprise HR directors" class="text-xs px-2.5 py-1.5 rounded-lg bg-claude-bg hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition text-left cursor-pointer">
-                            B2B Cold Outreach
-                        </button>
-                        <button type="button" data-action="quick-idea" data-idea="Design a 30-day beginner hypertrophy workout and high-protein meal plan" class="text-xs px-2.5 py-1.5 rounded-lg bg-claude-bg hover:bg-claude-surfaceHover border border-claude-border text-claude-muted hover:text-claude-text transition text-left cursor-pointer">
-                            Fitness & Meal Plan
-                        </button>
-                    </div>
-
-                    <button 
-                        type="button"
-                        id="generateBtn" 
-                        data-action="architect" 
-                        class="px-6 py-3 rounded-xl bg-[#b05336] hover:bg-[#b85c3e] active:scale-[0.99] text-white font-medium text-sm sm:text-base shadow-lg shadow-claude-accent/20 transition flex items-center justify-center gap-2 shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                        <i data-lucide="wand-2" class="w-4 h-4"></i>
-                        <span id="generateBtnText">Architect Claude Prompt</span>
-                    </button>
-                </div>
+                <button type="button" id="generateBtn" data-action="architect" class="pa-btn-orb">
+                    <span id="generateBtnText">Architect Claude Prompt</span>
+                    <span class="pa-orb" aria-hidden="true">&rarr;</span>
+                </button>
             </div>
         </section>
 
-        <!-- Error / Status Toast Banner -->
-        <div id="statusBanner" hidden role="status" aria-live="polite" aria-atomic="true" class="mb-6 p-4 rounded-xl border text-sm flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
-                <i id="statusIcon" data-lucide="info" class="w-4 h-4 shrink-0"></i>
+        <div id="statusBanner" hidden role="status" aria-live="polite" aria-atomic="true" class="pa-status">
+            <div class="pa-status__body">
+                <i id="statusIcon" data-lucide="info" aria-hidden="true"></i>
                 <span id="statusMessage"></span>
             </div>
-            <button type="button" aria-label="Dismiss status message" data-action="hide-status" class="text-current opacity-70 hover:opacity-100 cursor-pointer">
-                <i data-lucide="x" class="w-4 h-4"></i>
+            <button type="button" class="pa-status__close" aria-label="Dismiss status message" data-action="hide-status">
+                <i data-lucide="x" aria-hidden="true"></i>
             </button>
         </div>
 
-        <!-- Two-Column Workspace: Left = 6-Part Anatomy Editor, Right = Assembled Claude Prompt -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-            
-            <!-- Left Column: The 6-Part Anatomy Breakdown (7 cols on lg) -->
-            <div class="lg:col-span-7 space-y-4">
-                <div class="flex items-center justify-between px-1">
-                    <h2 class="font-serif text-lg sm:text-xl text-claude-text flex items-center gap-2">
-                        <span>Prompt Anatomy</span>
-                        <span class="text-xs font-sans font-normal px-2 py-0.5 rounded-full bg-claude-surface border border-claude-border text-claude-muted">Editable</span>
+        <div class="pa-workspace">
+            <div>
+                <div class="pa-col-head">
+                    <h2 class="pa-col-title">
+                        <span>Claude prompt anatomy</span>
+                        <span class="pa-badge">6 parts · editable</span>
                     </h2>
-                    <button type="button" data-action="clear-all" class="text-xs text-claude-muted hover:text-claude-text transition flex items-center gap-1 cursor-pointer">
-                        <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
-                        Clear
+                    <button type="button" class="pa-btn-ghost" data-action="clear-all">
+                        <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+                        <span>Clear</span>
                     </button>
                 </div>
 
-                <!-- 1. ROLE -->
-                <div class="section-card bg-claude-surface border border-claude-border rounded-xl p-4 sm:p-5 relative overflow-hidden">
-                    <div class="flex items-stretch gap-3.5 sm:gap-4">
-                        <div class="w-1 rounded-full bg-claude-role shrink-0"></div>
-                        <div class="flex-1 min-w-0">
-                            <div class="flex items-center justify-between gap-2 mb-2">
-                                <label for="field-role" class="text-xs font-semibold uppercase tracking-wider text-claude-roleText flex items-center gap-1.5">
-                                    1. Role
-                                </label>
-                                <span class="text-[11px] text-claude-muted hidden sm:inline">Persona, expertise & guiding priority</span>
+                <div class="pa-sections-stack">
+                    <div class="pa-section-card" data-section="role">
+                        <div class="pa-section-bar" aria-hidden="true"></div>
+                        <div class="pa-section-body">
+                            <div class="pa-section-head">
+                                <label class="pa-section-label" for="field-role">Role</label>
+                                <span class="pa-section-hint">Persona, expertise &amp; guiding priority</span>
                             </div>
-                            <textarea 
-                                id="field-role" 
-                                rows="3" 
+                            <textarea
+                                id="field-role"
+                                class="pa-section-textarea"
+                                rows="3"
                                 data-action="update-prompt"
-                                class="w-full bg-transparent text-claude-text text-sm leading-relaxed focus:outline-none resize-y placeholder-claude-muted"
                                 placeholder="Act as a senior [expert role] with deep expertise in [domain]. Prioritize [core principle] over [secondary concern]."
                             ></textarea>
                         </div>
                     </div>
-                </div>
 
-                <!-- 2. TASK -->
-                <div class="section-card bg-claude-surface border border-claude-border rounded-xl p-4 sm:p-5 relative overflow-hidden">
-                    <div class="flex items-stretch gap-3.5 sm:gap-4">
-                        <div class="w-1 rounded-full bg-claude-task shrink-0"></div>
-                        <div class="flex-1 min-w-0">
-                            <div class="flex items-center justify-between gap-2 mb-2">
-                                <label for="field-task" class="text-xs font-semibold uppercase tracking-wider text-claude-task flex items-center gap-1.5">
-                                    2. Task
-                                </label>
-                                <span class="text-[11px] text-claude-muted hidden sm:inline">Core objective & final deliverable</span>
+                    <div class="pa-section-card" data-section="task">
+                        <div class="pa-section-bar" aria-hidden="true"></div>
+                        <div class="pa-section-body">
+                            <div class="pa-section-head">
+                                <label class="pa-section-label" for="field-task">Task</label>
+                                <span class="pa-section-hint">Core objective &amp; final deliverable</span>
                             </div>
-                            <textarea 
-                                id="field-task" 
-                                rows="3" 
+                            <textarea
+                                id="field-task"
+                                class="pa-section-textarea"
+                                rows="3"
                                 data-action="update-prompt"
-                                class="w-full bg-transparent text-claude-text text-sm leading-relaxed focus:outline-none resize-y placeholder-claude-muted"
                                 placeholder="Build a [concrete deliverable] for [target audience]. Validate [key assumption], end with a [final artifact]."
                             ></textarea>
                         </div>
                     </div>
-                </div>
 
-                <!-- 3. CONTEXT -->
-                <div class="section-card bg-claude-surface border border-claude-border rounded-xl p-4 sm:p-5 relative overflow-hidden">
-                    <div class="flex items-stretch gap-3.5 sm:gap-4">
-                        <div class="w-1 rounded-full bg-claude-context shrink-0"></div>
-                        <div class="flex-1 min-w-0">
-                            <div class="flex items-center justify-between gap-2 mb-2">
-                                <label for="field-context" class="text-xs font-semibold uppercase tracking-wider text-claude-context flex items-center gap-1.5">
-                                    3. Context
-                                </label>
-                                <span class="text-[11px] text-claude-muted hidden sm:inline">Constraints, resources, facts & risks</span>
+                    <div class="pa-section-card" data-section="context">
+                        <div class="pa-section-bar" aria-hidden="true"></div>
+                        <div class="pa-section-body">
+                            <div class="pa-section-head">
+                                <label class="pa-section-label" for="field-context">Context</label>
+                                <span class="pa-section-hint">Constraints, resources, facts &amp; risks</span>
                             </div>
-                            <textarea 
-                                id="field-context" 
-                                rows="4" 
+                            <textarea
+                                id="field-context"
+                                class="pa-section-textarea"
+                                rows="4"
                                 data-action="update-prompt"
-                                class="w-full bg-transparent text-claude-text text-sm leading-relaxed focus:outline-none resize-y placeholder-claude-muted"
                                 placeholder="Here's what I know:&#10;-Subject/Product: ...&#10;-Constraints/Team: ...&#10;-Resources: ...&#10;-Key Risks: ..."
                             ></textarea>
                         </div>
                     </div>
-                </div>
 
-                <!-- 4. REASONING -->
-                <div class="section-card bg-claude-surface border border-claude-border rounded-xl p-4 sm:p-5 relative overflow-hidden">
-                    <div class="flex items-stretch gap-3.5 sm:gap-4">
-                        <div class="w-1 rounded-full bg-claude-reasoning shrink-0"></div>
-                        <div class="flex-1 min-w-0">
-                            <div class="flex items-center justify-between gap-2 mb-2">
-                                <label for="field-reasoning" class="text-xs font-semibold uppercase tracking-wider text-claude-reasoningText flex items-center gap-1.5">
-                                    4. Reasoning
-                                </label>
-                                <span class="text-[11px] text-claude-muted hidden sm:inline">Strategic approach & thinking standard</span>
+                    <div class="pa-section-card" data-section="reasoning">
+                        <div class="pa-section-bar" aria-hidden="true"></div>
+                        <div class="pa-section-body">
+                            <div class="pa-section-head">
+                                <label class="pa-section-label" for="field-reasoning">Reasoning</label>
+                                <span class="pa-section-hint">Strategic approach &amp; thinking standard</span>
                             </div>
-                            <textarea 
-                                id="field-reasoning" 
-                                rows="3" 
+                            <textarea
+                                id="field-reasoning"
+                                class="pa-section-textarea"
+                                rows="3"
                                 data-action="update-prompt"
-                                class="w-full bg-transparent text-claude-text text-sm leading-relaxed focus:outline-none resize-y placeholder-claude-muted"
                                 placeholder="The goal is a crisp, [quality standard] output. By locking in [key clarity] upfront and defending each step, the output will be truly actionable."
                             ></textarea>
                         </div>
                     </div>
-                </div>
 
-                <!-- 5. STOP CONDITIONS -->
-                <div class="section-card bg-claude-surface border border-claude-border rounded-xl p-4 sm:p-5 relative overflow-hidden">
-                    <div class="flex items-stretch gap-3.5 sm:gap-4">
-                        <div class="w-1 rounded-full bg-claude-stop shrink-0"></div>
-                        <div class="flex-1 min-w-0">
-                            <div class="flex items-center justify-between gap-2 mb-2">
-                                <label for="field-stop" class="text-xs font-semibold uppercase tracking-wider text-claude-stopText flex items-center gap-1.5">
-                                    5. Stop Conditions
-                                </label>
-                                <span class="text-[11px] text-claude-muted hidden sm:inline">Strict completion criteria & guardrails</span>
+                    <div class="pa-section-card" data-section="stop">
+                        <div class="pa-section-bar" aria-hidden="true"></div>
+                        <div class="pa-section-body">
+                            <div class="pa-section-head">
+                                <label class="pa-section-label" for="field-stop">Stop Conditions</label>
+                                <span class="pa-section-hint">Strict completion criteria &amp; guardrails</span>
                             </div>
-                            <textarea 
-                                id="field-stop" 
-                                rows="4" 
+                            <textarea
+                                id="field-stop"
+                                class="pa-section-textarea"
+                                rows="4"
                                 data-action="update-prompt"
-                                class="w-full bg-transparent text-claude-text text-sm leading-relaxed focus:outline-none resize-y placeholder-claude-muted"
                                 placeholder="Only stop when:&#10;-Criterion 1...&#10;-Criterion 2...&#10;-Final verification gate..."
                             ></textarea>
                         </div>
                     </div>
-                </div>
 
-                <!-- 6. OUTPUT -->
-                <div class="section-card bg-claude-surface border border-claude-border rounded-xl p-4 sm:p-5 relative overflow-hidden">
-                    <div class="flex items-stretch gap-3.5 sm:gap-4">
-                        <div class="w-1 rounded-full bg-claude-output shrink-0"></div>
-                        <div class="flex-1 min-w-0">
-                            <div class="flex items-center justify-between gap-2 mb-2">
-                                <label for="field-output" class="text-xs font-semibold uppercase tracking-wider text-claude-outputText flex items-center gap-1.5">
-                                    6. Output
-                                </label>
-                                <span class="text-[11px] text-claude-muted hidden sm:inline">Exact structural schema & formatting</span>
+                    <div class="pa-section-card" data-section="output">
+                        <div class="pa-section-bar" aria-hidden="true"></div>
+                        <div class="pa-section-body">
+                            <div class="pa-section-head">
+                                <label class="pa-section-label" for="field-output">Output Format</label>
+                                <span class="pa-section-hint">Exact structural schema &amp; formatting</span>
                             </div>
-                            <textarea 
-                                id="field-output" 
-                                rows="4" 
+                            <textarea
+                                id="field-output"
+                                class="pa-section-textarea"
+                                rows="4"
                                 data-action="update-prompt"
-                                class="w-full bg-transparent text-claude-text text-sm leading-relaxed focus:outline-none resize-y placeholder-claude-muted"
                                 placeholder="Present as [format]. For each item include:&#10;-Field 1: ...&#10;-Field 2: ...&#10;-Rationale + Deliverable: ..."
                             ></textarea>
                         </div>
@@ -360,82 +280,51 @@
                 </div>
             </div>
 
-            <!-- Right Column: Compiled Claude Prompt Ready to Copy (5 cols on lg) -->
-            <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
-                <div class="flex items-center justify-between px-1">
-                    <h2 class="font-serif text-lg sm:text-xl text-claude-text">Compiled Claude Prompt</h2>
-                    <div class="flex items-center gap-1.5 bg-claude-surface border border-claude-border rounded-lg p-1">
-                        <button type="button" id="formatCleanBtn" aria-pressed="true" data-action="set-format" data-format="clean" class="text-xs px-2.5 py-1 rounded-md transition cursor-pointer">
-                            Clean Text
-                        </button>
-                        <button type="button" id="formatXmlBtn" aria-pressed="false" data-action="set-format" data-format="xml" class="text-xs px-2.5 py-1 rounded-md transition cursor-pointer">
-                            XML Tags
-                        </button>
-                    </div>
+            <div class="pa-output-col">
+                <div class="pa-col-head">
+                    <h2 class="pa-col-title">Compiled Claude prompt</h2>
                 </div>
 
-                <div class="bg-[#151412] border border-claude-border rounded-2xl overflow-hidden shadow-2xl flex flex-col">
-                    <!-- Terminal/Editor Top Bar -->
-                    <div class="px-4 py-3 bg-claude-surface/60 border-b border-claude-border flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-claude-role/70"></span>
-                            <span class="w-2.5 h-2.5 rounded-full bg-claude-task/70"></span>
-                            <span class="w-2.5 h-2.5 rounded-full bg-claude-context/70"></span>
-                            <span class="text-xs font-mono text-claude-muted ml-1" id="charCountLabel" title="Rough estimate: 1 token ≈ 4 characters">0 chars · ~0 tokens</span>
+                <div class="pa-output-panel">
+                    <div class="pa-output-bar">
+                        <div class="pa-segmented">
+                            <button type="button" id="formatCleanBtn" class="pa-segment-btn" aria-pressed="true" data-action="set-format" data-format="clean">Clean</button>
+                            <button type="button" id="formatXmlBtn" class="pa-segment-btn" aria-pressed="false" data-action="set-format" data-format="xml">XML</button>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <button 
-                                type="button"
-                                id="copyBtn"
-                                data-action="copy-prompt" 
-                                class="px-3 py-1.5 rounded-lg bg-claude-accent/15 hover:bg-claude-accent/25 border border-claude-accent/40 text-claude-accentText text-xs font-medium transition flex items-center gap-1.5 cursor-pointer"
-                            >
-                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                                <span id="copyBtnText">Copy Claude Prompt</span>
-                            </button>
-                            <button 
-                                type="button"
-                                id="downloadBtn"
-                                data-action="download-prompt" 
-                                class="px-3 py-1.5 rounded-lg bg-claude-accent/15 hover:bg-claude-accent/25 border border-claude-accent/40 text-claude-accentText text-xs font-medium transition flex items-center gap-1.5 cursor-pointer"
-                            >
-                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                                <span>Download</span>
-                            </button>
-                        </div>
+                        <span id="charCountLabel" class="pa-char-count" title="Rough estimate: 1 token ≈ 4 characters">0 chars · ~0 tokens</span>
                     </div>
 
-                    <!-- Preview Body -->
-                    <div tabindex="0" role="region" aria-label="Compiled prompt preview" class="p-5 max-h-[600px] overflow-y-auto">
-                        <pre id="compiledOutput" data-empty="true" class="font-mono text-xs sm:text-[13px] leading-relaxed whitespace-pre-wrap break-words selection:bg-claude-accent/30">Your architected Claude prompt will appear here once generated or edited...</pre>
+                    <div class="pa-output-scroll" tabindex="0" role="region" aria-label="Compiled prompt preview">
+                        <pre id="compiledOutput" class="pa-output-pre" data-empty="true">Your architected Claude prompt will appear here once generated or edited...</pre>
                     </div>
 
-                    <!-- Color Legend Footer -->
-                    <div class="px-4 py-3 bg-claude-surface/40 border-t border-claude-border flex flex-wrap items-center justify-between gap-2 text-[11px] text-claude-muted">
-                        <div class="flex items-center gap-3 flex-wrap">
-                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-claude-role"></span>Role</span>
-                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-claude-task"></span>Task</span>
-                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-claude-context"></span>Context</span>
-                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-claude-reasoning"></span>Reasoning</span>
-                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-claude-stop"></span>Stop</span>
-                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-claude-output"></span>Output</span>
-                        </div>
+                    <div class="pa-output-actions">
+                        <button type="button" id="copyBtn" data-action="copy-prompt" class="pa-btn-orb">
+                            <span id="copyBtnText">Copy Claude Prompt</span>
+                            <span class="pa-orb pa-orb--sm" aria-hidden="true">
+                                <i data-lucide="copy" aria-hidden="true"></i>
+                            </span>
+                        </button>
+                        <button type="button" id="downloadBtn" data-action="download-prompt" class="pa-btn-pill">
+                            <i data-lucide="download" aria-hidden="true"></i>
+                            <span>Download .md</span>
+                        </button>
                     </div>
-                </div>
 
-                <!-- Helpful Tip Card -->
-                <div class="bg-claude-surface/50 border border-claude-border/70 rounded-xl p-4 text-xs text-claude-muted leading-relaxed flex items-start gap-3">
-                    <i data-lucide="lightbulb" class="w-4 h-4 text-claude-accent shrink-0 mt-0.5"></i>
-                    <p>
-                        <strong class="text-claude-text font-medium">Pro Tip:</strong> You can directly edit any of the 6 blocks on the left to fine-tune specific numbers, constraints, or metrics. Toggle <strong class="text-claude-text font-medium">XML Tags</strong> above for maximum adherence in Claude models.
-                    </p>
+                    <div class="pa-legend">
+                        <span class="pa-legend-item"><span class="pa-legend-dot" data-section="role" aria-hidden="true"></span>Role</span>
+                        <span class="pa-legend-item"><span class="pa-legend-dot" data-section="task" aria-hidden="true"></span>Task</span>
+                        <span class="pa-legend-item"><span class="pa-legend-dot" data-section="context" aria-hidden="true"></span>Context</span>
+                        <span class="pa-legend-item"><span class="pa-legend-dot" data-section="reasoning" aria-hidden="true"></span>Reasoning</span>
+                        <span class="pa-legend-item"><span class="pa-legend-dot" data-section="stop" aria-hidden="true"></span>Stop conditions</span>
+                        <span class="pa-legend-item"><span class="pa-legend-dot" data-section="output" aria-hidden="true"></span>Output format</span>
+                    </div>
                 </div>
             </div>
         </div>
     </main>
 
-    <!-- Hidden textarea fallback for reliable clipboard copy -->
-    <textarea id="clipboardFallback" class="sr-only" aria-hidden="true" tabindex="-1"></textarea>
+    <textarea id="clipboardFallback" class="visually-hidden" aria-hidden="true" tabindex="-1"></textarea>
 
     <script src="config.js"></script>
     <script src="js/core/settings.js"></script>

@@ -58,15 +58,16 @@ for (const file of files) {
 }
 report("no API keys in tracked files", keyProblems);
 
-// 2. No CDN URLs in HTML (and no Google Fonts in index.html)
+// 2. No CDN URLs in HTML (and no Google Fonts in index.html or claude.html)
 const cdnRe = /cdn\.tailwindcss\.com|unpkg\.com|jsdelivr\.net/;
 const gfontsRe = /fonts\.googleapis\.com|fonts\.gstatic\.com/;
+const noGfonts = new Set(["index.html", "claude.html"]);
 const cdnProblems = [];
 for (const file of htmlFiles) {
     const lines = fs.readFileSync(file, "utf8").split("\n");
-    const isIndex = rel(file) === "index.html";
+    const checkGfonts = noGfonts.has(rel(file));
     for (let i = 0; i < lines.length; i++) {
-        if (cdnRe.test(lines[i]) || (isIndex && gfontsRe.test(lines[i]))) {
+        if (cdnRe.test(lines[i]) || (checkGfonts && gfontsRe.test(lines[i]))) {
             cdnProblems.push(`${rel(file)}:${i + 1}`);
         }
     }
@@ -227,5 +228,19 @@ for (const file of htmlFiles) {
     }
 }
 report("no duplicate id attributes in HTML", dupIdProblems);
+
+// 12. claude.html uses dark design system (no Tailwind, theme JS, Google Fonts, or style=)
+const claudeText = fs.readFileSync(path.join(root, "claude.html"), "utf8");
+const claudeProblems = [];
+if (/tailwindcss-play/.test(claudeText)) claudeProblems.push("claude.html: loads tailwindcss-play");
+if (/js\/themes\/claude\.js/.test(claudeText)) claudeProblems.push("claude.html: loads js/themes/claude.js");
+if (gfontsRe.test(claudeText)) claudeProblems.push("claude.html: loads Google Fonts");
+for (const m of claudeText.matchAll(tagRe)) {
+    if (/\sstyle\s*=/i.test(m[0])) {
+        const line = claudeText.slice(0, m.index).split("\n").length;
+        claudeProblems.push(`claude.html:${line}: inline style= attribute`);
+    }
+}
+report("claude.html uses dark design system (no Tailwind, theme JS, Google Fonts, or style=)", claudeProblems);
 
 process.exit(failed ? 1 : 0);

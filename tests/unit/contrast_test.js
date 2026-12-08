@@ -59,7 +59,7 @@ function check(page, item, fgHex, alpha, bgName, bgHex, minRatio = 4.5) {
     });
 }
 
-for (const page of ["claude", "gemini", "gpt"]) {
+for (const page of ["gemini", "gpt"]) {
     const colors = loadThemeColors(page);
     const focusHex = parseFocusBg(page);
     const html = fs.readFileSync(path.join(ROOT, `${page}.html`), "utf8");
@@ -166,7 +166,7 @@ function rgbToHex([r, g, b]) {
     return "#" + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
 }
 
-for (const page of ["claude", "gemini", "gpt"]) {
+for (const page of ["gemini", "gpt"]) {
     const themeCss = fs.readFileSync(path.join(ROOT, "css", "themes", `${page}.css`), "utf8");
     const themeTokens = {};
     for (const m of themeCss.matchAll(/(--[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{6})\s*;/g)) {

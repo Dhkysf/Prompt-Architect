@@ -35,7 +35,6 @@ description: Full repository directory tree and HTML script load order for Promp
 │  │  ├─ gemini.css                       Gemini CSS custom-property tokens
 │  │  └─ gpt.css                          GPT-5.1 CSS custom-property tokens
 │  ├─ app.css                             shared CSS rules
-│  ├─ claude.css                          Claude page CSS rules
 │  ├─ gemini.css                          Gemini page CSS rules
 │  ├─ gpt.css                             GPT-5.1 page CSS rules
 │  ├─ index.css                           landing page CSS rules
