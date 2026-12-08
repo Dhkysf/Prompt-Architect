@@ -20,6 +20,8 @@ Owner: a beginner on Windows who uses the app personally. The repo is **public**
 
 ```
 /
+├─ assets/
+│  └─ hero-terrain.svg                   deterministic wireframe mountain SVG for index.html
 ├─ index.html                             landing page linking to Claude, Gemini, and GPT-5.1 pages
 ├─ claude.html                            markup + <link>/<script src> tags
 ├─ gemini.html                            markup + <link>/<script src> tags
@@ -46,7 +48,8 @@ Owner: a beginner on Windows who uses the app personally. The repo is **public**
 │  └─ pages/
 │     ├─ claude.js     Claude page: data-only PA.initPage({...}) config
 │     ├─ gemini.js     Gemini page: data-only PA.initPage({...}) config
-│     └─ gpt.js        GPT-5.1 page: data-only PA.initPage({...}) config
+│     ├─ gpt.js        GPT-5.1 page: data-only PA.initPage({...}) config
+│     └─ index.js      Landing page keyboard shortcuts (1/2/3)
 ├─ tests/
 │  ├─ helpers/
 │  │  ├─ desktop_crates.json
@@ -65,6 +68,7 @@ Owner: a beginner on Windows who uses the app personally. The repo is **public**
 │  └─ run_all.js           Test runner executing all tests/unit/*_test.js files
 ├─ tools/
 │  ├─ assets.js            Shared strict asset allowlist for stage_desktop.js and serve.js
+│  ├─ gen_terrain.js       Deterministic SVG terrain generator for assets/hero-terrain.svg
 │  ├─ serve.js             Dev-only static server on 127.0.0.1:8765 for browser tests (never serves config.js)
 │  └─ stage_desktop.js     Stages allowlisted HTML/CSS/JS/vendor assets into gitignored src-tauri/dist/
 ├─ src-tauri/              Tauri v2 Windows desktop wrapper (cargo tauri dev / cargo tauri build)
@@ -83,9 +87,11 @@ Owner: a beginner on Windows who uses the app personally. The repo is **public**
 │  ├─ Cargo.toml
 │  └─ tauri.conf.json
 ├─ vendor/
+│  ├─ fonts/
+│  │  └─ newsreader-latin-opsz-normal.woff2
 │  ├─ tailwindcss-play-3.4.17.js
 │  ├─ lucide-1.79.0.min.js
-│  └─ README.md      vendored scripts metadata & upgrade steps
+│  └─ README.md      vendored scripts & fonts metadata + upgrade steps
 ├─ config.example.js   committed template (placeholders only)
 ├─ config.js           git-ignored, holds the owner's real key. Never read it, print it or commit it
 ├─ .agents/skills/modern-web-guidance/  git-ignored local copy of the modern-web-guidance skill (Apache-2.0, never edit)
