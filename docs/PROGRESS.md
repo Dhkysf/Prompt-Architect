@@ -12,7 +12,7 @@
 
 ## Next: Editor-page redesign → `v0.2.0`
 
-1. **Shared design system** (`css/app.css` tokens, typography, and shared components).
+1. **Done — Shared design system & JS decoupling** (`css/ui.css`, `css/themes/*.css`, attribute-driven `js/core/`, `css/legacy-state.css` bridge, `tools/ui-preview.html`, `tests/unit/ui_contract_test.js`).
 2. **Claude editor page** (`claude.html`).
 3. **Gemini editor page** (`gemini.html`).
 4. **GPT-5.1 editor page** (`gpt.html`).

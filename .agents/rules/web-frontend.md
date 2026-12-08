@@ -16,7 +16,8 @@ description: Frontend rules for HTML, CSS, and client-side JS: modern-web-guidan
 - Script load order in all editor HTML files: `config.js` → `js/core/settings.js` → `js/core/ui.js` → `js/core/net.js` → `js/core/parse.js` → `js/core/providers.js` → `js/core/history.js` → `js/core/page.js` → `js/pages/<page>.js`. Keep it.
 - Keep the UI language English and each page's colors and layout.
 - If you change shared UI (such as the API settings panel or navbar), update **all** editor pages so they stay in sync.
-- No inline CSS/JS in HTML; theme colors live in `js/themes/`.
+- No inline CSS/JS in HTML; theme tokens live in `css/themes/<page>.css` (and legacy Tailwind theme configs in `js/themes/`), shared dark design system components in `css/ui.css`, and temporary `css/legacy-state.css` bridges current pages until step 5.
+- **UI-state contract:** `js/core/` drives dynamic UI state via attributes and semantic classes rather than Tailwind utility strings: `data-tone="info|success|warning|error"` on `#statusBanner`, `data-empty="true|false"` on `#compiledOutput`, `data-loading="true"` on loading fields, `aria-pressed="true|false"` on format buttons, `hidden` property for visibility, `data-has-key="true|false"` on `#pa-settings-summary`, and `.history-item*` classes in `js/core/history.js`.
 - No inline `on*=` event handlers in HTML; use `data-action` attributes with delegated listeners in `js/core/page.js`.
 - No `innerHTML`, `outerHTML`, or `insertAdjacentHTML` in `js/` (use `createElement` and `textContent`).
 

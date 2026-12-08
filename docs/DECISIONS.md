@@ -121,3 +121,8 @@ Short date-free log of key technical decisions.
 - **Decision:** Commit project-authored `.agents/rules/` and `.agents/skills/`, while keeping the external Apache-2.0 `.agents/skills/modern-web-guidance/` copy git-ignored and unedited.
 - **Why:** Shares repo-specific agent context in git without tracking third-party skill files.
 - **Consequences:** `tests/unit/agents_test.js` skips git-ignored skill directories when validating committed skills.
+
+## ADR-25: Attribute-driven UI state and shared dark design system
+- **Decision:** Drive all dynamic UI state from `js/core/` using HTML attributes (`data-tone`, `data-empty`, `data-loading`, `aria-pressed`, `hidden`, `data-has-key`) and semantic `.history-item*` classes, backed by `css/ui.css` + `css/themes/<page>.css` (with temporary `css/legacy-state.css` for current pages until Tailwind Play is removed).
+- **Why:** Decouples core JS from Tailwind class names so each editor page can migrate cleanly without breaking existing behaviour.
+- **Consequences:** `tests/unit/ui_contract_test.js` enforces zero Tailwind utility strings in `js/`.

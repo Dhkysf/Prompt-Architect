@@ -30,11 +30,17 @@ description: Full repository directory tree and HTML script load order for Promp
 ├─ gemini.html                            markup + <link>/<script src> tags
 ├─ gpt.html                               markup + <link>/<script src> tags
 ├─ css/
+│  ├─ themes/
+│  │  ├─ claude.css                       Claude CSS custom-property tokens
+│  │  ├─ gemini.css                       Gemini CSS custom-property tokens
+│  │  └─ gpt.css                          GPT-5.1 CSS custom-property tokens
 │  ├─ app.css                             shared CSS rules
 │  ├─ claude.css                          Claude page CSS rules
 │  ├─ gemini.css                          Gemini page CSS rules
 │  ├─ gpt.css                             GPT-5.1 page CSS rules
-│  └─ index.css                           landing page CSS rules
+│  ├─ index.css                           landing page CSS rules
+│  ├─ legacy-state.css                    temporary attribute-state bridge (deleted in step 5)
+│  └─ ui.css                              shared dark design system components
 ├─ js/
 │  ├─ themes/
 │  │  ├─ claude.js                        Tailwind theme config for Claude
@@ -69,13 +75,16 @@ description: Full repository directory tree and HTML script load order for Promp
 │  │  ├─ repo_check_test.js  Git-free repo checks: keys, CDNs, innerHTML, inline code, .gitignore, vendor hashes
 │  │  ├─ serve_test.js     Dev server never serves config.js or its Windows name aliases
 │  │  ├─ settings_test.js  Settings priority, Remember/Forget & localhost errors
-│  │  └─ terrain_test.js   Deterministic terrain SVG, slope, and center-band clearance
+│  │  ├─ terrain_test.js   Deterministic terrain SVG, slope, and center-band clearance
+│  │  └─ ui_contract_test.js  Attribute-driven UI-state contract & no Tailwind in js/
 │  └─ run_all.js           Test runner executing all tests/unit/*_test.js files
 ├─ tools/
 │  ├─ assets.js            Shared strict asset allowlist for stage_desktop.js and serve.js
 │  ├─ gen_terrain.js       Deterministic SVG terrain generator for assets/hero-terrain.svg
 │  ├─ serve.js             Dev-only static server on 127.0.0.1:8765 (never serves config.js)
-│  └─ stage_desktop.js     Stages allowlisted HTML/CSS/JS/vendor assets into gitignored src-tauri/dist/
+│  ├─ stage_desktop.js     Stages allowlisted HTML/CSS/JS/vendor assets into gitignored src-tauri/dist/
+│  ├─ ui-preview.css       Styles for tools/ui-preview.html
+│  └─ ui-preview.html      Static 3-theme component gallery (not staged, not served)
 ├─ src-tauri/              Tauri v2 Windows desktop wrapper (cargo tauri dev / cargo tauri build)
 │  ├─ capabilities/default.json
 │  ├─ icons/

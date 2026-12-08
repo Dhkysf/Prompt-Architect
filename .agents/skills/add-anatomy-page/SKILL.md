@@ -19,8 +19,9 @@ description: >-
 
 ## 2. Files and lists to create or update
 1. `<page>.html`: Keep the exact script load order (`config.js` → `settings.js` → `ui.js` → `net.js` → `parse.js` → `providers.js` → `history.js` → `page.js` → `pages/<page>.js`) and all `#pa-provider` `<option>`s.
-2. `js/themes/<page>.js`: Tailwind theme colors for the page.
+2. `css/themes/<page>.css` (and `js/themes/<page>.js` during transition): CSS custom properties on `:root, [data-theme="<page>"]` for the page accent, orb, and `--sec-<key>` / `--sec-<key>-text` tokens, paired with `css/ui.css`.
 3. `css/<page>.css`: Page CSS including `.section-card:focus-within { background-color: #...; }` (required by `contrast_test.js`).
+4. UI-state contract: use `data-tone`, `data-empty`, `data-loading`, `aria-pressed`, `hidden`, `data-has-key`, and `.history-item*` classes (enforced by `tests/unit/ui_contract_test.js`).
 4. `js/pages/<page>.js`: Data-only `PA.initPage({...})` config (history key `pa_history_v1_<theme>` is automatic).
 5. `index.html` & `js/pages/index.js`: Add the landing page card and keyboard shortcut.
 6. All editor HTML files (`claude.html`, `gemini.html`, `gpt.html`, `<page>.html`): Update navbar page-switcher tabs.
