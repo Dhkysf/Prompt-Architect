@@ -7,6 +7,7 @@
 }
 
 :root {
+    color-scheme: dark;
     --bg: #060608;
     --surface: #111116;
     --surface-chip: #16161e;
@@ -157,6 +158,7 @@ body {
     flex-shrink: 0;
     padding: 4px 2px;
     border-radius: 10px;
+    view-transition-name: pa-brand;
 }
 
 .brand-mark {
@@ -816,5 +818,64 @@ body {
     .kbd-hint,
     .provider-row li {
         border: 1px solid ButtonText;
+    }
+}
+
+/* Cross-document View Transitions */
+@view-transition {
+    navigation: auto;
+}
+
+@keyframes pa-vt-fade-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes pa-vt-fade-in-up {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+}
+
+::view-transition-group(*) {
+    animation-duration: 220ms;
+    animation-timing-function: ease-out;
+}
+
+::view-transition-old(root) {
+    animation: 180ms ease-out both pa-vt-fade-out;
+}
+
+::view-transition-new(root) {
+    animation: 220ms ease-out both pa-vt-fade-in-up;
+}
+
+::view-transition-group(pa-nav) {
+    z-index: 10;
+}
+
+::view-transition-group(pa-brand),
+::view-transition-group(pa-tab-indicator) {
+    z-index: 11;
+}
+
+::view-transition-old(pa-brand),
+::view-transition-new(pa-brand) {
+    height: 100%;
+    object-fit: none;
+    object-position: left center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition {
+        navigation: none;
+    }
+
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none;
     }
 }

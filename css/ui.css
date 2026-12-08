@@ -41,7 +41,7 @@
 }
 
 html {
-    background: var(--bg);
+    background: var(--bg, #060608);
     color: var(--text);
     scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
 }
@@ -179,6 +179,7 @@ button:disabled {
     justify-content: space-between;
     gap: 14px;
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+    view-transition-name: pa-nav;
 }
 
 .pa-nav::before {
@@ -216,6 +217,7 @@ button:disabled {
     letter-spacing: -0.01em;
     white-space: nowrap;
     flex-shrink: 0;
+    view-transition-name: pa-brand;
 }
 
 .pa-brand-mark {
@@ -232,6 +234,8 @@ button:disabled {
 }
 
 .pa-tab {
+    position: relative;
+    isolation: isolate;
     padding: 6px 13px;
     border-radius: 999px;
     border: 1px solid transparent;
@@ -249,9 +253,19 @@ button:disabled {
 
 .pa-tab[aria-current="page"] {
     color: var(--text);
-    border-color: rgba(var(--accent-rgb), 0.65);
+}
+
+.pa-tab[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+    border: 1px solid rgba(var(--accent-rgb), 0.65);
     background: rgba(var(--accent-rgb), 0.12);
     box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.18);
+    pointer-events: none;
+    view-transition-name: pa-tab-indicator;
 }
 
 .pa-nav-actions {
@@ -379,6 +393,7 @@ button:disabled {
     font-size: clamp(2rem, 4.2vw, 3.3rem);
     line-height: 1.08;
     letter-spacing: -0.025em;
+    view-transition-name: pa-hero-title;
 }
 
 .pa-hero-title__muted {
@@ -1208,5 +1223,77 @@ button:disabled {
 
     .pa-field--span2 {
         grid-column: span 1;
+    }
+}
+
+/* Cross-document View Transitions */
+@view-transition {
+    navigation: auto;
+}
+
+@keyframes pa-vt-fade-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes pa-vt-fade-in-up {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+}
+
+::view-transition-group(*) {
+    animation-duration: 220ms;
+    animation-timing-function: ease-out;
+}
+
+::view-transition-old(root) {
+    animation: 180ms ease-out both pa-vt-fade-out;
+}
+
+::view-transition-new(root) {
+    animation: 220ms ease-out both pa-vt-fade-in-up;
+}
+
+::view-transition-group(pa-nav) {
+    z-index: 10;
+}
+
+::view-transition-group(pa-brand),
+::view-transition-group(pa-tab-indicator) {
+    z-index: 11;
+}
+
+::view-transition-old(pa-brand),
+::view-transition-new(pa-brand) {
+    height: 100%;
+    object-fit: none;
+    object-position: left center;
+}
+
+::view-transition-old(pa-hero-title),
+::view-transition-new(pa-hero-title) {
+    height: 100%;
+    object-fit: none;
+    object-position: center top;
+}
+
+::view-transition-old(pa-tab-indicator),
+::view-transition-new(pa-tab-indicator) {
+    width: 100%;
+    height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition {
+        navigation: none;
+    }
+
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none;
     }
 }
