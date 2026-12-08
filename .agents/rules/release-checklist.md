@@ -18,6 +18,7 @@ description: Step-by-step manual release checklist for building and publishing a
 cargo about generate --config src-tauri/about.toml --manifest-path src-tauri/Cargo.toml --output-file THIRD-PARTY-LICENSES.txt src-tauri/about.hbs
 ```
 - Update `tests/helpers/desktop_crates.json` if runtime crates changed.
+- Re-run `node tools/capture_screenshots.js` when the UI changes, and commit the PNGs.
 
 ## 3. Run automated checks
 - `node tests/run_all.js`
