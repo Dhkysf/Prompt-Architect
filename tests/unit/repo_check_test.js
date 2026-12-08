@@ -208,4 +208,24 @@ for (const docFile of vendorHashes.keys()) {
 }
 report("vendor SHA-384 hashes match vendor/README.md", vendorProblems);
 
+// 11. No duplicate id attributes in HTML
+const idAttrRe = /\sid\s*=\s*["']([^"']+)["']/gi;
+const dupIdProblems = [];
+for (const file of htmlFiles) {
+    const text = fs.readFileSync(file, "utf8");
+    const seen = new Map();
+    for (const m of text.matchAll(tagRe)) {
+        const line = text.slice(0, m.index).split("\n").length;
+        for (const idMatch of m[0].matchAll(idAttrRe)) {
+            const id = idMatch[1];
+            if (seen.has(id)) {
+                dupIdProblems.push(`${rel(file)}:${line}: duplicate id "${id}" (first at line ${seen.get(id)})`);
+            } else {
+                seen.set(id, line);
+            }
+        }
+    }
+}
+report("no duplicate id attributes in HTML", dupIdProblems);
+
 process.exit(failed ? 1 : 0);
