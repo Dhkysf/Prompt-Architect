@@ -161,12 +161,13 @@ for (const m of uiCss.matchAll(/(--glass-[a-z0-9-]+)\s*:\s*rgba\(\s*(\d+)\s*,\s*
 for (const req of ["--glass-nav", "--glass-card", "--glass-card-focus", "--glass-inset", "--glass-panel"]) {
     assert.ok(glassTokens[req], `Missing ${req} rgba() token in css/ui.css`);
 }
+assert.ok(glassTokens["--glass-panel"].alpha >= 0.96, `Expected --glass-panel alpha >= 0.96, got ${glassTokens["--glass-panel"].alpha}`);
 
 function rgbToHex([r, g, b]) {
     return "#" + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
 }
 
-for (const page of ["gemini", "gpt"]) {
+for (const page of ["claude", "gemini", "gpt"]) {
     const themeCss = fs.readFileSync(path.join(ROOT, "css", "themes", `${page}.css`), "utf8");
     const themeTokens = {};
     for (const m of themeCss.matchAll(/(--[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{6})\s*;/g)) {
@@ -179,7 +180,8 @@ for (const page of ["gemini", "gpt"]) {
     const surfaces = [
         ["ds:bg", bgHex],
         ["ds:surface", themeTokens["--surface"]],
-        ["ds:surface-2", themeTokens["--surface-2"]]
+        ["ds:surface-2", themeTokens["--surface-2"]],
+        ["ds:--glass-panel-opaque", rgbToHex(glassTokens["--glass-panel"].rgb)]
     ];
     for (const [gName, gVal] of Object.entries(glassTokens)) {
         surfaces.push([`ds:${gName}`, rgbToHex(blend(gVal.rgb, bgRgb, gVal.alpha))]);

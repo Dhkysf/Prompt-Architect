@@ -18,7 +18,7 @@
     --glass-card: rgba(17, 17, 22, 0.78);
     --glass-card-focus: rgba(24, 24, 32, 0.90);
     --glass-inset: rgba(9, 9, 13, 0.78);
-    --glass-panel: rgba(14, 14, 20, 0.94);
+    --glass-panel: rgba(17, 17, 22, 0.98);
     --tone-success-bg: rgba(6, 44, 31, 0.78);
     --tone-success-border: rgba(16, 185, 129, 0.45);
     --tone-success-text: #a7f3d0;
@@ -304,14 +304,16 @@ button:disabled {
     position: absolute;
     top: calc(100% + 10px);
     right: 0;
-    width: min(560px, 100%);
+    width: min(760px, calc(100vw - 32px));
+    max-width: 100%;
     padding: 18px;
     border-radius: 18px;
     border: 1px solid var(--border-strong);
-    background: var(--glass-panel);
-    -webkit-backdrop-filter: blur(18px);
-    backdrop-filter: blur(18px);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    background-color: var(--surface);
+    background-color: var(--glass-panel);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.88), 0 8px 22px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     z-index: 50;
 }
 
@@ -577,6 +579,8 @@ button:disabled {
     font-family: var(--font-sans);
     font-size: 0.78rem;
     font-weight: 500;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .pa-btn-ghost:hover {
@@ -646,7 +650,7 @@ button:disabled {
 
 .pa-col-head {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 10px;
     margin-bottom: 12px;
@@ -659,8 +663,11 @@ button:disabled {
     font-size: 1.3rem;
     color: var(--text);
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    row-gap: 6px;
     gap: 8px;
+    min-width: 0;
 }
 
 .pa-badge {
@@ -672,6 +679,8 @@ button:disabled {
     border: 1px solid var(--border);
     background: var(--surface);
     color: var(--muted);
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .pa-sections-stack {
@@ -967,7 +976,7 @@ button:disabled {
 /* Form controls inside dropdowns */
 .pa-form-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.45fr) minmax(0, 1.1fr);
     gap: 12px;
     margin-bottom: 12px;
 }
@@ -1162,15 +1171,17 @@ button:disabled {
         gap: 5px;
     }
 
+    .pa-section-hint {
+        display: none;
+    }
+}
+
+@media (max-width: 640px) {
     .pa-form-grid {
         grid-template-columns: 1fr;
     }
 
     .pa-field--span2 {
         grid-column: span 1;
-    }
-
-    .pa-section-hint {
-        display: none;
     }
 }
