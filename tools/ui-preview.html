@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prompt Architect — UI Component Preview</title>
+    <link rel="stylesheet" href="../css/ui.css">
+    <link rel="stylesheet" href="../css/themes/claude.css">
+    <link rel="stylesheet" href="../css/themes/gemini.css">
+    <link rel="stylesheet" href="../css/themes/gpt.css">
+    <link rel="stylesheet" href="ui-preview.css">
+</head>
+<body>
+    <main class="preview-shell">
+        <header class="preview-header">
+            <h1>Prompt Architect UI Preview</h1>
+            <p>All shared components from <code>css/ui.css</code> rendered side by side in Claude, Gemini, and GPT-5.1 themes.</p>
+        </header>
+
+        <div class="preview-grid">
+            <!-- CLAUDE -->
+            <section class="preview-col pa-page" data-theme="claude" aria-label="Claude theme preview">
+                <div class="pa-header">
+                    <div class="pa-nav">
+                        <a class="pa-brand" href="../index.html"><span>Prompt Architect</span></a>
+                        <nav class="pa-tabs" aria-label="Claude preview tabs">
+                            <a class="pa-tab" href="../claude.html" aria-current="page">Claude</a>
+                            <a class="pa-tab" href="../gemini.html">Gemini</a>
+                            <a class="pa-tab" href="../gpt.html">GPT-5.1</a>
+                        </nav>
+                        <div class="pa-nav-actions">
+                            <span class="pa-nav-pill" data-has-key="true"><span class="pa-key-dot" aria-hidden="true"></span>API settings</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="preview-stack">
+                    <div class="pa-hero">
+                        <p class="pa-eyebrow"><span class="pa-eyebrow-dot" aria-hidden="true"></span>Claude anatomy · 6 parts</p>
+                        <h2 class="pa-hero-title">
+                            <span class="pa-hero-title__muted">The anatomy of</span>
+                            <span class="pa-hero-title__bright">a Claude prompt.</span>
+                        </h2>
+                    </div>
+
+                    <div class="pa-idea-card">
+                        <label class="pa-idea-label" for="prev-claude-idea">Describe your idea in plain words</label>
+                        <textarea id="prev-claude-idea" class="pa-idea-textarea" rows="2">Build a 90-day launch plan for my AI task manager.</textarea>
+                        <div class="pa-idea-footer">
+                            <div class="pa-chips">
+                                <span class="pa-chips-label">Try:</span>
+                                <button type="button" class="pa-chip">SaaS MVP</button>
+                                <button type="button" class="pa-chip">Load example</button>
+                            </div>
+                            <button type="button" class="pa-btn-orb">
+                                <span>Architect Claude Prompt</span>
+                                <span class="pa-orb" aria-hidden="true">&rarr;</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="pa-status" data-tone="info" role="status">
+                        <div class="pa-status__body"><span>Info: Loaded reference example.</span></div>
+                        <button type="button" class="pa-status__close" aria-label="Dismiss">&times;</button>
+                    </div>
+                    <div class="pa-status" data-tone="success" role="status">
+                        <div class="pa-status__body"><span>Success: Prompt architected.</span></div>
+                        <button type="button" class="pa-status__close" aria-label="Dismiss">&times;</button>
+                    </div>
+
+                    <div class="pa-section-card" data-section="role">
+                        <div class="pa-section-bar" aria-hidden="true"></div>
+                        <div class="pa-section-body">
+                            <div class="pa-section-head">
+                                <label class="pa-section-label" for="prev-claude-role">1. Role</label>
+                                <span class="pa-section-hint">Persona &amp; priority</span>
+                            </div>
+                            <textarea id="prev-claude-role" class="pa-section-textarea" rows="2">Act as a senior go-to-market strategist.</textarea>
+                        </div>
+                    </div>
+
+                    <div class="pa-section-card" data-section="task">
+                        <div class="pa-section-bar" aria-hidden="true"></div>
+                        <div class="pa-section-body">
+                            <div class="pa-section-head">
+                                <label class="pa-section-label" for="prev-claude-task">2. Task (loading)</label>
+                                <span class="pa-section-hint">Core deliverable</span>
+                            </div>
+                            <textarea id="prev-claude-task" class="pa-section-textarea" data-loading="true" rows="2">Architecting...</textarea>
+                        </div>
+                    </div>
+
+                    <div class="pa-output-panel">
+                        <div class="pa-output-bar">
+                            <div class="pa-segmented">
+                                <button type="button" class="pa-segment-btn" aria-pressed="true">Clean</button>
+                                <button type="button" class="pa-segment-btn" aria-pressed="false">XML</button>
+                            </div>
+                            <span class="pa-char-count">128 chars · ~32 tokens</span>
+                        </div>
+                        <div class="pa-output-scroll">
+                            <pre class="pa-output-pre" data-empty="false">Act as a senior go-to-market strategist.</pre>
+                        </div>
+                        <div class="pa-output-actions">
+                            <button type="button" class="pa-btn-orb">
+                                <span>Copy Claude Prompt</span>
+                                <span class="pa-orb pa-orb--sm" aria-hidden="true">&rarr;</span>
+                            </button>
+                            <button type="button" class="pa-btn-pill">Download .md</button>
+                        </div>
+                        <div class="pa-legend">
+                            <span class="pa-legend-item"><span class="pa-legend-dot dot-claude-role"></span>Role</span>
+                            <span class="pa-legend-item"><span class="pa-legend-dot dot-claude-task"></span>Task</span>
+                            <span class="pa-legend-item"><span class="pa-legend-dot dot-claude-context"></span>Context</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- GEMINI -->
+            <section class="preview-col pa-page" data-theme="gemini" aria-label="Gemini theme preview">
+                <div class="pa-header">
+                    <div class="pa-nav">
+                        <a class="pa-brand" href="../index.html"><span>Prompt Architect</span></a>
+                        <nav class="pa-tabs" aria-label="Gemini preview tabs">
+                            <a class="pa-tab" href="../claude.html">Claude</a>
+                            <a class="pa-tab" href="../gemini.html" aria-current="page">Gemini</a>
+                            <a class="pa-tab" href="../gpt.html">GPT-5.1</a>
+                        </nav>
+                        <div class="pa-nav-actions">
+                            <span class="pa-nav-pill" data-has-key="false"><span class="pa-key-dot" aria-hidden="true"></span>API settings</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="preview-stack">
+                    <div class="pa-hero">
+                        <p class="pa-eyebrow"><span class="pa-eyebrow-dot" aria-hidden="true"></span>Gemini anatomy · 3 zones · 6 parts</p>
+                        <h2 class="pa-hero-title">
+                            <span class="pa-hero-title__muted">The anatomy of</span>
+                            <span class="pa-hero-title__bright">a Gemini prompt.</span>
+                        </h2>
+                    </div>
+
+                    <div class="pa-dropdown-panel">
+                        <div class="pa-dropdown-head">
+                            <span>API settings</span>
+                            <span class="pa-dropdown-meta">Gemini</span>
+                        </div>
+                        <div class="pa-form-grid">
+                            <div>
+                                <label class="pa-label" for="prev-gem-prov">Provider</label>
+                                <select id="prev-gem-prov" class="pa-select">
+                                    <option>Gemini</option>
+                                    <option>OpenAI</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="pa-label" for="prev-gem-key">API key</label>
+                                <div class="pa-input-wrap">
+                                    <input id="prev-gem-key" class="pa-input pa-input--with-eye" type="password" placeholder="Paste API key">
+                                    <button type="button" class="pa-eye-btn" aria-label="Show API key" aria-pressed="false">Show</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="pa-label" for="prev-gem-model">Model</label>
+                                <input id="prev-gem-model" class="pa-input" type="text" placeholder="gemini-3-flash-preview">
+                            </div>
+                        </div>
+                        <div class="pa-panel-footer">
+                            <label class="pa-checkbox-label"><input type="checkbox" checked> Remember on this browser</label>
+                            <button type="button" class="pa-btn-pill">Test connection</button>
+                        </div>
+                    </div>
+
+                    <div class="pa-status" data-tone="warning" role="status">
+                        <div class="pa-status__body"><span>Warning: Storage blocked.</span></div>
+                        <button type="button" class="pa-status__close" aria-label="Dismiss">&times;</button>
+                    </div>
+
+                    <div class="pa-zone">
+                        <span class="pa-zone-title">① Top — Rules that anchor reasoning</span>
+                        <div class="pa-section-card" data-section="role">
+                            <div class="pa-section-bar" aria-hidden="true"></div>
+                            <div class="pa-section-body">
+                                <div class="pa-section-head">
+                                    <label class="pa-section-label" for="prev-gem-role">Role <span class="pa-section-tag">&lt;role&gt;</span></label>
+                                </div>
+                                <textarea id="prev-gem-role" class="pa-section-textarea" rows="2">You are a senior commercial lawyer.</textarea>
+                            </div>
+                        </div>
+                        <div class="pa-section-card" data-section="constraints">
+                            <div class="pa-section-bar" aria-hidden="true"></div>
+                            <div class="pa-section-body">
+                                <div class="pa-section-head">
+                                    <label class="pa-section-label" for="prev-gem-con">Constraints <span class="pa-section-tag">&lt;constraints&gt;</span></label>
+                                </div>
+                                <textarea id="prev-gem-con" class="pa-section-textarea" rows="2">Quote clause numbers.</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pa-output-panel">
+                        <div class="pa-output-bar">
+                            <div class="pa-segmented">
+                                <button type="button" class="pa-segment-btn" aria-pressed="true">XML</button>
+                                <button type="button" class="pa-segment-btn" aria-pressed="false">Markdown</button>
+                            </div>
+                            <span class="pa-char-count">0 chars · ~0 tokens</span>
+                        </div>
+                        <div class="pa-output-scroll">
+                            <pre class="pa-output-pre" data-empty="true">Your architected Gemini prompt will appear here...</pre>
+                        </div>
+                        <div class="pa-legend">
+                            <span class="pa-legend-item"><span class="pa-legend-dot dot-gemini-role"></span>Role</span>
+                            <span class="pa-legend-item"><span class="pa-legend-dot dot-gemini-constraints"></span>Constraints</span>
+                            <span class="pa-legend-item"><span class="pa-legend-dot dot-gemini-context"></span>Context</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- GPT-5.1 -->
+            <section class="preview-col pa-page" data-theme="gpt" aria-label="GPT-5.1 theme preview">
+                <div class="pa-header">
+                    <div class="pa-nav">
+                        <a class="pa-brand" href="../index.html"><span>Prompt Architect</span></a>
+                        <nav class="pa-tabs" aria-label="GPT-5.1 preview tabs">
+                            <a class="pa-tab" href="../claude.html">Claude</a>
+                            <a class="pa-tab" href="../gemini.html">Gemini</a>
+                            <a class="pa-tab" href="../gpt.html" aria-current="page">GPT-5.1</a>
+                        </nav>
+                        <div class="pa-nav-actions">
+                            <span class="pa-nav-pill" data-has-key="true"><span class="pa-key-dot" aria-hidden="true"></span>API settings</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="preview-stack">
+                    <div class="pa-hero">
+                        <p class="pa-eyebrow"><span class="pa-eyebrow-dot" aria-hidden="true"></span>GPT-5.1 anatomy · 8 layers</p>
+                        <h2 class="pa-hero-title">
+                            <span class="pa-hero-title__muted">The anatomy of</span>
+                            <span class="pa-hero-title__bright">a GPT-5.1 prompt.</span>
+                        </h2>
+                    </div>
+
+                    <div class="pa-dropdown-panel">
+                        <div class="pa-dropdown-head">
+                            <span>History</span>
+                            <span class="pa-dropdown-meta">2 saved</span>
+                        </div>
+                        <ul class="history-list">
+                            <li class="history-item">
+                                <div class="history-item__info">
+                                    <time class="history-item__time">12:30</time>
+                                    <span class="history-item__title">GreenGather sustainable events</span>
+                                </div>
+                                <div class="history-item__actions">
+                                    <button type="button" class="history-item__btn">Restore</button>
+                                    <button type="button" class="history-item__btn">Delete</button>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="pa-status" data-tone="error" role="status">
+                        <div class="pa-status__body"><span>Error: Add your API key.</span></div>
+                        <button type="button" class="pa-status__close" aria-label="Dismiss">&times;</button>
+                    </div>
+
+                    <div class="pa-section-card" data-section="role">
+                        <div class="pa-section-bar" aria-hidden="true"></div>
+                        <div class="pa-section-body">
+                            <div class="pa-section-head">
+                                <label class="pa-section-label" for="prev-gpt-role">1. Role</label>
+                                <span class="pa-section-hint">Agent identity</span>
+                            </div>
+                            <textarea id="prev-gpt-role" class="pa-section-textarea" rows="2">You are "GreenGather," an autonomous agent.</textarea>
+                        </div>
+                    </div>
+
+                    <div class="pa-section-card" data-section="objective">
+                        <div class="pa-section-bar" aria-hidden="true"></div>
+                        <div class="pa-section-body">
+                            <div class="pa-section-head">
+                                <label class="pa-section-label" for="prev-gpt-obj">2. Primary Objective</label>
+                                <span class="pa-section-hint">Core goal</span>
+                            </div>
+                            <textarea id="prev-gpt-obj" class="pa-section-textarea" rows="2">Provide concise, actionable answers.</textarea>
+                        </div>
+                    </div>
+
+                    <div class="pa-output-panel">
+                        <div class="pa-output-bar">
+                            <div class="pa-segmented">
+                                <button type="button" class="pa-segment-btn" aria-pressed="true">Clean</button>
+                                <button type="button" class="pa-segment-btn" aria-pressed="false">Markdown</button>
+                            </div>
+                            <span class="pa-char-count">96 chars · ~24 tokens</span>
+                        </div>
+                        <div class="pa-output-scroll">
+                            <pre class="pa-output-pre" data-empty="false">You are "GreenGather," an autonomous agent.</pre>
+                        </div>
+                        <div class="pa-output-actions">
+                            <button type="button" class="pa-btn-orb">
+                                <span>Copy GPT-5.1 Prompt</span>
+                                <span class="pa-orb pa-orb--sm" aria-hidden="true">&rarr;</span>
+                            </button>
+                            <button type="button" class="pa-btn-pill">Download .md</button>
+                        </div>
+                        <div class="pa-legend">
+                            <span class="pa-legend-item"><span class="pa-legend-dot dot-gpt-role"></span>Role</span>
+                            <span class="pa-legend-item"><span class="pa-legend-dot dot-gpt-objective"></span>Objective</span>
+                            <span class="pa-legend-item"><span class="pa-legend-dot dot-gpt-scope"></span>Scope</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+</body>
+</html>

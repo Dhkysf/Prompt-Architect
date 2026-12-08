@@ -1,0 +1,27 @@
+:root,
+[data-theme="gemini"] {
+    --bg: #060608;
+    --surface: #111116;
+    --surface-2: #181820;
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #f5f5f7;
+    --muted: #9293a0;
+    --accent: #4285f4;
+    --accent-text: #669df6;
+    --accent-rgb: 66, 133, 244;
+    --orb-hi: #dbeafe;
+    --orb-mid: #5b96f7;
+    --orb-lo: #1d4ed8;
+    --sec-role: #4285f4;
+    --sec-role-text: #669df6;
+    --sec-constraints: #9b72cb;
+    --sec-constraints-text: #a982d6;
+    --sec-output: #d96570;
+    --sec-output-text: #e07781;
+    --sec-context: #34a853;
+    --sec-context-text: #34a853;
+    --sec-task: #fbbc04;
+    --sec-task-text: #fbbc04;
+    --sec-final: #4fd1c5;
+    --sec-final-text: #4fd1c5;
+}

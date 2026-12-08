@@ -1,0 +1,27 @@
+:root,
+[data-theme="claude"] {
+    --bg: #060608;
+    --surface: #111116;
+    --surface-2: #181820;
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #f5f5f7;
+    --muted: #9293a0;
+    --accent: #d97757;
+    --accent-text: #e59073;
+    --accent-rgb: 217, 119, 87;
+    --orb-hi: #fde4d8;
+    --orb-mid: #e68666;
+    --orb-lo: #9c4023;
+    --sec-role: #3b82f6;
+    --sec-role-text: #60a5fa;
+    --sec-task: #d97757;
+    --sec-task-text: #e59073;
+    --sec-context: #14b8a6;
+    --sec-context-text: #14b8a6;
+    --sec-reasoning: #ea580c;
+    --sec-reasoning-text: #f97316;
+    --sec-stop: #db2777;
+    --sec-stop-text: #f472b6;
+    --sec-output: #9333ea;
+    --sec-output-text: #c084fc;
+}

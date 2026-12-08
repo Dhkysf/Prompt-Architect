@@ -1,0 +1,31 @@
+:root,
+[data-theme="gpt"] {
+    --bg: #060608;
+    --surface: #111116;
+    --surface-2: #181820;
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #f5f5f7;
+    --muted: #9293a0;
+    --accent: #10a37f;
+    --accent-text: #2dd4a8;
+    --accent-rgb: 16, 163, 127;
+    --orb-hi: #ccfbf1;
+    --orb-mid: #2dd4a8;
+    --orb-lo: #0a6b53;
+    --sec-role: #5b8def;
+    --sec-role-text: #5b8def;
+    --sec-objective: #e04f3e;
+    --sec-objective-text: #f26c5c;
+    --sec-scope: #16a34a;
+    --sec-scope-text: #16a34a;
+    --sec-tone: #f97316;
+    --sec-tone-text: #f97316;
+    --sec-structure: #7c3aed;
+    --sec-structure-text: #a78bfa;
+    --sec-tools: #f472b6;
+    --sec-tools-text: #f472b6;
+    --sec-verbosity: #eab308;
+    --sec-verbosity-text: #eab308;
+    --sec-closing: #22c55e;
+    --sec-closing-text: #22c55e;
+}
