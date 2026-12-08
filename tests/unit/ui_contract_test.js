@@ -339,10 +339,17 @@ const cases = [
             assert.ok(
                 reducedBlocks.some(b =>
                     /@view-transition\s*\{[^}]*\bnavigation\s*:\s*none\b/.test(b) &&
-                    /::view-transition-[^{]*\{[^}]*\banimation\s*:\s*none\b/.test(b)
+                    /::view-transition-[^{]*\{[^}]*\banimation\s*:\s*none\s*!important\b/.test(b)
                 ),
                 `${page}: stylesheets must disable view transitions under prefers-reduced-motion: reduce`
             );
+            for (const vtType of ["home", "enter", "forward", "backward"]) {
+                assert.match(
+                    combined,
+                    new RegExp(`html:active-view-transition-type\\(${vtType}\\)`),
+                    `${page}: stylesheets must define html:active-view-transition-type(${vtType}) rules`
+                );
+            }
         }
     }],
     ["every view-transition-name in css/ matches at most one element per page and pa-tab-indicator is scoped to [aria-current=\"page\"]", () => {
@@ -376,10 +383,13 @@ const cases = [
             cssRulesByFile.set(rel, entries);
         }
 
+        const linkNames = ["pa-link-claude", "pa-link-gemini", "pa-link-gpt"];
         const indexNames = new Set((cssRulesByFile.get("css/index.css") || []).map(e => e.name));
-        assert.ok(indexNames.has("pa-brand"), "css/index.css must declare view-transition-name: pa-brand");
+        for (const req of ["pa-brand", ...linkNames]) {
+            assert.ok(indexNames.has(req), `css/index.css must declare view-transition-name: ${req}`);
+        }
         const uiNames = new Set((cssRulesByFile.get("css/ui.css") || []).map(e => e.name));
-        for (const req of ["pa-brand", "pa-nav", "pa-tab-indicator", "pa-hero-title"]) {
+        for (const req of ["pa-brand", "pa-nav", "pa-tab-indicator", "pa-hero-title", ...linkNames]) {
             assert.ok(uiNames.has(req), `css/ui.css must declare view-transition-name: ${req}`);
         }
 
@@ -397,21 +407,40 @@ const cases = [
         }
 
         function parseHtmlElements(html) {
+            const voidTags = new Set([
+                "area", "base", "br", "col", "embed", "hr", "img", "input",
+                "link", "meta", "param", "source", "track", "wbr"
+            ]);
             const elements = [];
-            for (const m of html.matchAll(/<([a-zA-Z][a-zA-Z0-9-]*)(\s+[^>]*)?>/g)) {
+            const stack = [];
+            for (const m of html.matchAll(/<\/?([a-zA-Z][a-zA-Z0-9-]*)(\s+[^>]*?)?\s*(\/?)>/g)) {
+                const full = m[0];
                 const tag = m[1].toLowerCase();
+                if (full.startsWith("</")) {
+                    for (let i = stack.length - 1; i >= 0; i -= 1) {
+                        if (stack[i].tag === tag) {
+                            stack.length = i;
+                            break;
+                        }
+                    }
+                    continue;
+                }
                 const rawAttrs = m[2] || "";
                 const attrs = {};
                 for (const am of rawAttrs.matchAll(/([a-zA-Z_:][a-zA-Z0-9_.:-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g)) {
                     attrs[am[1].toLowerCase()] = am[2] ?? am[3] ?? am[4] ?? "";
                 }
                 const classes = new Set((attrs.class || "").split(/\s+/).filter(Boolean));
-                elements.push({ tag, classes, attrs });
+                const el = { tag, classes, attrs, ancestors: stack.slice() };
+                elements.push(el);
+                if (!voidTags.has(tag) && m[3] !== "/") {
+                    stack.push(el);
+                }
             }
             return elements;
         }
 
-        function matchSimpleSelector(el, sel) {
+        function matchCompoundSelector(el, sel) {
             let s = sel.replace(/::?[a-zA-Z-]+(?:\([^)]*\))?/g, "").trim();
             assert.ok(s && !/[\s>+~]/.test(s), `Unsupported selector for view-transition-name check: "${sel}"`);
             let tag = null;
@@ -446,6 +475,26 @@ const cases = [
             return true;
         }
 
+        function matchSelector(el, sel) {
+            const parts = sel.trim().split(/\s+/).filter(Boolean);
+            assert.ok(parts.length > 0, `Empty selector in view-transition-name check`);
+            if (!matchCompoundSelector(el, parts[parts.length - 1])) return false;
+            let idx = el.ancestors.length - 1;
+            for (let p = parts.length - 2; p >= 0; p -= 1) {
+                let found = false;
+                while (idx >= 0) {
+                    if (matchCompoundSelector(el.ancestors[idx], parts[p])) {
+                        found = true;
+                        idx -= 1;
+                        break;
+                    }
+                    idx -= 1;
+                }
+                if (!found) return false;
+            }
+            return true;
+        }
+
         const appPages = ["index.html", ...Object.values(PAGES)];
         for (const page of appPages) {
             const html = fs.readFileSync(path.join(ROOT, page), "utf8");
@@ -457,12 +506,15 @@ const cases = [
             const nameCounts = new Map();
             for (const cssRel of loadedCss) {
                 for (const { name, selectors } of cssRulesByFile.get(cssRel) || []) {
-                    const matched = elements.filter(el => selectors.some(sel => matchSimpleSelector(el, sel)));
+                    const matched = elements.filter(el => selectors.some(sel => matchSelector(el, sel)));
                     nameCounts.set(name, (nameCounts.get(name) || 0) + matched.length);
                 }
             }
             for (const [name, count] of nameCounts.entries()) {
                 assert.ok(count <= 1, `${page}: view-transition-name "${name}" matched ${count} elements (must be <= 1)`);
+            }
+            for (const reqLink of linkNames) {
+                assert.strictEqual(nameCounts.get(reqLink), 1, `${page}: view-transition-name "${reqLink}" must match exactly 1 element`);
             }
         }
     }],
@@ -479,6 +531,16 @@ const cases = [
             assert.strictEqual(matches.length, 1, `${page}: expected exactly 1 aria-current="page" tab, found ${matches.length}`);
             assert.match(matches[0], /\bclass\s*=\s*["'][^"']*\bpa-tab\b/, `${page}: active tab must have class pa-tab`);
             assert.match(matches[0], new RegExp(`\\bhref\\s*=\\s*["']${page}["']`), `${page}: active tab href must match ${page}`);
+        }
+    }],
+    ["every page loads js/core/transitions.js in <head> without defer or async", () => {
+        for (const page of ["index.html", ...Object.values(PAGES)]) {
+            const html = fs.readFileSync(path.join(ROOT, page), "utf8");
+            const headMatch = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i);
+            assert.ok(headMatch, `${page}: missing <head>`);
+            const scriptMatch = headMatch[1].match(/<script\b([^>]*\bsrc\s*=\s*["']js\/core\/transitions\.js["'][^>]*)>/i);
+            assert.ok(scriptMatch, `${page}: <head> must load js/core/transitions.js`);
+            assert.strictEqual(/\b(?:defer|async)\b/i.test(scriptMatch[1]), false, `${page}: transitions.js must not use defer or async`);
         }
     }]
 ];
