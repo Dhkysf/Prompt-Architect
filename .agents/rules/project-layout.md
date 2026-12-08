@@ -63,6 +63,7 @@ description: Full repository directory tree and HTML script load order for Promp
 │  │  ├─ desktop_test.js   Tauri external-link handler, staging script, keyring, and config
 │  │  ├─ fetch_test.js     Rate limits, non-JSON, Base URL & provider casing
 │  │  ├─ history_test.js   Per-page prompt history, XSS safety, and storage errors
+│  │  ├─ icons_test.js     Lucide icon subset parity, coverage, and generator hash check
 │  │  ├─ page_test.js      Page controller, golden compiled output, and toggles
 │  │  ├─ parse_test.js     Shared response parsing & validation
 │  │  ├─ repo_check_test.js  Git-free repo checks: keys, CDNs, innerHTML, inline code, .gitignore, vendor hashes
@@ -74,6 +75,7 @@ description: Full repository directory tree and HTML script load order for Promp
 │  └─ run_all.js           Test runner executing all tests/unit/*_test.js files
 ├─ tools/
 │  ├─ assets.js            Shared strict asset allowlist for stage_desktop.js and serve.js
+│  ├─ gen_icons.js         Generates vendor/lucide-icons-1.79.0.js from SHA-384-verified Lucide UMD
 │  ├─ gen_terrain.js       Deterministic SVG terrain generator for assets/hero-terrain.svg
 │  ├─ serve.js             Dev-only static server on 127.0.0.1:8765 (never serves config.js)
 │  ├─ stage_desktop.js     Stages allowlisted HTML/CSS/JS/vendor assets into gitignored src-tauri/dist/
@@ -87,6 +89,7 @@ description: Full repository directory tree and HTML script load order for Promp
 ├─ vendor/
 │  ├─ fonts/newsreader-latin-opsz-normal.woff2
 │  ├─ lucide-1.79.0.min.js
+│  ├─ lucide-icons-1.79.0.js
 │  └─ README.md
 ├─ config.example.js
 ├─ config.js               git-ignored, holds owner's real key (never read/print/commit)
