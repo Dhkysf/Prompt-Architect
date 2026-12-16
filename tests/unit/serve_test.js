@@ -11,7 +11,7 @@ const expected = {
     "/config.js": 404, "/CONFIG.JS": 404, "/config.js.": 404, "/config.js%20": 404,
     "/config.js::$DATA": 404, "/CONFIG~1.JS": 404, "/js/../config.js": 404,
     "/../README.md": 403, "/.git/config": 404, "/index.html": 200,
-    "/AUDIT.md": 404, "/README.md": 404, "/tools/serve.js": 404,
+    "/AUDIT.md": 404, "/DESIGN.md": 404, "/README.md": 404, "/tools/serve.js": 404,
     "/docs/screenshots/index.png": 404,
     "/src-tauri/Cargo.toml": 404, "/js/foo.local.js": 404
 };
@@ -35,6 +35,7 @@ fs.writeFileSync(path.join(tmp, "docs", "screenshots", "index.png"), "png");
 fs.writeFileSync(path.join(tmp, ".git", "config"), "[core]\n");
 fs.writeFileSync(path.join(tmp, "config.js"), "window.PA_CONFIG={};\n");
 fs.writeFileSync(path.join(tmp, "AUDIT.md"), "# audit\n");
+fs.writeFileSync(path.join(tmp, "DESIGN.md"), "# design\n");
 fs.writeFileSync(path.join(tmp, "README.md"), "# readme\n");
 fs.writeFileSync(path.join(tmp, "src-tauri", "Cargo.toml"), "[package]\n");
 fs.writeFileSync(path.join(tmp, "js", "foo.local.js"), "console.log(1);\n");
