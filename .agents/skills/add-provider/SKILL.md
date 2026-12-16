@@ -19,13 +19,13 @@ curl.exe -i -X OPTIONS "<PROVIDER_CHAT_OR_MESSAGES_URL>" -H "Origin: null" -H "A
 
 - Replace `authorization` with `x-api-key` (or the provider's required headers) if it does not use `Authorization: Bearer`.
 - Confirm `Access-Control-Allow-Origin` allows `null` or `*`, and `Access-Control-Allow-Headers` explicitly lists the required headers (`*` does **not** cover `Authorization` in browsers).
-- If CORS fails, do **not** add it as a web preset (record it in `docs/PROGRESS.md` backlog for desktop-only or `custom` use).
+- If CORS fails, do **not** add it as a web preset. If it is useful in the Tauri desktop app (where Rust HTTP has no CORS), add it with `desktopOnly: true` in `PROVIDER_META` so the web build hides it and falls back to Gemini with an info banner.
 
 ## 2. Verify docs and model ID
 - Check the provider's official API docs for: endpoint URL, auth header kind (`gemini`, `anthropic`, or `openai`), structured JSON mode (`json_schema` strict vs `json_object`), and a real current model ID (never guess model IDs from memory).
 
 ## 3. Update code and HTML
-- `js/core/settings.js`: Add the `PROVIDER_META` entry (`id`, `label`, `kind`, `baseUrl`, `keyHeader`, `jsonMode`, optional `defaultModel`, `modelPlaceholder`, `keyUrl`).
+- `js/core/settings.js`: Add the `PROVIDER_META` entry (`id`, `label`, `kind`, `baseUrl`, `keyHeader`, `jsonMode`, optional `defaultModel`, `modelPlaceholder`, `keyUrl`, optional `desktopOnly: true`).
 - `js/core/providers.js`: Update only if a new `kind` or request/response handling is needed.
 - `claude.html`, `gemini.html`, `gpt.html`: Add `<option value="<id>">...</option>` to `#pa-provider`.
 - `src-tauri/capabilities/default.json`: Add `"https://<keyUrl-host>/*"` to `opener:allow-open-url`.

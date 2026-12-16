@@ -42,10 +42,10 @@ Short date-free log of key technical decisions.
 - **Why:** Keeps secrets out of plaintext `localStorage` on disk and prevents in-flight `secrets_load` / `secret_set` calls from resurrecting forgotten keys.
 - **Consequences:** `js/core/settings.js` strips `*ApiKey` from `localStorage` on desktop and migrates legacy `localStorage` keys on startup.
 
-## ADR-09: Preset providers require `Origin: null` CORS
-- **Decision:** Include a provider as a preset only when its API passes CORS preflight from `Origin: null`.
-- **Why:** The web build must work when double-clicked as `file://`. xAI (`Access-Control-Allow-Headers: *`) and Fireworks (no CORS) were excluded from web presets.
-- **Consequences:** Unsupported CORS providers can still be tried via `custom` in the desktop app or a local proxy.
+## ADR-09: Preset providers require `Origin: null` CORS for web (desktop-only presets allowed)
+- **Decision:** Include a provider as a web preset only when its API passes CORS preflight from `Origin: null`. Providers that fail browser CORS (xAI and Fireworks) are included as **presets in desktop only** (`desktopOnly: true` in `PROVIDER_META`), hidden on the web with an info-banner fallback to Gemini.
+- **Why:** The web build must work when double-clicked as `file://`, whereas the desktop app sends requests from Rust (`reqwest`, no CORS).
+- **Consequences:** Desktop users get xAI and Fireworks presets out of the box; web users never see them or hit CORS errors, and can still use CORS-enabled gateways via `custom`.
 
 ## ADR-10: Provider-native structured output modes
 - **Decision:** Call Anthropic directly with forced `tool_use` and `anthropic-dangerous-direct-browser-access: true`; use `json_object` (with required keys appended to the system prompt) for DeepSeek; use strict `json_schema` for other OpenAI-compatible providers.

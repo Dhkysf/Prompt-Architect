@@ -7,7 +7,7 @@
   - `7d2c59f`: Added web platform rules and git-ignored `.agents/skills/modern-web-guidance/`.
   - `a21664e`, `749060a`: Vendored Newsreader variable font (SIL OFL 1.1) and updated vendor/third-party notices.
   - `28543a1`, `4c8699e`, `cdbc353`: Added deterministic terrain generator (`tools/gen_terrain.js`), cinematic landing page (`index.html`, `css/index.css`, `js/pages/index.js`), and index/contrast/vendor-hash/staging tests.
-  - `20f81ee`: Sloped terrain into the floor and cleared the center column.
+  - **Done — `cargo audit` & desktop-only xAI / Fireworks presets** (updated `serde_json` to `1.0.157` and `serde*` to `1.0.230` in `src-tauri/Cargo.lock`, regenerated `THIRD-PARTY-LICENSES.txt`, added `src-tauri/audit.toml` with justified ignores for 4 unmaintained non-Windows transitive crates, added `cargo audit` to `.agents/rules/release-checklist.md`; added `xai` and `fireworks` presets with `desktopOnly: true`, web fallback + info banner, desktop `<select>` injection, keyring storage, `default.json` opener origins, key redaction, unit tests, and updated `ADR-09` / `README.md`).
   - Restructured agent context into slim `AGENTS.md`, scoped `.agents/rules/`, `.agents/skills/`, `docs/DECISIONS.md`, `docs/PROGRESS.md`, and `tests/unit/agents_test.js`.
 
 ## Next: Editor-page redesign → `v0.2.0`
@@ -33,6 +33,4 @@
 
 ## Backlog
 
-- Add xAI and Fireworks presets in the desktop build only (Rust HTTP has no browser CORS restriction).
-- Add `cargo audit` to `.agents/rules/release-checklist.md`.
 - Consider splitting `js/core/settings.js` if it grows further post-`v0.2.0`.

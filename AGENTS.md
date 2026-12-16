@@ -5,15 +5,15 @@ Rules for AI coding agents working in this repository. Read this file fully befo
 ## 1. Project
 
 **Prompt Architect** is a static, zero-build web app (plus a Tauri v2 Windows desktop wrapper) that expands a short idea into a structured prompt across three editor pages (`claude.html`, `gemini.html`, `gpt.html`) linked from `index.html`.
-It supports 10 providers (Gemini, OpenAI, Anthropic, OpenRouter, Groq, DeepSeek, Mistral, Together AI, Cerebras, and `custom` OpenAI-compatible such as 9router) configured via `config.js` or the in-page API settings panel.
-Owner: a beginner on Windows who uses the app personally. The repo is **public** on GitHub.
+It supports 12 providers (Gemini, OpenAI, Anthropic, OpenRouter, Groq, DeepSeek, Mistral, Together AI, Cerebras, desktop-only xAI/Fireworks, and `custom` such as 9router) via `config.js` or API settings.
+Owner: a beginner on Windows. The repo is **public** on GitHub.
 
 ## 2. Hard technical constraints
 
 The app must work when the owner double-clicks the HTML file (`file://`):
 
 - Use classic `<script src="...">` tags only. **No** `type="module"`, `import`, or `export` (blocked on `file://`).
-- **No** `fetch()` of local files and no `.json` config. Config stays a `.js` file that sets `window.PA_CONFIG`.
+- **No** `fetch()` of local files or `.json` config. Config stays `.js` setting `window.PA_CONFIG`.
 - No build step, no npm, no bundler, no framework, no new CDN dependency unless the owner asks.
 - A missing `config.js` must never crash the page (fresh clones and GitHub Pages do not have it). `js/core/settings.js` falls back to defaults.
 - Shared logic goes in `js/core/` (one file per job, each an IIFE): public API stays on `window.PA`, private cross-file internals go on `window.PA._` (never bare globals), and cross-file calls resolve at call time. Page-specific logic goes in `js/pages/`. If you change shared UI (for example the API settings panel), update **all** editor pages so they stay in sync.
@@ -28,9 +28,9 @@ The app must work when the owner double-clicks the HTML file (`file://`):
 - Header rules per kind:
   - `gemini`: `x-goog-api-key`
   - `anthropic`: `x-api-key`, `anthropic-version: 2023-06-01`, `anthropic-dangerous-direct-browser-access: true`
-  - `openai` presets (`openai`, `openrouter`, `groq`, `deepseek`, `mistral`, `together`, `cerebras`): `Authorization: Bearer`
+  - `openai` presets (`openai`, `openrouter`, `groq`, `deepseek`, `mistral`, `together`, `cerebras`, `xai`, `fireworks`): `Authorization: Bearer`
   - `custom`: `x-api-key` by default (or `Authorization: Bearer` when `customKeyHeader` is `"authorization"`), and no auth header when the key is empty. Never use `?key=` in a URL.
-- Never open, edit, or `git add` `config.js`. Never use `git add -f`.
+- Never open, edit, or `git add` `config.js` (or `git add -f`).
 - Committed files contain placeholders only (for example `AIza...your-key...`). No local paths (`C:\`, `E:\`), emails, or personal data.
 - If you find a real key in tracked files or in git history: **stop**, do not commit or push, and tell the owner to revoke the key in Google AI Studio / OpenRouter. Deleting the commit is not enough.
 
@@ -59,7 +59,7 @@ Run these and report the results in your reply:
 1. `node --check` on `js/core/*.js` and `js/pages/*.js` (if Node is missing, skip and say so).
 2. `node tests/run_all.js` (all cases must pass). New logic in `js/core/` gets a case in the matching `tests/unit/*_test.js` file in the same commit.
 3. Run when git works, from the repo root with `git -C "<repo root>" ...`:
-   - `git -C "<repo root>" diff --cached | Select-String -Pattern "AIza[0-9A-Za-z_-]{35}|sk-or-v1-[0-9a-f]{20,}|sk-ant-[A-Za-z0-9_-]{20,}|sk-proj-[A-Za-z0-9_-]{20,}|gsk_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{32,}"` must print nothing.
+   - `git -C "<repo root>" diff --cached | Select-String -Pattern "AIza[0-9A-Za-z_-]{35}|sk-or-v1-[0-9a-f]{20,}|sk-ant-[A-Za-z0-9_-]{20,}|sk-proj-[A-Za-z0-9_-]{20,}|gsk_[A-Za-z0-9]{20,}|xai-[A-Za-z0-9_-]{20,}|fw_[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9]{32,}"` must print nothing.
    - `git -C "<repo root>" check-ignore -v config.js` must show the `.gitignore` rule.
    - `git -C "<repo root>" ls-files config.js` must print nothing.
    - If git reports "must be run in a work tree", skip these and say so in the reply. Do not fail silently.

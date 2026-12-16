@@ -119,9 +119,11 @@ You can skip `config.js` and enter your key directly in the collapsible **API se
 | **Mistral** | [console.mistral.ai/api-keys](https://console.mistral.ai/api-keys) | `json_schema` | Strict structured outputs (e.g. `mistral-small-latest`) |
 | **Together AI** | [api.together.ai/settings/api-keys](https://api.together.ai/settings/api-keys) | `json_schema` | Strict structured outputs (e.g. `meta-llama/Llama-3.3-70B-Instruct-Turbo`) |
 | **Cerebras** | [cloud.cerebras.ai](https://cloud.cerebras.ai) | `json_schema` | Strict structured outputs (e.g. `gpt-oss-120b`) |
+| **xAI (Grok)** | [console.x.ai](https://console.x.ai) | `json_schema` | **Desktop app only** (e.g. `grok-4.7`) |
+| **Fireworks AI** | [app.fireworks.ai/settings/users/api-keys](https://app.fireworks.ai/settings/users/api-keys) | `json_schema` | **Desktop app only** (e.g. `accounts/fireworks/models/kimi-k2p5`) |
 | **OpenAI-compatible (custom)** | Your gateway | `json_schema` | Any `/v1` endpoint such as 9router (`http://localhost:20128/v1`) |
 
-Providers without browser CORS support (for example xAI or Fireworks) are not listed as presets, but you can still try them via **OpenAI-compatible (custom)**.
+xAI and Fireworks are available as presets in the desktop app only because their APIs do not support browser CORS from `file://`. Web users can still use any CORS-enabled `/v1` gateway via **OpenAI-compatible (custom)**.
 
 ## Troubleshooting
 
@@ -146,7 +148,7 @@ Providers without browser CORS support (for example xAI or Fireworks) are not li
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| `provider` | `"gemini"` | Provider id: `"gemini"`, `"openai"`, `"anthropic"`, `"openrouter"`, `"groq"`, `"deepseek"`, `"mistral"`, `"together"`, `"cerebras"`, or `"custom"` |
+| `provider` | `"gemini"` | Provider id: `"gemini"`, `"openai"`, `"anthropic"`, `"openrouter"`, `"groq"`, `"deepseek"`, `"mistral"`, `"together"`, `"cerebras"`, `"xai"` (desktop only), `"fireworks"` (desktop only), or `"custom"` |
 | `<id>ApiKey` | `""` | API key for that provider (e.g. `geminiApiKey`, `openaiApiKey`, `anthropicApiKey`, ...) |
 | `<id>Model` | `""` (`"gemini-3-flash-preview"` for Gemini) | Model ID for that provider (e.g. `openaiModel`, `anthropicModel`, `deepseekModel`, ...) |
 | `customBaseUrl` | `"http://localhost:20128/v1"` | OpenAI-compatible base URL ending in `/v1` |
@@ -259,6 +261,7 @@ Then open `http://localhost:8765/index.html` in your browser.
 │  │  └─ secrets.rs
 │  ├─ about.hbs
 │  ├─ about.toml
+│  ├─ audit.toml
 │  ├─ build.rs
 │  ├─ Cargo.lock
 │  ├─ Cargo.toml
