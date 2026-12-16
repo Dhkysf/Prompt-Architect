@@ -20,7 +20,7 @@ description: >-
 ## 2. Files and lists to create or update
 Adding a page = `<page>.html` + `css/themes/<page>.css` + `js/pages/<page>.js` + `PAGES` / `expectedHtml` + golden snapshot.
 
-1. `<page>.html`: Keep the exact script load order (`config.js` → `settings.js` → `ui.js` → `net.js` → `parse.js` → `providers.js` → `history.js` → `page.js` → `pages/<page>.js`) and all `#pa-provider` `<option>`s.
+1. `<page>.html`: Keep the exact script load order (`config.js` → `providers-meta.js` → `settings-store.js` → `settings.js` → `ui.js` → `net.js` → `parse.js` → `providers.js` → `history.js` → `page.js` → `pages/<page>.js`) and all `#pa-provider` `<option>`s.
 2. `css/themes/<page>.css`: CSS custom properties on `:root, [data-theme="<page>"]` for the page accent, orb, and `--sec-<key>` / `--sec-<key>-text` tokens, paired with `css/ui.css` (checked by `contrast_test.js`).
 3. UI-state contract: use `data-tone`, `data-empty`, `data-loading`, `aria-pressed`, `hidden`, `data-has-key`, and `.history-item*` classes, with no inline styles (enforced by `tests/unit/ui_contract_test.js` and `tests/unit/repo_check_test.js`).
 4. `js/pages/<page>.js`: Data-only `PA.initPage({...})` config (history key `pa_history_v1_<theme>` is automatic).

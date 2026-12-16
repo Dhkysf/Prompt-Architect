@@ -25,7 +25,7 @@ curl.exe -i -X OPTIONS "<PROVIDER_CHAT_OR_MESSAGES_URL>" -H "Origin: null" -H "A
 - Check the provider's official API docs for: endpoint URL, auth header kind (`gemini`, `anthropic`, or `openai`), structured JSON mode (`json_schema` strict vs `json_object`), and a real current model ID (never guess model IDs from memory).
 
 ## 3. Update code and HTML
-- `js/core/settings.js`: Add the `PROVIDER_META` entry (`id`, `label`, `kind`, `baseUrl`, `keyHeader`, `jsonMode`, optional `defaultModel`, `modelPlaceholder`, `keyUrl`, optional `desktopOnly: true`).
+- `js/core/providers-meta.js`: Add the `PROVIDER_META` entry (`id`, `label`, `kind`, `baseUrl`, `keyHeader`, `jsonMode`, optional `defaultModel`, `modelPlaceholder`, `keyUrl`, optional `desktopOnly: true`).
 - `js/core/providers.js`: Update only if a new `kind` or request/response handling is needed.
 - `claude.html`, `gemini.html`, `gpt.html`: Add `<option value="<id>">...</option>` to `#pa-provider`.
 - `src-tauri/capabilities/default.json`: Add `"https://<keyUrl-host>/*"` to `opener:allow-open-url`.

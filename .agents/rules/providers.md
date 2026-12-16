@@ -1,13 +1,13 @@
 ---
 trigger: glob
-globs: "js/core/providers.js, js/core/settings.js, js/core/net.js, js/core/parse.js"
+globs: "js/core/providers.js, js/core/providers-meta.js, js/core/settings-store.js, js/core/settings.js, js/core/net.js, js/core/parse.js"
 description: Provider integration rules: provider kinds, header rules per kind, structured JSON modes, retry/timeout/redaction behavior, settings priority, and model-ID verification.
 ---
 
 # Provider & Networking Rules
 
 ## Providers and kinds
-- Supported presets in `PROVIDER_META` (`js/core/settings.js`):
+- Supported presets in `PROVIDER_META` (`js/core/providers-meta.js`):
   - `gemini` (`kind: "gemini"`, default model `gemini-3-flash-preview`)
   - `anthropic` (`kind: "anthropic"`)
   - `openai` (`kind: "openai"`), `openrouter`, `groq`, `deepseek`, `mistral`, `together`, `cerebras`, plus `desktopOnly: true` presets `xai` and `fireworks`

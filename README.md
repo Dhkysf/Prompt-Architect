@@ -218,6 +218,16 @@ Then open `http://localhost:8765/index.html` in your browser.
 │  └─ ui.css
 ├─ js/
 │  ├─ core/
+│  │  ├─ history.js
+│  │  ├─ net.js
+│  │  ├─ page.js
+│  │  ├─ parse.js
+│  │  ├─ providers.js
+│  │  ├─ providers-meta.js
+│  │  ├─ settings.js
+│  │  ├─ settings-store.js
+│  │  ├─ transitions.js
+│  │  └─ ui.js
 │  └─ pages/
 ├─ tests/
 │  ├─ helpers/

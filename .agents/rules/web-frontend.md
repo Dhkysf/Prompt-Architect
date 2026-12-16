@@ -13,7 +13,7 @@ description: Frontend rules for HTML, CSS, and client-side JS: modern-web-guidan
 - **No `legacy-scan`** unless the owner asks for a modernization audit.
 
 ## Page structure and script order
-- Script load order in all editor HTML files: `config.js` → `js/core/settings.js` → `js/core/ui.js` → `js/core/net.js` → `js/core/parse.js` → `js/core/providers.js` → `js/core/history.js` → `js/core/page.js` → `js/pages/<page>.js`. Keep it.
+- Script load order in all editor HTML files: `config.js` → `js/core/providers-meta.js` → `js/core/settings-store.js` → `js/core/settings.js` → `js/core/ui.js` → `js/core/net.js` → `js/core/parse.js` → `js/core/providers.js` → `js/core/history.js` → `js/core/page.js` → `js/pages/<page>.js`. Keep it.
 - Keep the UI language English and each page's colors and layout.
 - Read `DESIGN.md` before any visual change. When you change a token in `css/themes/` or `css/ui.css`, update `DESIGN.md` in the same commit (`tests/unit/design_md_test.js` enforces it). Optional lint: `npx.cmd -y -p @google/design.md designmd lint DESIGN.md` (needs network once; never add npm files to the repo; expected: 0 errors; orphaned-tokens warnings for section colours are accepted).
 - If you change shared UI (such as the API settings panel or navbar), update **all** editor pages so they stay in sync.

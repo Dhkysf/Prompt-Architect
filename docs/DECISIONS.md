@@ -151,3 +151,8 @@ Short date-free log of key technical decisions.
 - **Decision:** Replace the blue four-point star `src-tauri/app-icon.svg` with `assets/app-icon.svg` (the double-diamond `.pa-brand-mark` / `.brand-mark` SVG in a lavender→violet gradient on a dark rounded square with a soft violet glow), regenerate `src-tauri/icons/` from it (keeping only `bundle.icon` files), and link it as `<link rel="icon" href="assets/app-icon.svg" type="image/svg+xml">` on all 4 pages.
 - **Why:** Unifies the Windows installer, taskbar, README, and browser tab icon with the navbar brand mark across every page.
 - **Consequences:** `tests/unit/repo_check_test.js` enforces the favicon link and allowlist inclusion, and `tests/unit/desktop_test.js` enforces `src-tauri/icons/` contents.
+
+## ADR-31: Split `js/core/settings.js` into `providers-meta.js`, `settings-store.js`, and `settings.js`
+- **Decision:** Split `js/core/settings.js` (~612 lines) into three classic IIFE scripts loaded in order: `js/core/providers-meta.js` (`PROVIDER_META`, `DEFAULT_CONFIG`, URL/provider normalization), `js/core/settings-store.js` (`localStorage` persistence, desktop keyring queue, `getActiveSettings`, `waitForSettingsReady`), and `js/core/settings.js` (`PA.initApiSettings` panel DOM wiring only), keeping every `PA` / `PA._` export name and storage format identical.
+- **Why:** Keeps every file in `js/core/` under 400 lines with a single clear responsibility while preserving `file://`, `tools/serve.js`, and strict Tauri CSP compatibility.
+- **Consequences:** `tests/unit/ui_contract_test.js` enforces the `<script>` load order, the 400-line cap on `js/core/*.js`, and preservation of all pre-split `PA._` exports.

@@ -21,7 +21,7 @@ description: Tauri v2 desktop wrapper rules covering Rust HTTP client, URL/proxy
 - Desktop API keys live in Windows Credential Manager (`keyring` crate, service `com.promptarchitect.desktop`, entries `<provider>.com.promptarchitect.desktop`) via `secrets_load`, `secret_set`, and `secret_delete`.
 - Validation: `id` matches `^[a-z0-9_-]{1,32}$`, `key <= 512` bytes, `MAX_LOAD_IDS = 64`.
 - Commands are registered explicitly in `src-tauri/build.rs` (`AppManifest`) and allowed in `src-tauri/capabilities/default.json`.
-- `js/core/settings.js` never writes `*ApiKey` to `localStorage` in desktop mode, migrates legacy `localStorage` keys on startup, and guards Remember/Forget races with `forgetEpoch` and `keyringChain`.
+- `js/core/settings-store.js` (and `js/core/settings.js`) never writes `*ApiKey` to `localStorage` in desktop mode, migrates legacy `localStorage` keys on startup, and guards Remember/Forget races with `forgetEpoch` and `keyringChain`.
 
 ## Capabilities & opener scope (`src-tauri/capabilities/default.json`)
 - `opener:allow-open-url` allows only the exact provider "Get a key" origins from `PROVIDER_META` (`keyUrl`). Never allow wildcard `https://*`, `opener:default`, `opener:allow-open-path`, or `opener:allow-reveal-item-in-dir`.

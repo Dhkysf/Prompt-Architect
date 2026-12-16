@@ -45,7 +45,9 @@ description: Full repository directory tree and HTML script load order for Promp
 │  └─ ui.css                              shared dark design system components
 ├─ js/
 │  ├─ core/
-│  │  ├─ settings.js   storage key, DEFAULT_CONFIG, PROVIDER_META, settings & API settings panel
+│  │  ├─ providers-meta.js  PROVIDER_META, DEFAULT_CONFIG, URL/provider normalization helpers
+│  │  ├─ settings-store.js  storage key, localStorage read/write/clear, desktop keyring queue, getActiveSettings
+│  │  ├─ settings.js   API settings panel DOM wiring (PA.initApiSettings)
 │  │  ├─ transitions.js  directional cross-document View Transition types (loaded in <head>)
 │  │  ├─ ui.js         initIcons, showStatus, hideStatus, copyText, desktop external-link handler
 │  │  ├─ net.js        secret extraction/sanitizing, rate-limit wait, non-JSON errors, fetchWithRetry
@@ -104,4 +106,4 @@ description: Full repository directory tree and HTML script load order for Promp
 ├─ .gitattributes, .gitignore, AUDIT.md (git-ignored), DESIGN.md, LICENSE, README.md, THIRD-PARTY-LICENSES.txt, AGENTS.md
 ```
 
-Script load order in all editor HTML files: `js/core/transitions.js` (in `<head>`) → `config.js` → `js/core/settings.js` → `js/core/ui.js` → `js/core/net.js` → `js/core/parse.js` → `js/core/providers.js` → `js/core/history.js` → `js/core/page.js` → `js/pages/<page>.js`.
+Script load order in all editor HTML files: `js/core/transitions.js` (in `<head>`) → `config.js` → `js/core/providers-meta.js` → `js/core/settings-store.js` → `js/core/settings.js` → `js/core/ui.js` → `js/core/net.js` → `js/core/parse.js` → `js/core/providers.js` → `js/core/history.js` → `js/core/page.js` → `js/pages/<page>.js`.

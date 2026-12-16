@@ -8,7 +8,7 @@
   - `a21664e`, `749060a`: Vendored Newsreader variable font (SIL OFL 1.1) and updated vendor/third-party notices.
   - `28543a1`, `4c8699e`, `cdbc353`: Added deterministic terrain generator (`tools/gen_terrain.js`), cinematic landing page (`index.html`, `css/index.css`, `js/pages/index.js`), and index/contrast/vendor-hash/staging tests.
   - **Done — `cargo audit` & desktop-only xAI / Fireworks presets** (updated `serde_json` to `1.0.157` and `serde*` to `1.0.230` in `src-tauri/Cargo.lock`, regenerated `THIRD-PARTY-LICENSES.txt`, added `src-tauri/audit.toml` with justified ignores for 4 unmaintained non-Windows transitive crates, added `cargo audit` to `.agents/rules/release-checklist.md`; added `xai` and `fireworks` presets with `desktopOnly: true`, web fallback + info banner, desktop `<select>` injection, keyring storage, `default.json` opener origins, key redaction, unit tests, and updated `ADR-09` / `README.md`).
-  - Restructured agent context into slim `AGENTS.md`, scoped `.agents/rules/`, `.agents/skills/`, `docs/DECISIONS.md`, `docs/PROGRESS.md`, and `tests/unit/agents_test.js`.
+  - **Done — Split `js/core/settings.js` into 3 classic scripts** (`js/core/providers-meta.js`, `js/core/settings-store.js`, `js/core/settings.js` panel-only with named inner functions; updated `claude.html`, `gemini.html`, `gpt.html`, `tests/unit/ui_contract_test.js`, `tests/unit/desktop_test.js`, rules/skills/README, and `ADR-31`).
 
 ## Next: Editor-page redesign → `v0.2.0`
 
@@ -33,4 +33,4 @@
 
 ## Backlog
 
-- Consider splitting `js/core/settings.js` if it grows further post-`v0.2.0`.
+- None.
