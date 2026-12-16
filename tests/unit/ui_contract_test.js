@@ -588,6 +588,26 @@ const cases = [
                 `<span id="copyBtnText">Copy __MODEL__ Prompt</span>`
             )
         );
+    }],
+    ["idea footer uses deterministic two-column grid and stacks below 640px", () => {
+        const css = fs.readFileSync(path.join(ROOT, "css", "ui.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+        assert.match(
+            css,
+            /\.pa-idea-footer\s*\{[^}]*\bdisplay\s*:\s*grid\s*;[^}]*\bgrid-template-columns\s*:\s*minmax\(0,\s*1fr\)\s+auto\s*;/,
+            "css/ui.css: .pa-idea-footer must use display: grid; grid-template-columns: minmax(0, 1fr) auto;"
+        );
+        assert.match(
+            css,
+            /\.pa-idea-footer\s+\.pa-btn-orb\s*\{[^}]*\balign-self\s*:\s*end\s*;/,
+            "css/ui.css: .pa-idea-footer .pa-btn-orb must declare align-self: end;"
+        );
+        const media640 = css.match(/@media\s*\(\s*max-width\s*:\s*640px\s*\)\s*\{([\s\S]*?)\n\}/);
+        assert.ok(media640, "css/ui.css: missing @media (max-width: 640px) block");
+        assert.match(
+            media640[1],
+            /\.pa-idea-footer\s*\{[^}]*\bgrid-template-columns\s*:\s*1fr\s*;/,
+            "css/ui.css: @media (max-width: 640px) must stack .pa-idea-footer to 1fr"
+        );
     }]
 ];
 

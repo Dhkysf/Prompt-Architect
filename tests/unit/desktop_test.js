@@ -552,6 +552,7 @@ const cases = [
             actual.sort();
             const expected = [
                 "LICENSE",
+                "assets/app-icon.svg",
                 "assets/hero-terrain.svg",
                 "claude.html",
                 "css/index.css",
@@ -587,6 +588,24 @@ const cases = [
         } finally {
             fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5 });
         }
+    }],
+    ["src-tauri/icons contains only bundle.icon files plus 128x128@2x.png and all exist", () => {
+        const conf = JSON.parse(fs.readFileSync(path.join(ROOT, "src-tauri", "tauri.conf.json"), "utf8"));
+        const iconsDir = path.join(ROOT, "src-tauri", "icons");
+        const expected = new Set([...conf.bundle.icon, "icons/128x128@2x.png"]);
+        for (const relIcon of expected) {
+            const full = path.join(ROOT, "src-tauri", relIcon);
+            assert.ok(fs.existsSync(full) && fs.statSync(full).isFile(), `Missing icon: src-tauri/${relIcon}`);
+        }
+        const actual = [];
+        (function walkIcons(dir) {
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                const full = path.join(dir, entry.name);
+                if (entry.isDirectory()) walkIcons(full);
+                else actual.push("icons/" + path.relative(iconsDir, full).split(path.sep).join("/"));
+            }
+        })(iconsDir);
+        assert.deepStrictEqual(actual.sort(), [...expected].sort());
     }]
 ];
 

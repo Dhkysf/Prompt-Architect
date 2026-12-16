@@ -5,6 +5,7 @@ const path = require("path");
 const vm = require("vm");
 
 const { ROOT: root, PAGES } = require("../helpers/harness");
+const { collectAllowedAssets } = require("../../tools/assets");
 const skipDirs = new Set([".git", ".codegraph", "node_modules"]);
 const skipRelDirs = new Set(["src-tauri/target", "src-tauri/dist", "src-tauri/gen"]);
 const binaryExts = new Set([".png", ".ico", ".icns", ".woff2"]);
@@ -330,5 +331,24 @@ for (const file of htmlFiles) {
     }
 }
 report("no circled-digit characters (U+2460-U+2473) in HTML", circledDigitProblems);
+
+// 15. Every page links assets/app-icon.svg as its icon and it is allowlisted
+const iconProblems = [];
+const iconSvgPath = path.join(root, "assets", "app-icon.svg");
+if (!fs.existsSync(iconSvgPath)) {
+    iconProblems.push("assets/app-icon.svg does not exist");
+}
+const iconLinkRe = /<link\b[^>]*\brel\s*=\s*["']icon["'][^>]*\bhref\s*=\s*["']assets\/app-icon\.svg["'][^>]*\btype\s*=\s*["']image\/svg\+xml["'][^>]*>/i;
+for (const page of expectedHtml) {
+    const text = fs.readFileSync(path.join(root, page), "utf8");
+    if (!iconLinkRe.test(text)) {
+        iconProblems.push(`${page}: missing <link rel="icon" href="assets/app-icon.svg" type="image/svg+xml">`);
+    }
+}
+const allowedAssets = collectAllowedAssets(root);
+if (!allowedAssets.files.has("assets/app-icon.svg")) {
+    iconProblems.push("assets/app-icon.svg is not in collectAllowedAssets()");
+}
+report("every page links assets/app-icon.svg as its icon and it is allowlisted", iconProblems);
 
 process.exit(failed ? 1 : 0);
