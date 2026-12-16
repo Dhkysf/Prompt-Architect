@@ -23,6 +23,7 @@
 9. **Done — README refresh & screenshot tool** (added `tools/capture_screenshots.js` + `docs/screenshots/{index,claude,gemini,gpt}.png`, refreshed `README.md` with icon, Shields badges, Download/browser CTAs, screenshots, feature overview, 3-column anatomies table, and collapsed developer docs, plus `screenshots_test.js` and `README.md` link/asset guards).
 10. **Done — Gemini zone number badges** (replaced circled-digit characters in `gemini.html` and `tools/ui-preview.html` with 18 px `.pa-zone-num` badges in `css/ui.css` + visually hidden `Zone N:` prefixes, added circled-digit `repo_check_test.js` guard and `contrast_test.js` check, and refreshed `docs/screenshots/gemini.png`).
 11. **Done — `DESIGN.md` design system & drift guard** (added `DESIGN.md` with `version: alpha` YAML front matter + canonical sections sourced from `css/ui.css`, `css/index.css`, `css/transitions.css`, and `css/themes/*.css`; added `tests/unit/design_md_test.js` + `serve_test.js` `/DESIGN.md` 404 check; wired into `AGENTS.md`, `web-frontend.md`, `project-layout.md`, `add-anatomy-page/SKILL.md`, `README.md`, and `ADR-29`).
+12. **Done — `DESIGN.md` spec linter compliance** (replaced `clamp(...)` in `typography.display`/`h1` with max dimensions while keeping `clamp(...)` in prose, moved 17 `borderColor` entries to `## Components` prose, documented intentional `orphaned-tokens` for `--sec-<key>`, added offline dimension & component-key guards in `tests/unit/design_md_test.js`, and noted accepted warnings in `.agents/rules/web-frontend.md`).
 
 ## Open manual checks
 

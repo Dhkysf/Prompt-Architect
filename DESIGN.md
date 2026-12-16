@@ -89,13 +89,13 @@ colors:
 typography:
   display:
     fontFamily: "'Newsreader', Georgia, 'Times New Roman', serif"
-    fontSize: "clamp(38px, 6.2vw, 84px)"
+    fontSize: "84px"
     fontWeight: 500
     lineHeight: 1.05
     letterSpacing: "-0.025em"
   h1:
     fontFamily: "'Newsreader', Georgia, 'Times New Roman', serif"
-    fontSize: "clamp(2rem, 4.2vw, 3.3rem)"
+    fontSize: "3.3rem"
     fontWeight: 500
     lineHeight: 1.08
     letterSpacing: "-0.025em"
@@ -156,61 +156,49 @@ components:
   nav-pill:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.text}"
-    borderColor: "{colors.border-strong}"
     rounded: "{rounded.full}"
   tab:
     backgroundColor: "transparent"
     textColor: "{colors.muted}"
-    borderColor: "transparent"
     rounded: "{rounded.full}"
   tab-active:
     backgroundColor: "{colors.surface-2}"
     textColor: "{colors.text}"
-    borderColor: "{colors.border-strong}"
     rounded: "{rounded.full}"
   eyebrow:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.muted}"
-    borderColor: "{colors.border-strong}"
     rounded: "{rounded.full}"
   idea-card:
     backgroundColor: "{colors.glass-card}"
     textColor: "{colors.text}"
-    borderColor: "{colors.border}"
     rounded: "{rounded.3xl}"
   btn-orb:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.text}"
-    borderColor: "{colors.border-strong}"
     rounded: "{rounded.full}"
   chip:
     backgroundColor: "{colors.surface-2}"
     textColor: "{colors.muted}"
-    borderColor: "{colors.border}"
     rounded: "{rounded.full}"
   section-card:
     backgroundColor: "{colors.glass-card}"
     textColor: "{colors.text}"
-    borderColor: "{colors.border}"
     rounded: "{rounded.lg}"
   zone:
     backgroundColor: "{colors.glass-inset}"
     textColor: "{colors.muted}"
-    borderColor: "{colors.border-strong}"
     rounded: "{rounded.xl}"
   zone-num:
     backgroundColor: "transparent"
     textColor: "{colors.gemini-accent-text}"
-    borderColor: "{colors.gemini-accent}"
     rounded: "{rounded.full}"
   output-panel:
     backgroundColor: "{colors.glass-card}"
     textColor: "{colors.text}"
-    borderColor: "{colors.border}"
     rounded: "{rounded.2xl}"
   segmented:
     backgroundColor: "{colors.glass-inset}"
-    borderColor: "{colors.border}"
     rounded: "{rounded.full}"
   segment-btn:
     backgroundColor: "transparent"
@@ -223,27 +211,22 @@ components:
   banner-info:
     backgroundColor: "{colors.glass-card}"
     textColor: "{colors.text}"
-    borderColor: "{colors.border-strong}"
     rounded: "{rounded.lg}"
   banner-success:
     backgroundColor: "{colors.tone-success-bg}"
     textColor: "{colors.tone-success-text}"
-    borderColor: "{colors.tone-success-border}"
     rounded: "{rounded.lg}"
   banner-warning:
     backgroundColor: "{colors.tone-warning-bg}"
     textColor: "{colors.tone-warning-text}"
-    borderColor: "{colors.tone-warning-border}"
     rounded: "{rounded.lg}"
   banner-error:
     backgroundColor: "{colors.tone-error-bg}"
     textColor: "{colors.tone-error-text}"
-    borderColor: "{colors.tone-error-border}"
     rounded: "{rounded.lg}"
   dropdown-panel:
     backgroundColor: "{colors.glass-panel}"
     textColor: "{colors.text}"
-    borderColor: "{colors.border-strong}"
     rounded: "{rounded.2xl}"
 ---
 
@@ -267,7 +250,7 @@ Prompt Architect uses a **two-layer color model**:
 
 ### Semantic section colors & `-text` AA variants
 
-Every prompt part has a dedicated color (`--sec-<key>`) used for its glowing 3px left bar (`.pa-section-bar`), focus border, and output legend dot (`.pa-legend-dot`). Because saturated bar colors (such as Claude's `#3b82f6` or GPT's `#7c3aed`) can fail WCAG AA `4.5:1` contrast when used as small uppercase text on `--glass-card-focus` (`#181820`) or `--surface-2` (`#181820`), every section defines a paired `--sec-<key>-text` token. Always use `--sec-<key>-text` for text and `--sec-<key>` for bars, borders, and dots.
+Every prompt part has a dedicated color (`--sec-<key>`) used for its glowing 3px left bar (`.pa-section-bar`), focus border, and output legend dot (`.pa-legend-dot`). These per-page section colours are applied per section card via `--sec-<key>` and are intentionally not component-bound (so `orphaned-tokens` linter warnings are expected). Because saturated bar colors (such as Claude's `#3b82f6` or GPT's `#7c3aed`) can fail WCAG AA `4.5:1` contrast when used as small uppercase text on `--glass-card-focus` (`#181820`) or `--surface-2` (`#181820`), every section defines a paired `--sec-<key>-text` token. Always use `--sec-<key>-text` for text and `--sec-<key>` for bars, borders, and dots.
 
 | Page | Accent / Text | Sections (`bar` / `text`) |
 | --- | --- | --- |
@@ -278,7 +261,7 @@ Every prompt part has a dedicated color (`--sec-<key>`) used for its glowing 3px
 ## Typography
 
 - **Display & Headings (`--font-serif`):** Vendored `'Newsreader'` variable font (`vendor/fonts/newsreader-latin-opsz-normal.woff2`, weights `200–800`, `font-display: swap`), falling back to `Georgia, 'Times New Roman', serif`.
-  - **Two-tone hero titles:** Editor pages render `.pa-hero-title__muted` (`#9e9a95`) followed by `.pa-hero-title__bright` (`#f5f5f7`) at `clamp(2rem, 4.2vw, 3.3rem)`. `index.html` reverses the emphasis (`#f5f5f7` top line, `#9e9a95` second line) at `clamp(38px, 6.2vw, 84px)`.
+  - **Two-tone hero titles:** Editor pages render `.pa-hero-title__muted` (`#9e9a95`) followed by `.pa-hero-title__bright` (`#f5f5f7`) using `h1.fontSize` `3.3rem` (fluid: `clamp(2rem, 4.2vw, 3.3rem)` in `css/ui.css`). `index.html` reverses the emphasis (`#f5f5f7` top line, `#9e9a95` second line) using `display.fontSize` `84px` (fluid: `clamp(38px, 6.2vw, 84px)` in `css/index.css`).
   - **Column headings:** `.pa-col-title` uses Newsreader `1.3rem` (`500`).
 - **UI & Body (`--font-sans`):** `'Segoe UI', system-ui, sans-serif` at `0.95rem` (`.pa-idea-textarea`), `0.88rem` (`.pa-section-textarea`), `0.75rem` uppercase `700` tracking `0.06em` (`.pa-section-label`), and `0.72rem` (`.pa-section-hint`, `.pa-badge`, `.pa-legend`).
 - **Code & Output (`--font-mono`):** `Consolas, 'Cascadia Mono', ui-monospace, monospace` at `0.8rem` (`line-height: 1.6`) for `.pa-output-pre`, `0.74rem` for `.pa-char-count`, `0.72rem` for `.pa-section-tag` (`<role>`, `<constraints>`, etc.) and `.history-item__time`, and `0.7rem` uppercase for `.pa-zone-title`.
@@ -313,14 +296,14 @@ Every prompt part has a dedicated color (`--sec-<key>`) used for its glowing 3px
 
 ## Components
 
-- **Floating navbar (`.pa-header`, `.pa-nav`):** Sticky top pill with `.pa-brand` + `.pa-brand-mark`, centered `.pa-tabs` (`.pa-tab`, active `[aria-current="page"]` with `::before` accent border/glow), and `.pa-nav-actions` containing `<details>` `.pa-nav-pill` triggers with `.pa-key-dot` (`[data-has-key="true"]` turns `#22c55e`).
-- **Dropdown panels (`.pa-dropdown-panel`):** `.pa-dropdown-head` + `.pa-dropdown-meta`, `.pa-form-grid` (3-column API form with `.pa-field--span2`, `.pa-label`, `.pa-input`, `.pa-select`, `.pa-input-wrap`, `.pa-input--with-eye`, `.pa-eye-btn`, `.pa-panel-footer`, `.pa-panel-actions`, `.pa-checkbox-label`), and History list (`.history-list`, `.history-item`, `.history-item__time`, `.history-item__title`, `.history-item__btn`).
-- **Hero & eyebrow (`.pa-hero`):** Centered `.pa-eyebrow` with `.pa-eyebrow-dot`, followed by `.pa-hero-title` (`.pa-hero-title__muted` + `.pa-hero-title__bright`).
-- **Idea card & chips (`.pa-idea-card`):** `.pa-idea-label`, `.pa-idea-textarea`, `.pa-idea-footer` with `.pa-chips` (`.pa-chips-label`, `.pa-chip`) on the left and `.pa-btn-orb` on the right.
-- **Buttons:** Primary `.pa-btn-orb` (pill with `.pa-orb` or `.pa-orb--sm`), secondary `.pa-btn-pill`, subtle `.pa-btn-ghost`.
-- **Section cards & Gemini zones:** `.pa-sections-stack` holds `.pa-section-card[data-section="..."]` (`.pa-section-bar`, `.pa-section-body`, `.pa-section-head`, `.pa-section-label`, optional `.pa-section-tag`, `.pa-section-hint`, `.pa-section-textarea`). Gemini groups cards inside 3 dashed `.pa-zone` containers, each with `.pa-zone-title` and an `18px` circular `.pa-zone-num` badge.
-- **Output panel (`.pa-output-col`, `.pa-output-panel`):** `.pa-output-bar` with `.pa-segmented` (`.pa-segment-btn[aria-pressed="true|false"]`) and `.pa-char-count`; `.pa-output-scroll` (`max-height: 520px`) wrapping `.pa-output-pre[data-empty="true|false"]`; `.pa-output-actions` (Copy `.pa-btn-orb` + Download `.pa-btn-pill`); `.pa-legend` (`.pa-legend-item`, `.pa-legend-dot`); plus optional `.pa-tip-card` below.
-- **Status banners (`.pa-status`):** `.pa-status__body` + `.pa-status__close`, styled by `data-tone="info|success|warning|error"`.
+- **Floating navbar (`.pa-header`, `.pa-nav`):** Sticky top pill with `.pa-brand` + `.pa-brand-mark`, centered `.pa-tabs` (`.pa-tab`, inactive border: transparent; active `[aria-current="page"]` with `::before` accent border/glow and border: {colors.border-strong}), and `.pa-nav-actions` containing `<details>` `.pa-nav-pill` triggers (border: {colors.border-strong}) with `.pa-key-dot` (`[data-has-key="true"]` turns `#22c55e`).
+- **Dropdown panels (`.pa-dropdown-panel`):** Border: {colors.border-strong}; `.pa-dropdown-head` + `.pa-dropdown-meta`, `.pa-form-grid` (3-column API form with `.pa-field--span2`, `.pa-label`, `.pa-input`, `.pa-select`, `.pa-input-wrap`, `.pa-input--with-eye`, `.pa-eye-btn`, `.pa-panel-footer`, `.pa-panel-actions`, `.pa-checkbox-label`), and History list (`.history-list`, `.history-item`, `.history-item__time`, `.history-item__title`, `.history-item__btn`).
+- **Hero & eyebrow (`.pa-hero`):** Centered `.pa-eyebrow` (border: {colors.border-strong}) with `.pa-eyebrow-dot`, followed by `.pa-hero-title` (`.pa-hero-title__muted` + `.pa-hero-title__bright`).
+- **Idea card & chips (`.pa-idea-card`):** Border: {colors.border}; `.pa-idea-label`, `.pa-idea-textarea`, `.pa-idea-footer` with `.pa-chips` (`.pa-chips-label`, `.pa-chip` with border: {colors.border}) on the left and `.pa-btn-orb` on the right.
+- **Buttons:** Primary `.pa-btn-orb` (pill with `.pa-orb` or `.pa-orb--sm`, border: {colors.border-strong}), secondary `.pa-btn-pill`, subtle `.pa-btn-ghost`.
+- **Section cards & Gemini zones:** `.pa-sections-stack` holds `.pa-section-card[data-section="..."]` (border: {colors.border}; `.pa-section-bar`, `.pa-section-body`, `.pa-section-head`, `.pa-section-label`, optional `.pa-section-tag`, `.pa-section-hint`, `.pa-section-textarea`). Gemini groups cards inside 3 dashed `.pa-zone` containers (border: {colors.border-strong}), each with `.pa-zone-title` and an `18px` circular `.pa-zone-num` badge (border: {colors.gemini-accent}).
+- **Output panel (`.pa-output-col`, `.pa-output-panel`):** Border: {colors.border}; `.pa-output-bar` with `.pa-segmented` (border: {colors.border}, `.pa-segment-btn[aria-pressed="true|false"]`) and `.pa-char-count`; `.pa-output-scroll` (`max-height: 520px`) wrapping `.pa-output-pre[data-empty="true|false"]`; `.pa-output-actions` (Copy `.pa-btn-orb` + Download `.pa-btn-pill`); `.pa-legend` (`.pa-legend-item`, `.pa-legend-dot`); plus optional `.pa-tip-card` below.
+- **Status banners (`.pa-status`):** `.pa-status__body` + `.pa-status__close`, styled by `data-tone="info|success|warning|error"` (borders — info: {colors.border-strong}, success: {colors.tone-success-border}, warning: {colors.tone-warning-border}, error: {colors.tone-error-border}).
 - **Landing page (`css/index.css`):** `.nav-shell`, `.pill-cta`, `.orb`, `.anatomy-grid`, `.anatomy-card`, `.fp-bar`, and `.hero-terrain`.
 
 ## Do's and Don'ts
