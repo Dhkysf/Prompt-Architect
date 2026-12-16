@@ -25,6 +25,7 @@ cargo about generate --config src-tauri/about.toml --manifest-path src-tauri/Car
 - `cargo fmt --manifest-path src-tauri/Cargo.toml --check`
 - `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings`
 - `cargo test --manifest-path src-tauri/Cargo.toml`
+- `cargo audit --file src-tauri/Cargo.lock --config src-tauri/audit.toml` (install once: `cargo install cargo-audit --locked`)
 
 ## 4. Build, rename, and hash the installer
 ```powershell

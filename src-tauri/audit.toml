@@ -1,0 +1,11 @@
+[advisories]
+ignore = [
+    # chrono 0.4.45: optional dep of serde_with (via tauri-utils), not enabled or compiled on Windows.
+    "RUSTSEC-2026-0543",
+    # zvariant 5.15.1: Linux-only D-Bus transitive dep of tauri-plugin-opener -> zbus 5.x (not compiled on Windows).
+    "RUSTSEC-2026-0370",
+    # zbus_names 4.3.5: Linux-only D-Bus transitive dep of tauri-plugin-opener -> zbus 5.x (not compiled on Windows).
+    "RUSTSEC-2026-0371",
+    # zvariant_derive 5.15.1: Linux-only D-Bus transitive dep of tauri-plugin-opener -> zbus 5.x (not compiled on Windows).
+    "RUSTSEC-2026-0372",
+]

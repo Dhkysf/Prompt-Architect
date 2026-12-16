@@ -94,7 +94,7 @@ description: Full repository directory tree and HTML script load order for Promp
 │  ├─ capabilities/default.json
 │  ├─ icons/
 │  ├─ src/{http.rs, main.rs, secrets.rs}
-│  ├─ about.hbs, about.toml, build.rs, Cargo.lock, Cargo.toml, tauri.conf.json
+│  ├─ about.hbs, about.toml, audit.toml, build.rs, Cargo.lock, Cargo.toml, tauri.conf.json
 ├─ vendor/
 │  ├─ fonts/newsreader-latin-opsz-normal.woff2
 │  ├─ lucide-icons-1.79.0.js
