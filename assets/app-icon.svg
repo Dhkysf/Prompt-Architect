@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15141f"/><stop offset="1" stop-color="#060608"/></linearGradient>
+<radialGradient id="glow" cx="0.5" cy="0.42" r="0.55"><stop offset="0" stop-color="#7c6cf0" stop-opacity="0.55"/><stop offset="0.6" stop-color="#7c6cf0" stop-opacity="0.08"/><stop offset="1" stop-color="#7c6cf0" stop-opacity="0"/></radialGradient>
+<linearGradient id="mk" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#e9e4ff"/><stop offset="0.55" stop-color="#c4b5fd"/><stop offset="1" stop-color="#8b7cf6"/></linearGradient>
+</defs>
+<rect x="32" y="32" width="960" height="960" rx="216" fill="url(#bg)"/>
+<rect x="32" y="32" width="960" height="960" rx="216" fill="url(#glow)"/>
+<rect x="33.5" y="33.5" width="957" height="957" rx="214.5" fill="none" stroke="#ffffff" stroke-opacity="0.10" stroke-width="3"/>
+<g transform="translate(512 512) scale(30) translate(-12 -12)" fill="none" stroke="url(#mk)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+<path d="M12 2.5L19.5 12L12 21.5L4.5 12L12 2.5Z"/>
+<path d="M12 7.5L15.5 12L12 16.5L8.5 12L12 7.5Z"/>
+<circle cx="12" cy="12" r="1.2" fill="#e9e4ff" stroke="none"/>
+</g></svg>
