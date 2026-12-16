@@ -19,6 +19,18 @@ const CANONICAL_SECTIONS = [
     "Responsive Behavior",
     "Agent Prompt Guide"
 ];
+const DIM_RE = /^-?(?:\d+(?:\.\d+)?|\.\d+)(?:px|em|rem)$/;
+const NUM_RE = /^(?:\d+(?:\.\d+)?|\.\d+)$/;
+const ALLOWED_COMPONENT_KEYS = new Set([
+    "backgroundColor",
+    "textColor",
+    "typography",
+    "rounded",
+    "padding",
+    "size",
+    "height",
+    "width"
+]);
 
 let failed = 0;
 
@@ -228,6 +240,37 @@ if (parsed) {
         }
     }
     report("all {group.key} token references resolve", refProblems);
+
+    // Typography dimensions match spec
+    const typoDimProblems = [];
+    for (const [styleName, styleVal] of Object.entries(data.typography || {})) {
+        if (!styleVal || typeof styleVal !== "object") continue;
+        if (styleVal.fontSize !== undefined && !DIM_RE.test(String(styleVal.fontSize))) {
+            typoDimProblems.push(`typography.${styleName}.fontSize: "${styleVal.fontSize}" is not a valid <number>(px|em|rem) dimension`);
+        }
+        if (styleVal.letterSpacing !== undefined && !DIM_RE.test(String(styleVal.letterSpacing))) {
+            typoDimProblems.push(`typography.${styleName}.letterSpacing: "${styleVal.letterSpacing}" is not a valid <number>(px|em|rem) dimension`);
+        }
+        if (styleVal.fontWeight !== undefined && !NUM_RE.test(String(styleVal.fontWeight))) {
+            typoDimProblems.push(`typography.${styleName}.fontWeight: "${styleVal.fontWeight}" must be a number`);
+        }
+        if (styleVal.lineHeight !== undefined && !NUM_RE.test(String(styleVal.lineHeight)) && !DIM_RE.test(String(styleVal.lineHeight))) {
+            typoDimProblems.push(`typography.${styleName}.lineHeight: "${styleVal.lineHeight}" must be a number or <number>(px|em|rem) dimension`);
+        }
+    }
+    report("typography dimensions match spec", typoDimProblems);
+
+    // Component keys match spec whitelist
+    const compKeyProblems = [];
+    for (const [compName, compVal] of Object.entries(data.components || {})) {
+        if (!compVal || typeof compVal !== "object") continue;
+        for (const prop of Object.keys(compVal)) {
+            if (!ALLOWED_COMPONENT_KEYS.has(prop)) {
+                compKeyProblems.push(`components.${compName}.${prop}: not in spec whitelist (${[...ALLOWED_COMPONENT_KEYS].join(", ")})`);
+            }
+        }
+    }
+    report("component keys match spec whitelist", compKeyProblems);
 
     // Canonical sections in order
     const headingProblems = [];
