@@ -247,6 +247,8 @@ const cases = [
         const actualOrigins = openUrlPerm.allow.map(entry => entry.url);
         assert.strictEqual(actualOrigins.length, expectedOrigins.size, "Allowlist count must match PROVIDER_META keyUrl count");
         assert.deepStrictEqual(new Set(actualOrigins), expectedOrigins);
+        assert.ok(actualOrigins.includes("https://console.x.ai/*"));
+        assert.ok(actualOrigins.includes("https://app.fireworks.ai/*"));
     }],
     ["desktop keyring: Remember/Forget use secret_set/secret_delete and never store keys in localStorage", async () => {
         const keyring = {};

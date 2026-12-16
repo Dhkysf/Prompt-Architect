@@ -651,7 +651,7 @@ const cases = [
     ["cross-provider key isolation: each provider sends only its own key", async () => {
         const cfg = { provider: "gemini" };
         const hInit = createHarness();
-        const metas = Object.values(hInit.window.PA._.PROVIDER_META);
+        const metas = Object.values(hInit.window.PA._.PROVIDER_META).filter(m => !m.desktopOnly);
         for (const meta of metas) {
             cfg[`${meta.id}ApiKey`] = `unique-key-${meta.id}`;
             cfg[`${meta.id}Model`] = `unique-model-${meta.id}`;
@@ -754,6 +754,74 @@ const cases = [
             const otherBody = JSON.parse(hOther.fetchRequests[0].options.body);
             assert.strictEqual(otherBody.max_tokens, 1);
             assert.strictEqual(otherBody.max_completion_tokens, undefined);
+        }
+    }],
+    ["desktop xai and fireworks: Bearer, json_schema, invoke http_request, testConnection, key redaction", async () => {
+        const casesDesktop = [
+            ["xai", "https://api.x.ai/v1/chat/completions", "grok-4.7", "xai-secret-1234567890", true],
+            ["fireworks", "https://api.fireworks.ai/inference/v1/chat/completions", "accounts/fireworks/models/kimi-k2p5", "fw_secret_1234567890", false]
+        ];
+        for (const [id, expectedUrl, model, key, usesMaxCompletion] of casesDesktop) {
+            const invokeCalls = [];
+            let nextHttp = async () => ({
+                status: 200,
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ choices: [{ message: { content: '{"role":"R","task":"T"}' } }] })
+            });
+            const h = createHarness({
+                provider: id,
+                [`${id}ApiKey`]: key,
+                [`${id}Model`]: model
+            });
+            h.window.__TAURI__ = {
+                core: {
+                    invoke: async (cmd, args) => {
+                        invokeCalls.push({ cmd, args });
+                        if (cmd === "secrets_load") return {};
+                        if (cmd === "http_request") return nextHttp(args);
+                        return null;
+                    }
+                }
+            };
+            h.window.PA.initApiSettings("claude");
+            await h.window.PA._.waitForSettingsReady();
+
+            const res = await h.runGenerate();
+            assert.deepEqual(res, { role: "R", task: "T" });
+            assert.strictEqual(h.fetchRequests.length, 0);
+            const genCall = invokeCalls.find(c => c.cmd === "http_request");
+            assert.ok(genCall);
+            assert.strictEqual(genCall.args.url, expectedUrl);
+            assert.strictEqual(genCall.args.headers.Authorization, `Bearer ${key}`);
+            const genBody = JSON.parse(genCall.args.body);
+            assert.strictEqual(genBody.response_format.type, "json_schema");
+            assert.strictEqual(genBody.response_format.json_schema.strict, true);
+
+            const ok = await h.window.PA.testConnection("claude");
+            assert.strictEqual(ok, true);
+            const testCall = invokeCalls.filter(c => c.cmd === "http_request")[1];
+            const testBody = JSON.parse(testCall.args.body);
+            if (usesMaxCompletion) {
+                assert.strictEqual(testBody.max_completion_tokens, 1);
+                assert.strictEqual(testBody.max_tokens, undefined);
+            } else {
+                assert.strictEqual(testBody.max_tokens, 1);
+                assert.strictEqual(testBody.max_completion_tokens, undefined);
+            }
+
+            nextHttp = async () => ({
+                status: 401,
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ error: { message: `Invalid key ${key}` } })
+            });
+            let err401 = null;
+            try {
+                await h.runGenerate();
+            } catch (err) {
+                err401 = err;
+            }
+            assert.ok(err401);
+            assert.strictEqual(err401.message.includes(key), false);
         }
     }]
 ];

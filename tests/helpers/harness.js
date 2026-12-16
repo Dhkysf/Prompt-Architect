@@ -61,10 +61,11 @@ function loadScripts(context, relPaths) {
     }
 }
 
-function makeElement(initialValue = "") {
+function makeElement(initialValue = "", tagName = "") {
     const listeners = {};
     const attributes = {};
     return {
+        tagName: String(tagName || "").toUpperCase(),
         value: initialValue,
         type: "",
         disabled: false,
@@ -72,6 +73,25 @@ function makeElement(initialValue = "") {
         textContent: "",
         placeholder: "",
         checked: false,
+        children: [],
+        parentNode: null,
+        appendChild(child) {
+            child.parentNode = this;
+            this.children.push(child);
+            return child;
+        },
+        insertBefore(child, ref) {
+            child.parentNode = this;
+            const idx = ref ? this.children.indexOf(ref) : -1;
+            if (idx === -1) this.children.push(child);
+            else this.children.splice(idx, 0, child);
+            return child;
+        },
+        querySelector(sel) {
+            const m = String(sel || "").match(/^option\[value=["']([^"']+)["']\]$/);
+            if (!m) return null;
+            return this.children.find(c => c.tagName === "OPTION" && c.value === m[1]) || null;
+        },
         classList: {
             _set: new Set(),
             add(...cls) { cls.forEach(c => this._set.add(c)); },
@@ -102,8 +122,26 @@ function makeElement(initialValue = "") {
 }
 
 function createHarness({ config, saved = null } = {}) {
+    const providerSelect = makeElement("gemini", "select");
+    for (const [val, label] of [
+        ["gemini", "Gemini"],
+        ["openai", "OpenAI"],
+        ["anthropic", "Anthropic (Claude)"],
+        ["openrouter", "OpenRouter"],
+        ["groq", "Groq"],
+        ["deepseek", "DeepSeek"],
+        ["mistral", "Mistral"],
+        ["together", "Together AI"],
+        ["cerebras", "Cerebras"],
+        ["custom", "OpenAI-compatible (custom)"]
+    ]) {
+        const opt = makeElement(val, "option");
+        opt.textContent = label;
+        providerSelect.appendChild(opt);
+    }
+
     const elements = {
-        "pa-provider": makeElement("gemini"),
+        "pa-provider": providerSelect,
         "pa-api-key": Object.assign(makeElement(""), { type: "password" }),
         "pa-key-toggle": makeElement(""),
         "pa-key-toggle-icon": makeElement(""),
@@ -151,7 +189,8 @@ function createHarness({ config, saved = null } = {}) {
     const context = vm.createContext({
         window: windowStub,
         document: {
-            getElementById: (id) => elements[id] || null
+            getElementById: (id) => elements[id] || null,
+            createElement: (tag) => makeElement("", tag)
         },
         localStorage: localStorageStub,
         URL,

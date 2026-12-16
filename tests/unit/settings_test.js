@@ -351,9 +351,10 @@ const cases = [
     ["all providers: UI > saved > config priority, placeholder, key link, and base-url visibility", () => {
         const hMeta = createHarness();
         const metas = Object.values(hMeta.window.PA._.PROVIDER_META);
-        assert.strictEqual(metas.length, 10);
+        assert.strictEqual(metas.length, 12);
+        const webMetas = metas.filter(m => !m.desktopOnly);
 
-        for (const meta of metas) {
+        for (const meta of webMetas) {
             const kf = `${meta.id}ApiKey`;
             const mf = `${meta.id}Model`;
             const cfg = { provider: meta.id, [kf]: `cfg-${meta.id}`, [mf]: `cfg-m-${meta.id}` };
@@ -394,7 +395,7 @@ const cases = [
         h.elements["pa-remember"].checked = true;
         h.elements["pa-remember"].dispatch("change");
 
-        const metas = Object.values(h.window.PA._.PROVIDER_META);
+        const metas = Object.values(h.window.PA._.PROVIDER_META).filter(m => !m.desktopOnly);
         for (const meta of metas) {
             h.elements["pa-provider"].value = meta.id;
             h.elements["pa-provider"].dispatch("change");
@@ -470,6 +471,85 @@ const cases = [
         h.elements["pa-provider"].dispatch("change");
         await h.runGenerate();
         assert.strictEqual(h.elements.statusMessage.textContent, "Please enter a model name in API settings or config.js.");
+    }],
+    ["web hides desktopOnly providers (xai, fireworks) and falls back to gemini with info banner", async () => {
+        for (const [id, label] of [["xai", "xAI (Grok)"], ["fireworks", "Fireworks AI"]]) {
+            const hCfg = createHarness({ config: { provider: id, [`${id}ApiKey`]: "k", [`${id}Model`]: "m" } });
+            hCfg.window.PA.initApiSettings("claude");
+            const optValues = hCfg.elements["pa-provider"].children.map(o => o.value);
+            assert.strictEqual(optValues.includes(id), false, `web must not render ${id} option`);
+            assert.strictEqual(hCfg.elements["pa-provider"].value, "gemini");
+            assert.strictEqual(hCfg.elements.statusBanner.hidden, false);
+            assert.strictEqual(hCfg.elements.statusBanner.getAttribute("data-tone"), "info");
+            assert.ok(hCfg.elements.statusMessage.textContent.includes(label));
+            assert.match(hCfg.elements.statusMessage.textContent, /desktop app only/i);
+            assert.match(hCfg.elements.statusMessage.textContent, /CORS/i);
+
+            const res = await hCfg.runGenerate();
+            assert.strictEqual(res, null);
+            assert.strictEqual(hCfg.fetchRequests.length, 0);
+
+            const hSaved = createHarness({ saved: { provider: id } });
+            hSaved.window.PA.initApiSettings("claude");
+            assert.strictEqual(hSaved.elements["pa-provider"].value, "gemini");
+            assert.strictEqual(hSaved.elements.statusBanner.getAttribute("data-tone"), "info");
+            assert.ok(hSaved.elements.statusMessage.textContent.includes(label));
+        }
+    }],
+    ["desktop shows xai and fireworks before custom and stores keys in keyring under provider id", async () => {
+        const keyring = {};
+        const calls = [];
+        const h = createHarness({ config: { provider: "xai" } });
+        h.window.__TAURI__ = {
+            core: {
+                invoke: async (cmd, args) => {
+                    calls.push({ cmd, args });
+                    if (cmd === "secrets_load") return Object.assign({}, keyring);
+                    if (cmd === "secret_set") {
+                        keyring[args.id] = args.key;
+                        return null;
+                    }
+                    if (cmd === "secret_delete") {
+                        delete keyring[args.id];
+                        return null;
+                    }
+                    return null;
+                }
+            }
+        };
+
+        h.window.PA.initApiSettings("claude");
+        await h.window.PA._.waitForSettingsReady();
+
+        const optValues = h.elements["pa-provider"].children.map(o => o.value);
+        assert.ok(optValues.includes("xai"));
+        assert.ok(optValues.includes("fireworks"));
+        assert.ok(optValues.indexOf("xai") < optValues.indexOf("custom"));
+        assert.ok(optValues.indexOf("fireworks") < optValues.indexOf("custom"));
+        assert.strictEqual(h.elements["pa-provider"].value, "xai");
+        assert.strictEqual(h.elements["pa-key-link"].getAttribute("href"), "https://console.x.ai");
+        assert.strictEqual(h.elements["pa-model"].placeholder, "e.g. grok-4.7");
+
+        h.elements["pa-remember"].checked = true;
+        h.elements["pa-remember"].dispatch("change");
+        h.elements["pa-api-key"].value = "xai-desktop-test-key";
+        h.elements["pa-api-key"].dispatch("input");
+        h.elements["pa-provider"].value = "fireworks";
+        h.elements["pa-provider"].dispatch("change");
+        assert.strictEqual(h.elements["pa-key-link"].getAttribute("href"), "https://app.fireworks.ai/settings/users/api-keys");
+        assert.strictEqual(h.elements["pa-model"].placeholder, "e.g. accounts/fireworks/models/kimi-k2p5");
+        h.elements["pa-api-key"].value = "fw_desktop_test_key";
+        h.elements["pa-api-key"].dispatch("input");
+        await h.window.PA._.waitForSettingsReady();
+
+        assert.strictEqual(keyring.xai, "xai-desktop-test-key");
+        assert.strictEqual(keyring.fireworks, "fw_desktop_test_key");
+        assert.ok(calls.some(c => c.cmd === "secrets_load" && c.args.ids.includes("xai") && c.args.ids.includes("fireworks")));
+
+        h.elements["pa-forget-btn"].dispatch("click");
+        await h.window.PA._.waitForSettingsReady();
+        assert.ok(calls.some(c => c.cmd === "secret_delete" && c.args.id === "xai"));
+        assert.ok(calls.some(c => c.cmd === "secret_delete" && c.args.id === "fireworks"));
     }]
 ];
 

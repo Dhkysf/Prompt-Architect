@@ -48,7 +48,7 @@ const htmlProblems = expectedHtml.filter(f => !actualHtml.includes(f)).map(f => 
 report(`HTML files found (${actualHtml.length})`, htmlProblems);
 
 // 1. No API keys in tracked files
-const keyRe = /AIza[0-9A-Za-z_-]{35}|sk-or-v1-[0-9a-f]{20,}|sk-ant-[A-Za-z0-9_-]{20,}|sk-proj-[A-Za-z0-9_-]{20,}|gsk_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{32,}/;
+const keyRe = /AIza[0-9A-Za-z_-]{35}|sk-or-v1-[0-9a-f]{20,}|sk-ant-[A-Za-z0-9_-]{20,}|sk-proj-[A-Za-z0-9_-]{20,}|gsk_[A-Za-z0-9]{20,}|xai-[A-Za-z0-9_-]{20,}|fw_[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9]{32,}/;
 const keyProblems = [];
 for (const file of files) {
     if (binaryExts.has(path.extname(file).toLowerCase())) continue;
