@@ -192,6 +192,7 @@ Then open `http://localhost:8765/index.html` in your browser.
 ```text
 /
 ├─ assets/
+│  ├─ app-icon.svg
 │  └─ hero-terrain.svg
 ├─ docs/
 │  ├─ screenshots/
@@ -258,7 +259,6 @@ Then open `http://localhost:8765/index.html` in your browser.
 │  │  └─ secrets.rs
 │  ├─ about.hbs
 │  ├─ about.toml
-│  ├─ app-icon.svg
 │  ├─ build.rs
 │  ├─ Cargo.lock
 │  ├─ Cargo.toml

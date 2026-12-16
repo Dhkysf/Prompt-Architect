@@ -21,6 +21,7 @@ description: Full repository directory tree and HTML script load order for Promp
 │     ├─ add-provider/SKILL.md
 │     └─ modern-web-guidance/             git-ignored Apache-2.0 local copy (never edit)
 ├─ assets/
+│  ├─ app-icon.svg                        double-diamond app icon and web favicon
 │  └─ hero-terrain.svg                    deterministic wireframe mountain SVG for index.html
 ├─ docs/
 │  ├─ screenshots/
@@ -93,7 +94,7 @@ description: Full repository directory tree and HTML script load order for Promp
 │  ├─ capabilities/default.json
 │  ├─ icons/
 │  ├─ src/{http.rs, main.rs, secrets.rs}
-│  ├─ about.hbs, about.toml, app-icon.svg, build.rs, Cargo.lock, Cargo.toml, tauri.conf.json
+│  ├─ about.hbs, about.toml, build.rs, Cargo.lock, Cargo.toml, tauri.conf.json
 ├─ vendor/
 │  ├─ fonts/newsreader-latin-opsz-normal.woff2
 │  ├─ lucide-icons-1.79.0.js

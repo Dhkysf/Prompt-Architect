@@ -146,3 +146,8 @@ Short date-free log of key technical decisions.
 - **Decision:** Author a project-specific `DESIGN.md` in the repo root (Google `DESIGN.md` `version: alpha` front matter + `VoltAgent/awesome-design-md` extra sections) sourced directly from `css/ui.css`, `css/index.css`, `css/transitions.css`, and `css/themes/*.css`, rather than copying a brand `DESIGN.md` from `awesome-design-md`.
 - **Why:** Brand `DESIGN.md` files describe light ivory/off-white websites and third-party logos, which conflict with Prompt Architect's dark `#060608` cinematic shell and no-official-logos decision (ADR-17).
 - **Consequences:** `tests/unit/design_md_test.js` enforces CSS token parity, `{group.key}` reference resolution, component class existence, canonical section order, and exclusion from `tools/assets.js`.
+
+## ADR-30: App icon unified with the navbar brand mark
+- **Decision:** Replace the blue four-point star `src-tauri/app-icon.svg` with `assets/app-icon.svg` (the double-diamond `.pa-brand-mark` / `.brand-mark` SVG in a lavender→violet gradient on a dark rounded square with a soft violet glow), regenerate `src-tauri/icons/` from it (keeping only `bundle.icon` files), and link it as `<link rel="icon" href="assets/app-icon.svg" type="image/svg+xml">` on all 4 pages.
+- **Why:** Unifies the Windows installer, taskbar, README, and browser tab icon with the navbar brand mark across every page.
+- **Consequences:** `tests/unit/repo_check_test.js` enforces the favicon link and allowlist inclusion, and `tests/unit/desktop_test.js` enforces `src-tauri/icons/` contents.

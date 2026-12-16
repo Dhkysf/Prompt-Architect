@@ -236,6 +236,7 @@ Prompt Architect is a zero-build, dark cinematic web and Windows desktop (Tauri 
 
 - **Single source of truth:** `css/ui.css` defines the shared dark shell and components; `css/themes/{claude,gemini,gpt}.css` define each editor's accent, orb, and section tokens; `css/index.css` styles the landing page; `css/transitions.css` handles cross-document View Transitions.
 - **Offline & strict CSP:** Every asset is local (vendored Newsreader variable font and a 11-icon Lucide subset). No build step, no bundler, no external CDNs, and no inline styles.
+- **Brand & app icon:** App icon = navbar brand mark (`assets/app-icon.svg` — double diamond in lavender→violet gradient on a dark rounded square; used as the Tauri desktop icon set in `src-tauri/icons/` and the web favicon on all 4 pages).
 
 ## Colors
 
@@ -299,7 +300,7 @@ Every prompt part has a dedicated color (`--sec-<key>`) used for its glowing 3px
 - **Floating navbar (`.pa-header`, `.pa-nav`):** Sticky top pill with `.pa-brand` + `.pa-brand-mark`, centered `.pa-tabs` (`.pa-tab`, inactive border: transparent; active `[aria-current="page"]` with `::before` accent border/glow and border: {colors.border-strong}), and `.pa-nav-actions` containing `<details>` `.pa-nav-pill` triggers (border: {colors.border-strong}) with `.pa-key-dot` (`[data-has-key="true"]` turns `#22c55e`).
 - **Dropdown panels (`.pa-dropdown-panel`):** Border: {colors.border-strong}; `.pa-dropdown-head` + `.pa-dropdown-meta`, `.pa-form-grid` (3-column API form with `.pa-field--span2`, `.pa-label`, `.pa-input`, `.pa-select`, `.pa-input-wrap`, `.pa-input--with-eye`, `.pa-eye-btn`, `.pa-panel-footer`, `.pa-panel-actions`, `.pa-checkbox-label`), and History list (`.history-list`, `.history-item`, `.history-item__time`, `.history-item__title`, `.history-item__btn`).
 - **Hero & eyebrow (`.pa-hero`):** Centered `.pa-eyebrow` (border: {colors.border-strong}) with `.pa-eyebrow-dot`, followed by `.pa-hero-title` (`.pa-hero-title__muted` + `.pa-hero-title__bright`).
-- **Idea card & chips (`.pa-idea-card`):** Border: {colors.border}; `.pa-idea-label`, `.pa-idea-textarea`, `.pa-idea-footer` with `.pa-chips` (`.pa-chips-label`, `.pa-chip` with border: {colors.border}) on the left and `.pa-btn-orb` on the right.
+- **Idea card & chips (`.pa-idea-card`):** Border: {colors.border}; `.pa-idea-label`, `.pa-idea-textarea`, `.pa-idea-footer` two-column grid (`minmax(0, 1fr) auto`) with `.pa-chips` (`.pa-chips-label`, `.pa-chip` with border: {colors.border}) wrapping on the left and `.pa-btn-orb` bottom-aligned (`align-self: end`) on the right.
 - **Buttons:** Primary `.pa-btn-orb` (pill with `.pa-orb` or `.pa-orb--sm`, border: {colors.border-strong}), secondary `.pa-btn-pill`, subtle `.pa-btn-ghost`.
 - **Section cards & Gemini zones:** `.pa-sections-stack` holds `.pa-section-card[data-section="..."]` (border: {colors.border}; `.pa-section-bar`, `.pa-section-body`, `.pa-section-head`, `.pa-section-label`, optional `.pa-section-tag`, `.pa-section-hint`, `.pa-section-textarea`). Gemini groups cards inside 3 dashed `.pa-zone` containers (border: {colors.border-strong}), each with `.pa-zone-title` and an `18px` circular `.pa-zone-num` badge (border: {colors.gemini-accent}).
 - **Output panel (`.pa-output-col`, `.pa-output-panel`):** Border: {colors.border}; `.pa-output-bar` with `.pa-segmented` (border: {colors.border}, `.pa-segment-btn[aria-pressed="true|false"]`) and `.pa-char-count`; `.pa-output-scroll` (`max-height: 520px`) wrapping `.pa-output-pre[data-empty="true|false"]`; `.pa-output-actions` (Copy `.pa-btn-orb` + Download `.pa-btn-pill`); `.pa-legend` (`.pa-legend-item`, `.pa-legend-dot`); plus optional `.pa-tip-card` below.
@@ -325,7 +326,7 @@ Every prompt part has a dedicated color (`--sec-<key>`) used for its glowing 3px
 | `<= 1024px` | `.pa-workspace` collapses to 1 column; `.pa-output-col` becomes `position: static`. |
 | `800×600` | Minimum Tauri desktop window (`src-tauri/tauri.conf.json`); 1-column workspace, full navbar. |
 | `<= 720px` | `.pa-tabs` wraps to row 2 with top border; `.pa-section-hint` hidden; compact nav pills. |
-| `<= 640px` | `.pa-form-grid` collapses to 1 column (`.pa-field--span2` resets to `span 1`). |
+| `<= 640px` | `.pa-idea-footer` stacks to 1 column with full-width `.pa-btn-orb` on its own row; `.pa-form-grid` collapses to 1 column (`.pa-field--span2` resets to `span 1`). |
 | `390px` | Mobile portrait target; full-width stacked cards, `flex-wrap` chips and output actions. |
 
 ## Agent Prompt Guide
