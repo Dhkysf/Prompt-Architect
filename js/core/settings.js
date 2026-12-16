@@ -15,6 +15,8 @@
         mistral: { id: "mistral", label: "Mistral", kind: "openai", baseUrl: "https://api.mistral.ai/v1", keyHeader: "authorization", jsonMode: "json_schema", modelPlaceholder: "e.g. mistral-small-latest", keyUrl: "https://console.mistral.ai/api-keys" },
         together: { id: "together", label: "Together AI", kind: "openai", baseUrl: "https://api.together.xyz/v1", keyHeader: "authorization", jsonMode: "json_schema", modelPlaceholder: "e.g. meta-llama/Llama-3.3-70B-Instruct-Turbo", keyUrl: "https://api.together.ai/settings/api-keys" },
         cerebras: { id: "cerebras", label: "Cerebras", kind: "openai", baseUrl: "https://api.cerebras.ai/v1", keyHeader: "authorization", jsonMode: "json_schema", modelPlaceholder: "e.g. gpt-oss-120b", keyUrl: "https://cloud.cerebras.ai" },
+        xai: { id: "xai", label: "xAI (Grok)", kind: "openai", baseUrl: "https://api.x.ai/v1", keyHeader: "authorization", jsonMode: "json_schema", modelPlaceholder: "e.g. grok-4.7", keyUrl: "https://console.x.ai", desktopOnly: true },
+        fireworks: { id: "fireworks", label: "Fireworks AI", kind: "openai", baseUrl: "https://api.fireworks.ai/inference/v1", keyHeader: "authorization", jsonMode: "json_schema", modelPlaceholder: "e.g. accounts/fireworks/models/kimi-k2p5", keyUrl: "https://app.fireworks.ai/settings/users/api-keys", desktopOnly: true },
         custom: { id: "custom", label: "OpenAI-compatible", kind: "openai", baseUrl: null, keyHeader: null, jsonMode: "json_schema", modelPlaceholder: "e.g. model name from 9router", keyUrl: null }
     };
 
@@ -99,43 +101,63 @@
 
     function normalizeProvider(value) {
         if (value === null || value === undefined) {
-            return { provider: null, invalid: false, raw: "" };
+            return { provider: null, invalid: false, desktopOnly: null, raw: "" };
         }
         const raw = String(value).trim();
         if (!raw) {
-            return { provider: null, invalid: false, raw: "" };
+            return { provider: null, invalid: false, desktopOnly: null, raw: "" };
         }
         const normalized = raw.toLowerCase();
         if (Object.prototype.hasOwnProperty.call(PROVIDER_META, normalized)) {
-            return { provider: normalized, invalid: false, raw };
+            const meta = PROVIDER_META[normalized];
+            if (meta.desktopOnly && !isDesktopApp()) {
+                return { provider: "gemini", invalid: false, desktopOnly: meta.label, raw };
+            }
+            return { provider: normalized, invalid: false, desktopOnly: null, raw };
         }
-        return { provider: "gemini", invalid: true, raw };
+        return { provider: "gemini", invalid: true, desktopOnly: null, raw };
     }
 
     function resolveProvider(uiVal, savedVal, cfgVal) {
         const uiRes = normalizeProvider(uiVal);
         if (uiRes.provider !== null) {
-            return { provider: uiRes.provider, warning: null };
+            return { provider: uiRes.provider, warning: null, tone: null };
         }
         const savedRes = normalizeProvider(savedVal);
         if (savedRes.provider !== null) {
+            if (savedRes.desktopOnly) {
+                return {
+                    provider: savedRes.provider,
+                    warning: `${savedRes.desktopOnly} is available in the desktop app only (browser CORS). Using Gemini.`,
+                    tone: "info"
+                };
+            }
             return {
                 provider: savedRes.provider,
                 warning: savedRes.invalid
                     ? `Unknown provider '${PA._.sanitizeErrorMessage(savedRes.raw).slice(0, 40)}' in saved settings, using Gemini`
-                    : null
+                    : null,
+                tone: savedRes.invalid ? "warning" : null
             };
         }
         const cfgRes = normalizeProvider(cfgVal);
         if (cfgRes.provider !== null) {
+            if (cfgRes.desktopOnly) {
+                return {
+                    provider: cfgRes.provider,
+                    warning: `${cfgRes.desktopOnly} is available in the desktop app only (browser CORS). Using Gemini.`,
+                    tone: "info"
+                };
+            }
             return {
                 provider: cfgRes.provider,
                 warning: cfgRes.invalid
                     ? `Unknown provider '${PA._.sanitizeErrorMessage(cfgRes.raw).slice(0, 40)}' in config.js, using Gemini`
-                    : null
+                    : null,
+                tone: cfgRes.invalid ? "warning" : null
             };
         }
-        return { provider: "gemini", warning: null };
+        return { provider: "gemini", warning: null, tone: null };
     }
 
     function getConfig() {
@@ -289,6 +311,24 @@
             : Object.keys(saved).length > 0;
         if (rememberLabelEl && isDesktopApp()) {
             rememberLabelEl.textContent = "Remember on this device (Windows Credential Manager)";
+        }
+        if (isDesktopApp() && typeof document.createElement === "function" && typeof providerEl.appendChild === "function") {
+            const customOpt = typeof providerEl.querySelector === "function"
+                ? providerEl.querySelector('option[value="custom"]')
+                : null;
+            for (const meta of Object.values(PROVIDER_META)) {
+                if (!meta.desktopOnly) continue;
+                const exists = typeof providerEl.querySelector === "function" && providerEl.querySelector(`option[value="${meta.id}"]`);
+                if (exists) continue;
+                const opt = document.createElement("option");
+                opt.value = meta.id;
+                opt.textContent = meta.label;
+                if (customOpt && typeof providerEl.insertBefore === "function") {
+                    providerEl.insertBefore(opt, customOpt);
+                } else {
+                    providerEl.appendChild(opt);
+                }
+            }
         }
         providerEl.value = uiState.provider;
 
@@ -554,7 +594,7 @@
         setKeyVisible(false);
         syncInputsFromState();
         if (resolved.warning) {
-            PA.showStatus(resolved.warning, "warning", themePrefix);
+            PA.showStatus(resolved.warning, resolved.tone || "warning", themePrefix);
         }
     }
 

@@ -39,6 +39,8 @@
             .replace(/sk-ant-[A-Za-z0-9_-]{10,}/g, "[redacted]")
             .replace(/sk-proj-[A-Za-z0-9_-]{10,}/g, "[redacted]")
             .replace(/gsk_[A-Za-z0-9]{10,}/g, "[redacted]")
+            .replace(/xai-[A-Za-z0-9_-]{10,}/g, "[redacted]")
+            .replace(/fw_[A-Za-z0-9_-]{10,}/g, "[redacted]")
             .replace(/sk-[A-Za-z0-9]{20,}/g, "[redacted]");
         if (msg.length > 120) {
             msg = msg.slice(0, 117).trimEnd() + "...";

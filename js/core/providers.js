@@ -204,6 +204,11 @@
         const meta = PA._.PROVIDER_META[provider];
         const desktop = Boolean(PA._.isDesktopApp && PA._.isDesktopApp());
 
+        if (meta.desktopOnly && !desktop) {
+            PA.showStatus(`${meta.label} is available in the desktop app only (browser CORS).`, "info", themePrefix);
+            return null;
+        }
+
         if (provider === "custom") {
             const validBaseUrl = PA._.validateCustomBaseUrl(baseUrl);
             if (!validBaseUrl) {
@@ -271,7 +276,7 @@
                     maxRetries: 0
                 });
             } else {
-                const tokenLimit = req.provider === "openai"
+                const tokenLimit = (req.provider === "openai" || req.provider === "xai")
                     ? { max_completion_tokens: 1 }
                     : { max_tokens: 1 };
                 await postOpenAICompat({

@@ -20,6 +20,11 @@ window.PA_CONFIG = {
     togetherModel: "",
     cerebrasApiKey: "",
     cerebrasModel: "",
+    // Desktop app only (browser CORS blocks direct calls):
+    xaiApiKey: "",
+    xaiModel: "",
+    fireworksApiKey: "",
+    fireworksModel: "",
     customBaseUrl: "http://localhost:20128/v1",
     customApiKey: "",
     customModel: "",
