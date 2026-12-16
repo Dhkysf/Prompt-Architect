@@ -232,7 +232,7 @@ const cases = [
             localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} }
         });
         ctx.window.window = ctx.window;
-        loadScripts(ctx, ["js/core/settings.js"]);
+        loadScripts(ctx, ["js/core/providers-meta.js"]);
         const meta = ctx.window.PA._.PROVIDER_META;
         const expectedOrigins = new Set(
             Object.values(meta)
@@ -571,6 +571,8 @@ const cases = [
                 "js/core/page.js",
                 "js/core/parse.js",
                 "js/core/providers.js",
+                "js/core/providers-meta.js",
+                "js/core/settings-store.js",
                 "js/core/settings.js",
                 "js/core/transitions.js",
                 "js/core/ui.js",

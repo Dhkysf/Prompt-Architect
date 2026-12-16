@@ -608,6 +608,51 @@ const cases = [
             /\.pa-idea-footer\s*\{[^}]*\bgrid-template-columns\s*:\s*1fr\s*;/,
             "css/ui.css: @media (max-width: 640px) must stack .pa-idea-footer to 1fr"
         );
+    }],
+    ["every editor page loads providers-meta.js and settings-store.js before settings.js", () => {
+        for (const page of Object.values(PAGES)) {
+            const html = fs.readFileSync(path.join(ROOT, page), "utf8");
+            const srcs = Array.from(
+                html.matchAll(/<script\b[^>]*?\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi),
+                m => m[1].split(/[?#]/)[0]
+            );
+            const idxMeta = srcs.indexOf("js/core/providers-meta.js");
+            const idxStore = srcs.indexOf("js/core/settings-store.js");
+            const idxSettings = srcs.indexOf("js/core/settings.js");
+            assert.ok(idxMeta !== -1, `${page}: missing js/core/providers-meta.js`);
+            assert.ok(idxStore !== -1, `${page}: missing js/core/settings-store.js`);
+            assert.ok(idxSettings !== -1, `${page}: missing js/core/settings.js`);
+            assert.ok(idxMeta < idxStore && idxStore < idxSettings, `${page}: script order must be providers-meta -> settings-store -> settings`);
+        }
+    }],
+    ["no file in js/core/ exceeds 400 lines", () => {
+        const coreFiles = walkJs(path.join(ROOT, "js", "core"));
+        const oversized = [];
+        for (const file of coreFiles) {
+            const lines = fs.readFileSync(file, "utf8").split(/\r?\n/).length;
+            if (lines > 400) {
+                oversized.push(`${path.relative(ROOT, file).split(path.sep).join("/")}: ${lines} lines`);
+            }
+        }
+        assert.deepStrictEqual(oversized, []);
+    }],
+    ["every PA._ export from pre-split settings.js still exists", () => {
+        const expectedExports = [
+            "DEFAULT_CONFIG",
+            "PROVIDER_META",
+            "validateCustomBaseUrl",
+            "formatUrlOriginPath",
+            "isLocalhostUrl",
+            "isDesktopApp",
+            "getHostFromUrl",
+            "getActiveSettings",
+            "waitForSettingsReady"
+        ];
+        const h = createHarness({ config: undefined });
+        for (const name of expectedExports) {
+            assert.notStrictEqual(h.window.PA._[name], undefined, `Missing PA._.${name}`);
+        }
+        assert.strictEqual(typeof h.window.PA.initApiSettings, "function", "Missing PA.initApiSettings");
     }]
 ];
 
