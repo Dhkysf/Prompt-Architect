@@ -65,6 +65,7 @@ description: Full repository directory tree and HTML script load order for Promp
 │  │  ├─ agents_test.js    Validates AGENTS.md, .agents/rules/*.md, and committed .agents/skills/*/SKILL.md
 │  │  ├─ contrast_test.js  WCAG AA contrast ratios on index.html and all 3 editor pages
 │  │  ├─ copy_test.js      Copy label timer and clipboard fallback
+│  │  ├─ design_md_test.js   DESIGN.md front matter and CSS token parity
 │  │  ├─ desktop_test.js   Tauri external-link handler, staging script, keyring, and config
 │  │  ├─ fetch_test.js     Rate limits, non-JSON, Base URL & provider casing
 │  │  ├─ history_test.js   Per-page prompt history, XSS safety, and storage errors
@@ -99,7 +100,7 @@ description: Full repository directory tree and HTML script load order for Promp
 │  └─ README.md
 ├─ config.example.js
 ├─ config.js               git-ignored, holds owner's real key (never read/print/commit)
-├─ .gitattributes, .gitignore, AUDIT.md (git-ignored), LICENSE, README.md, THIRD-PARTY-LICENSES.txt, AGENTS.md
+├─ .gitattributes, .gitignore, AUDIT.md (git-ignored), DESIGN.md, LICENSE, README.md, THIRD-PARTY-LICENSES.txt, AGENTS.md
 ```
 
 Script load order in all editor HTML files: `js/core/transitions.js` (in `<head>`) → `config.js` → `js/core/settings.js` → `js/core/ui.js` → `js/core/net.js` → `js/core/parse.js` → `js/core/providers.js` → `js/core/history.js` → `js/core/page.js` → `js/pages/<page>.js`.

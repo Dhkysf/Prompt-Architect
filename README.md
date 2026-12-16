@@ -224,6 +224,7 @@ Then open `http://localhost:8765/index.html` in your browser.
 │  │  ├─ agents_test.js
 │  │  ├─ contrast_test.js
 │  │  ├─ copy_test.js
+│  │  ├─ design_md_test.js
 │  │  ├─ desktop_test.js
 │  │  ├─ fetch_test.js
 │  │  ├─ history_test.js
@@ -271,6 +272,7 @@ Then open `http://localhost:8765/index.html` in your browser.
 ├─ .gitattributes
 ├─ .gitignore
 ├─ AGENTS.md
+├─ DESIGN.md
 ├─ LICENSE
 ├─ README.md
 └─ THIRD-PARTY-LICENSES.txt
@@ -285,7 +287,7 @@ Then open `http://localhost:8765/index.html` in your browser.
 node tests/run_all.js
 ```
 
-Expected result: `16 files, 0 failed`.
+Expected result: `17 files, 0 failed`.
 
 </details>
 
@@ -324,7 +326,7 @@ For browser testing over http (when `file://` is blocked), run `node tools/serve
 <details>
 <summary><strong>Development</strong></summary>
 
-Contributor and AI agent instructions live in [AGENTS.md](AGENTS.md), with scoped rules in `.agents/rules/`, step-by-step procedures in `.agents/skills/`, and project logs in [docs/DECISIONS.md](docs/DECISIONS.md) and [docs/PROGRESS.md](docs/PROGRESS.md).
+Contributor and AI agent instructions live in [AGENTS.md](AGENTS.md), with the design system in [DESIGN.md](DESIGN.md), scoped rules in `.agents/rules/`, step-by-step procedures in `.agents/skills/`, and project logs in [docs/DECISIONS.md](docs/DECISIONS.md) and [docs/PROGRESS.md](docs/PROGRESS.md).
 
 </details>
 

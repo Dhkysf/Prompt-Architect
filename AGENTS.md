@@ -95,13 +95,14 @@ Format: `<type>(<optional scope>): <summary>` (imperative, lowercase start, no t
 
 ## Where to find more
 
-- `.agents/rules/desktop-tauri.md` — Tauri v2 HTTP/proxy policy, Credential Manager secrets, capabilities, CSP, Rust checks.
-- `.agents/rules/web-frontend.md` — `modern-web-guidance`, browser support, script order, `data-action`, a11y/contrast, page anatomies.
+- `DESIGN.md` — Dark design system tokens and UI guardrails.
+- `.agents/rules/desktop-tauri.md` — Tauri v2 HTTP/proxy, Credential Manager, capabilities, CSP, Rust checks.
+- `.agents/rules/web-frontend.md` — `modern-web-guidance`, browser support, script order, `data-action`, a11y, anatomies.
 - `.agents/rules/providers.md` — Provider kinds, headers, JSON modes, retries, redaction, model-ID verification.
-- `.agents/rules/testing.md` — `tests/run_all.js`, fail-first discipline, VM harness, golden snapshots, test file map.
-- `.agents/rules/project-layout.md` — Full directory tree and HTML script load order.
+- `.agents/rules/testing.md` — `tests/run_all.js`, fail-first, VM harness, golden snapshots, test map.
+- `.agents/rules/project-layout.md` — Directory tree and script load order.
 - `.agents/rules/release-checklist.md` — Manual Windows release, `cargo about`, installer naming/SHA-256, smoke tests.
-- `.agents/rules/audit-rubric.md` — Manual read-only security/correctness audit rubric and `AUDIT.md` format.
+- `.agents/rules/audit-rubric.md` — Read-only security/correctness audit rubric and `AUDIT.md` format.
 - `.agents/skills/add-provider/SKILL.md` — Procedure for CORS-checking and adding a new provider preset.
 - `.agents/skills/add-anatomy-page/SKILL.md` — Procedure for porting or adding a new prompt anatomy page.
 - `docs/DECISIONS.md` — Date-free architecture decision log.

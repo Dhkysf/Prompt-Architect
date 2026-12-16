@@ -15,6 +15,7 @@ description: Frontend rules for HTML, CSS, and client-side JS: modern-web-guidan
 ## Page structure and script order
 - Script load order in all editor HTML files: `config.js` → `js/core/settings.js` → `js/core/ui.js` → `js/core/net.js` → `js/core/parse.js` → `js/core/providers.js` → `js/core/history.js` → `js/core/page.js` → `js/pages/<page>.js`. Keep it.
 - Keep the UI language English and each page's colors and layout.
+- Read `DESIGN.md` before any visual change. When you change a token in `css/themes/` or `css/ui.css`, update `DESIGN.md` in the same commit (`tests/unit/design_md_test.js` enforces it). Optional lint: `npx.cmd -y -p @google/design.md designmd lint DESIGN.md` (needs network once; never add npm files to the repo).
 - If you change shared UI (such as the API settings panel or navbar), update **all** editor pages so they stay in sync.
 - No inline CSS, JS, or `style=` attributes in HTML, and no `element.style` / `setAttribute('style', ...)` in `js/`. Shared dark design system components live in `css/ui.css`; page tokens live in `css/themes/<page>.css`.
 - **UI-state contract:** `js/core/` drives dynamic UI state via attributes and semantic classes: `data-tone="info|success|warning|error"` on `#statusBanner`, `data-empty="true|false"` on `#compiledOutput`, `data-loading="true"` on loading fields, `aria-pressed="true|false"` on format buttons, `hidden` property for visibility, `data-has-key="true|false"` on `#pa-settings-summary`, and `.history-item*` classes in `js/core/history.js`.

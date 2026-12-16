@@ -31,7 +31,7 @@ Adding a page = `<page>.html` + `css/themes/<page>.css` + `js/pages/<page>.js` +
 9. `tests/unit/page_test.js`: Add page harness elements and golden compiled-output snapshots.
 10. `tests/unit/contrast_test.js`: Add `<page>` to the contrast check loop.
 11. `tests/unit/desktop_test.js`: Add `<page>.html`, `css/themes/<page>.css`, and `js/pages/<page>.js` to expected staged files.
-12. Docs: Update `README.md`, `.agents/rules/web-frontend.md`, `.agents/rules/project-layout.md`, `docs/PROGRESS.md` (and `AGENTS.md` if counts/summary change).
+12. Docs: Update `DESIGN.md` (new accent, orb, and section tokens, verified by `tests/unit/design_md_test.js`), `README.md`, `.agents/rules/web-frontend.md`, `.agents/rules/project-layout.md`, `docs/PROGRESS.md` (and `AGENTS.md` if counts/summary change).
 
 ## 3. Verify
 Run all checks in `AGENTS.md` section 6 (`node --check`, `node tests/run_all.js`, git checks, and browser check).
