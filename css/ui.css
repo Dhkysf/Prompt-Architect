@@ -449,11 +449,14 @@ button:disabled {
 
 .pa-idea-footer {
     margin-top: 14px;
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: space-between;
     gap: 12px;
+}
+
+.pa-idea-footer .pa-btn-orb {
+    align-self: end;
 }
 
 .pa-chips {
@@ -1242,6 +1245,15 @@ button:disabled {
 }
 
 @media (max-width: 640px) {
+    .pa-idea-footer {
+        grid-template-columns: 1fr;
+    }
+
+    .pa-idea-footer .pa-btn-orb {
+        width: 100%;
+        justify-content: space-between;
+    }
+
     .pa-form-grid {
         grid-template-columns: 1fr;
     }
