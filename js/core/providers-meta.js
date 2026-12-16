@@ -1,0 +1,168 @@
+(function () {
+    const PA = window.PA = window.PA || {};
+    PA._ = PA._ || {};
+
+    const PROVIDER_META = {
+        gemini: { id: "gemini", label: "Gemini", kind: "gemini", baseUrl: null, keyHeader: "x-goog-api-key", jsonMode: null, defaultModel: "gemini-3-flash-preview", modelPlaceholder: "gemini-3-flash-preview", keyUrl: "https://aistudio.google.com/apikey" },
+        openai: { id: "openai", label: "OpenAI", kind: "openai", baseUrl: "https://api.openai.com/v1", keyHeader: "authorization", jsonMode: "json_schema", modelPlaceholder: "e.g. gpt-4o-mini", keyUrl: "https://platform.openai.com/api-keys" },
+        anthropic: { id: "anthropic", label: "Anthropic (Claude)", kind: "anthropic", baseUrl: "https://api.anthropic.com/v1/messages", keyHeader: "x-api-key", jsonMode: null, modelPlaceholder: "e.g. claude-sonnet-5-5", keyUrl: "https://console.anthropic.com/settings/keys" },
+        openrouter: { id: "openrouter", label: "OpenRouter", kind: "openai", baseUrl: "https://openrouter.ai/api/v1", keyHeader: "authorization", jsonMode: "json_schema", modelPlaceholder: "e.g. google/gemini-2.5-flash", keyUrl: "https://openrouter.ai/keys" },
+        groq: { id: "groq", label: "Groq", kind: "openai", baseUrl: "https://api.groq.com/openai/v1", keyHeader: "authorization", jsonMode: "json_schema", modelPlaceholder: "e.g. openai/gpt-oss-120b", keyUrl: "https://console.groq.com/keys" },
+        deepseek: { id: "deepseek", label: "DeepSeek", kind: "openai", baseUrl: "https://api.deepseek.com", keyHeader: "authorization", jsonMode: "json_object", modelPlaceholder: "e.g. deepseek-chat", keyUrl: "https://platform.deepseek.com/api_keys" },
+        mistral: { id: "mistral", label: "Mistral", kind: "openai", baseUrl: "https://api.mistral.ai/v1", keyHeader: "authorization", jsonMode: "json_schema", modelPlaceholder: "e.g. mistral-small-latest", keyUrl: "https://console.mistral.ai/api-keys" },
+        together: { id: "together", label: "Together AI", kind: "openai", baseUrl: "https://api.together.xyz/v1", keyHeader: "authorization", jsonMode: "json_schema", modelPlaceholder: "e.g. meta-llama/Llama-3.3-70B-Instruct-Turbo", keyUrl: "https://api.together.ai/settings/api-keys" },
+        cerebras: { id: "cerebras", label: "Cerebras", kind: "openai", baseUrl: "https://api.cerebras.ai/v1", keyHeader: "authorization", jsonMode: "json_schema", modelPlaceholder: "e.g. gpt-oss-120b", keyUrl: "https://cloud.cerebras.ai" },
+        xai: { id: "xai", label: "xAI (Grok)", kind: "openai", baseUrl: "https://api.x.ai/v1", keyHeader: "authorization", jsonMode: "json_schema", modelPlaceholder: "e.g. grok-4.7", keyUrl: "https://console.x.ai", desktopOnly: true },
+        fireworks: { id: "fireworks", label: "Fireworks AI", kind: "openai", baseUrl: "https://api.fireworks.ai/inference/v1", keyHeader: "authorization", jsonMode: "json_schema", modelPlaceholder: "e.g. accounts/fireworks/models/kimi-k2p5", keyUrl: "https://app.fireworks.ai/settings/users/api-keys", desktopOnly: true },
+        custom: { id: "custom", label: "OpenAI-compatible", kind: "openai", baseUrl: null, keyHeader: null, jsonMode: "json_schema", modelPlaceholder: "e.g. model name from 9router", keyUrl: null }
+    };
+
+    function keyField(id) {
+        return `${id}ApiKey`;
+    }
+
+    function modelField(id) {
+        return `${id}Model`;
+    }
+
+    const DEFAULT_CONFIG = {
+        provider: "gemini",
+        customBaseUrl: "http://localhost:20128/v1",
+        customKeyHeader: "x-api-key"
+    };
+
+    for (const meta of Object.values(PROVIDER_META)) {
+        DEFAULT_CONFIG[keyField(meta.id)] = "";
+        DEFAULT_CONFIG[modelField(meta.id)] = meta.defaultModel || "";
+    }
+
+    function isDesktopApp() {
+        return typeof window !== "undefined" && Boolean(window.__TAURI__);
+    }
+
+    function validateCustomBaseUrl(rawUrl) {
+        const trimmed = String(rawUrl || "").trim();
+        if (!trimmed) return null;
+        try {
+            const parsed = new URL(trimmed);
+            if ((parsed.protocol !== "http:" && parsed.protocol !== "https:") || !parsed.hostname) {
+                return null;
+            }
+            const authority = trimmed.slice(parsed.protocol.length + 2).split(/[/?#]/)[0];
+            if (parsed.username || parsed.password || parsed.search || parsed.hash ||
+                authority.includes("@") || trimmed.includes("?") || trimmed.includes("#")) {
+                return null;
+            }
+            return `${parsed.origin}${parsed.pathname}`.replace(/\/+$/, "");
+        } catch (_) {
+            return null;
+        }
+    }
+
+    function formatUrlOriginPath(rawUrl) {
+        try {
+            const parsed = new URL(rawUrl);
+            return `${parsed.origin}${parsed.pathname}`.replace(/\/+$/, "");
+        } catch (_) {
+            return getHostFromUrl(rawUrl);
+        }
+    }
+
+    function isLocalhostUrl(url) {
+        try {
+            const parsed = new URL(url);
+            if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return false;
+            const host = parsed.hostname.toLowerCase();
+            return host === "localhost" || host === "127.0.0.1" || host === "[::1]" || host === "::1";
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function getHostFromUrl(url) {
+        try {
+            return new URL(url).host || "The server";
+        } catch (_) {
+            return "The server";
+        }
+    }
+
+    function normalizeKeyHeader(value) {
+        const normalized = String(value || "").trim().toLowerCase();
+        return normalized === "authorization" ? "authorization" : (normalized === "x-api-key" ? "x-api-key" : null);
+    }
+
+    function normalizeProvider(value) {
+        if (value === null || value === undefined) {
+            return { provider: null, invalid: false, desktopOnly: null, raw: "" };
+        }
+        const raw = String(value).trim();
+        if (!raw) {
+            return { provider: null, invalid: false, desktopOnly: null, raw: "" };
+        }
+        const normalized = raw.toLowerCase();
+        if (Object.prototype.hasOwnProperty.call(PROVIDER_META, normalized)) {
+            const meta = PROVIDER_META[normalized];
+            if (meta.desktopOnly && !isDesktopApp()) {
+                return { provider: "gemini", invalid: false, desktopOnly: meta.label, raw };
+            }
+            return { provider: normalized, invalid: false, desktopOnly: null, raw };
+        }
+        return { provider: "gemini", invalid: true, desktopOnly: null, raw };
+    }
+
+    function resolveProvider(uiVal, savedVal, cfgVal) {
+        const uiRes = normalizeProvider(uiVal);
+        if (uiRes.provider !== null) {
+            return { provider: uiRes.provider, warning: null, tone: null };
+        }
+        const savedRes = normalizeProvider(savedVal);
+        if (savedRes.provider !== null) {
+            if (savedRes.desktopOnly) {
+                return {
+                    provider: savedRes.provider,
+                    warning: `${savedRes.desktopOnly} is available in the desktop app only (browser CORS). Using Gemini.`,
+                    tone: "info"
+                };
+            }
+            return {
+                provider: savedRes.provider,
+                warning: savedRes.invalid
+                    ? `Unknown provider '${PA._.sanitizeErrorMessage(savedRes.raw).slice(0, 40)}' in saved settings, using Gemini`
+                    : null,
+                tone: savedRes.invalid ? "warning" : null
+            };
+        }
+        const cfgRes = normalizeProvider(cfgVal);
+        if (cfgRes.provider !== null) {
+            if (cfgRes.desktopOnly) {
+                return {
+                    provider: cfgRes.provider,
+                    warning: `${cfgRes.desktopOnly} is available in the desktop app only (browser CORS). Using Gemini.`,
+                    tone: "info"
+                };
+            }
+            return {
+                provider: cfgRes.provider,
+                warning: cfgRes.invalid
+                    ? `Unknown provider '${PA._.sanitizeErrorMessage(cfgRes.raw).slice(0, 40)}' in config.js, using Gemini`
+                    : null,
+                tone: cfgRes.invalid ? "warning" : null
+            };
+        }
+        return { provider: "gemini", warning: null, tone: null };
+    }
+
+    PA._.DEFAULT_CONFIG = DEFAULT_CONFIG;
+    PA._.PROVIDER_META = PROVIDER_META;
+    PA._.validateCustomBaseUrl = validateCustomBaseUrl;
+    PA._.formatUrlOriginPath = formatUrlOriginPath;
+    PA._.isLocalhostUrl = isLocalhostUrl;
+    PA._.isDesktopApp = isDesktopApp;
+    PA._.getHostFromUrl = getHostFromUrl;
+    PA._.keyField = keyField;
+    PA._.modelField = modelField;
+    PA._.normalizeKeyHeader = normalizeKeyHeader;
+    PA._.normalizeProvider = normalizeProvider;
+    PA._.resolveProvider = resolveProvider;
+})();
