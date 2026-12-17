@@ -68,7 +68,7 @@
 
 ### Desktop app (Windows)
 
-1. Download `Prompt-Architect_0.2.0_x64-setup.exe` from [GitHub Releases](https://github.com/Dhkysf/Prompt-Architect/releases/latest) and run the installer.
+1. Download `Prompt-Architect_0.3.0_x64-setup.exe` from [GitHub Releases](https://github.com/Dhkysf/Prompt-Architect/releases/latest) and run the installer.
 2. Open **API settings**, pick a provider, and paste your API key (tick **Remember** to save in Windows Credential Manager).
 3. Pick an anatomy, type your idea, and click **Architect**.
 
@@ -76,7 +76,7 @@
 - **Verify SHA-256:**
 
   ```powershell
-  Get-FileHash .\"Prompt-Architect_0.2.0_x64-setup.exe" -Algorithm SHA256
+  Get-FileHash .\"Prompt-Architect_0.3.0_x64-setup.exe" -Algorithm SHA256
   ```
 
   Expected result: compare the printed `Hash` value with the SHA-256 checksum in the GitHub release notes.

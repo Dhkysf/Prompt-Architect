@@ -9,6 +9,7 @@
   - `28543a1`, `4c8699e`, `cdbc353`: Added deterministic terrain generator (`tools/gen_terrain.js`), cinematic landing page (`index.html`, `css/index.css`, `js/pages/index.js`), and index/contrast/vendor-hash/staging tests.
   - **Done — `cargo audit` & desktop-only xAI / Fireworks presets** (updated `serde_json` to `1.0.157` and `serde*` to `1.0.230` in `src-tauri/Cargo.lock`, regenerated `THIRD-PARTY-LICENSES.txt`, added `src-tauri/audit.toml` with justified ignores for 4 unmaintained non-Windows transitive crates, added `cargo audit` to `.agents/rules/release-checklist.md`; added `xai` and `fireworks` presets with `desktopOnly: true`, web fallback + info banner, desktop `<select>` injection, keyring storage, `default.json` opener origins, key redaction, unit tests, and updated `ADR-09` / `README.md`).
   - **Done — Split `js/core/settings.js` into 3 classic scripts** (`js/core/providers-meta.js`, `js/core/settings-store.js`, `js/core/settings.js` panel-only with named inner functions; updated `claude.html`, `gemini.html`, `gpt.html`, `tests/unit/ui_contract_test.js`, `tests/unit/desktop_test.js`, rules/skills/README, and `ADR-31`).
+  - **v0.3.0 prepared; awaiting owner publish** (bumped versions to `0.3.0`, regenerated `THIRD-PARTY-LICENSES.txt`, ran all automated checks including `cargo audit`, built and hashed `Prompt-Architect_0.3.0_x64-setup.exe`, and tagged `v0.3.0`).
 
 ## Next: Editor-page redesign → `v0.2.0`
 

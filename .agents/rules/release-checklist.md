@@ -48,6 +48,8 @@ Get-FileHash .\Prompt-Architect_<ver>_x64-setup.exe -Algorithm SHA256
 - Icons render and the API-key eye toggle swaps icons.
 - The DevTools console shows zero CSP errors on all 4 pages.
 - Installing over the previous version keeps saved keys (Credential Manager) and settings.
+- The installer, Start-menu entry, taskbar, and window all show the new double-diamond icon.
+- In the desktop app, xAI and Fireworks appear and pass **Test connection** with a real key; in the browser they are absent.
 
 ## 6. Tag and release (owner pushes)
 - Commit release changes, then tag:
